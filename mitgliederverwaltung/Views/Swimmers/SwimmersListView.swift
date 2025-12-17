@@ -255,10 +255,7 @@ struct SwimmersListView: View {
             }
         }
         .navigationTitle(String.localized("swimmers.title"))
-        .scrollDismissesKeyboard(.interactively)
-        .onTapGesture {
-            isSearchFocused = false
-        }
+        .scrollDismissesKeyboard(.immediately)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 HStack(spacing: 16) {
