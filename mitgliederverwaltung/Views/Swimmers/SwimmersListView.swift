@@ -463,9 +463,10 @@ struct SwimmersFilterSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String.localized("filter.reset")) {
+                    Button(String.localized("filter.reset"), role: .destructive) {
                         resetAllFilters()
                     }
+                    .foregroundStyle(.red)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(String.localized("filter.apply")) {

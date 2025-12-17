@@ -4,9 +4,6 @@
     "- %@" : {
 
     },
-    "(%lld)" : {
-
-    },
     "%lld" : {
 
     },
@@ -1227,22 +1224,6 @@
         }
       }
     },
-    "filter.reset" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zurücksetzen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reset"
-          }
-        }
-      }
-    },
     "filter.birthday" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1477,6 +1458,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non-Members Only"
+          }
+        }
+      }
+    },
+    "filter.reset" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurücksetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset"
           }
         }
       }
