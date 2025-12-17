@@ -59,23 +59,27 @@ struct SettingsView: View {
             }
 
             Section {
-                Button(role: .destructive) {
+                Button {
                     showingDeleteConfirmation = true
                 } label: {
-                    Label(String.localized("settings.deleteAllData"), systemImage: "trash.fill")
+                    HStack {
+                        Image(systemName: "trash.fill")
+                            .foregroundStyle(.red)
+                        Text(String.localized("settings.deleteAllData"))
+                            .foregroundStyle(.red)
+                    }
                 }
             }
         }
         .navigationTitle(String.localized("settings.title"))
-        .confirmationDialog(
+        .alert(
             String.localized("settings.deleteAllData.title"),
-            isPresented: $showingDeleteConfirmation,
-            titleVisibility: .visible
+            isPresented: $showingDeleteConfirmation
         ) {
+            Button(String.localized("cancel"), role: .cancel) {}
             Button(String.localized("settings.deleteAllData.confirm"), role: .destructive) {
                 deleteAllData()
             }
-            Button(String.localized("cancel"), role: .cancel) {}
         } message: {
             Text(String.localized("settings.deleteAllData.message"))
         }
