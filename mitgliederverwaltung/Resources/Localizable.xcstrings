@@ -1720,6 +1720,22 @@
         }
       }
     },
+    "group.showAllMembers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Mitglieder anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all members"
+          }
+        }
+      }
+    },
     "group.schedule" : {
       "extractionState" : "stale",
       "localizations" : {

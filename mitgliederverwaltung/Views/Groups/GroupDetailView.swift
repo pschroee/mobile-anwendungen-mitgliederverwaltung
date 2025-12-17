@@ -107,20 +107,15 @@ struct GroupDetailView: View {
                 }
             }
 
-            if !currentMembers.isEmpty {
-                Section(String.localized("group.members")) {
-                    ForEach(currentMembers) { swimmer in
-                        NavigationLink(value: swimmer) {
-                            HStack {
-                                Text(swimmer.fullName)
-                                Spacer()
-                                if swimmer.hasClubMembership {
-                                    Image(systemName: "checkmark.seal.fill")
-                                        .foregroundStyle(.green)
-                                        .font(.caption)
-                                }
-                            }
-                        }
+            Section(String.localized("group.members")) {
+                NavigationLink {
+                    SwimmersListView(initialGroupFilter: group.id)
+                } label: {
+                    HStack {
+                        Text(String.localized("group.showAllMembers"))
+                        Spacer()
+                        Text("\(currentMembers.count)")
+                            .foregroundStyle(.secondary)
                     }
                 }
             }

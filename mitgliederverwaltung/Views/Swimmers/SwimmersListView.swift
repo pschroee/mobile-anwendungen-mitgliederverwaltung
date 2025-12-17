@@ -14,6 +14,9 @@ struct SwimmersListView: View {
     @Query private var badges: [Badge]
     @Query private var memberships: [GroupMembership]
 
+    // Optional initial group filter
+    var initialGroupFilter: UUID?
+
     @State private var searchText = ""
     @State private var swimmerToDelete: Swimmer?
     @State private var showingDeleteConfirmation = false
@@ -327,6 +330,11 @@ struct SwimmersListView: View {
             }
         } message: { swimmer in
             Text(String.localized("delete.swimmer.message %@", swimmer.fullName))
+        }
+        .onAppear {
+            if let initialGroupFilter, selectedGroupFilter == nil {
+                selectedGroupFilter = initialGroupFilter
+            }
         }
     }
 
