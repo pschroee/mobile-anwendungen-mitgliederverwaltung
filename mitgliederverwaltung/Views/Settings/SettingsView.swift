@@ -7,12 +7,14 @@ import SwiftUI
 import SwiftData
 
 struct SettingsView: View {
+    @Environment(\.modelContext) private var modelContext
     @Environment(LocalizationManager.self) private var localizationManager
     @Query(sort: \Coach.lastName) private var coaches: [Coach]
 
     @State private var selectedLanguage: AppLanguage = .system
     @State private var selectedCoachId: UUID?
     @State private var showOnlyMyGroups = true
+    @State private var showingDeleteConfirmation = false
 
     var body: some View {
         Form {
@@ -55,8 +57,28 @@ struct SettingsView: View {
             Section(String(localized: "settings.about")) {
                 LabeledContent(String(localized: "settings.version"), value: "1.0.0")
             }
+
+            Section {
+                Button(role: .destructive) {
+                    showingDeleteConfirmation = true
+                } label: {
+                    Label(String(localized: "settings.deleteAllData"), systemImage: "trash.fill")
+                }
+            }
         }
         .navigationTitle(String(localized: "settings.title"))
+        .confirmationDialog(
+            String(localized: "settings.deleteAllData.title"),
+            isPresented: $showingDeleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button(String(localized: "settings.deleteAllData.confirm"), role: .destructive) {
+                deleteAllData()
+            }
+            Button(String(localized: "cancel"), role: .cancel) {}
+        } message: {
+            Text(String(localized: "settings.deleteAllData.message"))
+        }
         .onAppear {
             selectedLanguage = localizationManager.currentLanguage
             selectedCoachId = AppSettings.shared.selectedCoachId
@@ -67,6 +89,28 @@ struct SettingsView: View {
         }
         .onChange(of: showOnlyMyGroups) { _, newValue in
             AppSettings.shared.showOnlyMyGroups = newValue
+        }
+    }
+
+    private func deleteAllData() {
+        // Delete all entities
+        do {
+            try modelContext.delete(model: Attendance.self)
+            try modelContext.delete(model: TrainingSession.self)
+            try modelContext.delete(model: TrainingSchedule.self)
+            try modelContext.delete(model: BadgeAward.self)
+            try modelContext.delete(model: GroupMembership.self)
+            try modelContext.delete(model: Swimmer.self)
+            try modelContext.delete(model: Coach.self)
+            try modelContext.delete(model: Group.self)
+            try modelContext.delete(model: Badge.self)
+            try modelContext.save()
+
+            // Reset settings
+            AppSettings.shared.selectedCoachId = nil
+            selectedCoachId = nil
+        } catch {
+            print("Failed to delete data: \(error)")
         }
     }
 }
