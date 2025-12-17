@@ -970,6 +970,7 @@
       }
     },
     "delete.coach.message %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -986,6 +987,7 @@
       }
     },
     "delete.coach.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1002,6 +1004,7 @@
       }
     },
     "delete.group.message %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1018,6 +1021,7 @@
       }
     },
     "delete.group.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1034,6 +1038,7 @@
       }
     },
     "delete.swimmer.message %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1050,6 +1055,7 @@
       }
     },
     "delete.swimmer.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {

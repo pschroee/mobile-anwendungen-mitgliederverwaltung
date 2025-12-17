@@ -23,7 +23,7 @@ final class TrainingSchedule {
 
     var dayOfWeekName: String {
         let formatter = DateFormatter()
-        formatter.locale = Locale.current
+        formatter.locale = LocalizationManager.shared.currentLocale
         let weekdaySymbols = formatter.weekdaySymbols ?? []
         guard dayOfWeek >= 1 && dayOfWeek <= 7 else { return "" }
         return weekdaySymbols[dayOfWeek - 1]
