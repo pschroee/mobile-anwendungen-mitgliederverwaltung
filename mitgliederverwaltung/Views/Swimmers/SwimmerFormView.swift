@@ -13,6 +13,7 @@ struct SwimmerFormView: View {
     @Query private var allBadgeAwards: [BadgeAward]
 
     var swimmer: Swimmer?
+    var initialGroupId: UUID?
 
     @State private var firstName = ""
     @State private var lastName = ""
@@ -245,6 +246,8 @@ struct SwimmerFormView: View {
                 if let currentMembership = swimmer.groupMemberships.first(where: { $0.isActive }) {
                     groupStartDate = currentMembership.startDate
                 }
+            } else if let initialGroupId {
+                selectedGroupId = initialGroupId
             }
         }
         .onChange(of: firstName) { saveIfEditing() }

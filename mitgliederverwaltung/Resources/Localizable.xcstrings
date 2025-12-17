@@ -1108,7 +1108,25 @@
         }
       }
     },
+    "delete.membership.title" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gruppenverlauf löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Group History?"
+          }
+        }
+      }
+    },
     "delete.schedule.message" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1125,6 +1143,7 @@
       }
     },
     "delete.schedule.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1136,23 +1155,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete Training Time?"
-          }
-        }
-      }
-    },
-    "delete.membership.title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gruppenverlauf löschen?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete Group History?"
           }
         }
       }
@@ -2219,6 +2221,7 @@
       }
     },
     "schedule.showAll" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {

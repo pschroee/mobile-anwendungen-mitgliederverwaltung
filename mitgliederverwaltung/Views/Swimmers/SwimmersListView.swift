@@ -285,7 +285,7 @@ struct SwimmersListView: View {
             }
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink {
-                    SwimmerFormView()
+                    SwimmerFormView(initialGroupId: selectedGroupFilter)
                 } label: {
                     Image(systemName: "plus")
                 }
