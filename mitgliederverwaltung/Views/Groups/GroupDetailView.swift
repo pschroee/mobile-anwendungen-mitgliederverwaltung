@@ -45,7 +45,11 @@ struct GroupDetailView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                LabeledContent(String.localized("group.memberCount"), value: "\(currentMembers.count)")
+                NavigationLink {
+                    SwimmersListView(initialGroupFilter: group.id)
+                } label: {
+                    LabeledContent(String.localized("group.memberCount"), value: "\(currentMembers.count)")
+                }
             }
 
             if !group.coaches.isEmpty {
@@ -107,18 +111,6 @@ struct GroupDetailView: View {
                 }
             }
 
-            Section(String.localized("group.members")) {
-                NavigationLink {
-                    SwimmersListView(initialGroupFilter: group.id)
-                } label: {
-                    HStack {
-                        Text(String.localized("group.showAllMembers"))
-                        Spacer()
-                        Text("\(currentMembers.count)")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
         }
         .navigationTitle(group.name)
         .navigationDestination(for: Swimmer.self) { swimmer in

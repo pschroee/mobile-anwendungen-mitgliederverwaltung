@@ -1737,23 +1737,6 @@
         }
       }
     },
-    "group.showAllMembers" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Mitglieder anzeigen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show all members"
-          }
-        }
-      }
-    },
     "groups.empty.description" : {
       "extractionState" : "stale",
       "localizations" : {
