@@ -37,8 +37,18 @@ struct SwimmerFormView: View {
     var body: some View {
         Form {
             Section(String.localized("swimmer.personalInfo")) {
-                TextField(String.localized("swimmer.firstName"), text: $firstName)
-                TextField(String.localized("swimmer.lastName"), text: $lastName)
+                HStack {
+                    Text(String.localized("swimmer.firstName"))
+                    Spacer()
+                    TextField("", text: $firstName)
+                        .multilineTextAlignment(.trailing)
+                }
+                HStack {
+                    Text(String.localized("swimmer.lastName"))
+                    Spacer()
+                    TextField("", text: $lastName)
+                        .multilineTextAlignment(.trailing)
+                }
 
                 Picker(String.localized("swimmer.gender"), selection: $gender) {
                     ForEach(Gender.allCases) { gender in
