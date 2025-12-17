@@ -30,16 +30,20 @@ struct GroupDetailView: View {
     var body: some View {
         List {
             Section(String.localized("group.info")) {
-                HStack {
-                    Text(String.localized("group.name"))
-                    Spacer()
-                    if let colorHex = group.colorHex {
-                        Circle()
-                            .fill(Color(hex: colorHex))
-                            .frame(width: 16, height: 16)
+                NavigationLink {
+                    GroupFormView(group: group)
+                } label: {
+                    HStack {
+                        Text(String.localized("group.name"))
+                        Spacer()
+                        if let colorHex = group.colorHex {
+                            Circle()
+                                .fill(Color(hex: colorHex))
+                                .frame(width: 16, height: 16)
+                        }
+                        Text(group.name)
+                            .foregroundStyle(.secondary)
                     }
-                    Text(group.name)
-                        .foregroundStyle(.secondary)
                 }
                 LabeledContent(String.localized("group.memberCount"), value: "\(currentMembers.count)")
             }
@@ -122,15 +126,6 @@ struct GroupDetailView: View {
             }
         }
         .navigationTitle(group.name)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                NavigationLink {
-                    GroupFormView(group: group)
-                } label: {
-                    Text(String.localized("edit"))
-                }
-            }
-        }
         .navigationDestination(for: Swimmer.self) { swimmer in
             SwimmerDetailView(swimmer: swimmer)
         }
