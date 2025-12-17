@@ -8,18 +8,47 @@ import SwiftData
 
 struct GroupsListView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(AppSettings.self) private var appSettings
     @Query(sort: \Group.displayOrder) private var groups: [Group]
+    @Query private var coaches: [Coach]
+
+    private var selectedCoach: Coach? {
+        guard let coachId = appSettings.selectedCoachId else { return nil }
+        return coaches.first { $0.id == coachId }
+    }
+
+    private var filteredGroups: [Group] {
+        guard appSettings.showOnlyMyGroups,
+              let coach = selectedCoach else {
+            return groups
+        }
+        return groups.filter { group in
+            coach.assignedGroups.contains { $0.id == group.id }
+        }
+    }
 
     var body: some View {
         List {
-            if groups.isEmpty {
+            if appSettings.showOnlyMyGroups && selectedCoach != nil {
+                Section {
+                    HStack {
+                        Image(systemName: "person.fill")
+                            .foregroundStyle(.blue)
+                        Text(String(localized: "groups.filterActive \(selectedCoach?.fullName ?? "")"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+
+            if filteredGroups.isEmpty {
                 ContentUnavailableView {
                     Label(String(localized: "groups.empty.title"), systemImage: "rectangle.3.group")
                 } description: {
                     Text(String(localized: "groups.empty.description"))
                 }
             } else {
-                ForEach(groups) { group in
+                ForEach(filteredGroups) { group in
                     NavigationLink(value: group) {
                         GroupRowView(group: group)
                     }
@@ -44,7 +73,7 @@ struct GroupsListView: View {
 
     private func deleteGroups(at offsets: IndexSet) {
         for index in offsets {
-            let group = groups[index]
+            let group = filteredGroups[index]
             modelContext.delete(group)
         }
     }
@@ -90,5 +119,6 @@ struct GroupRowView: View {
     NavigationStack {
         GroupsListView()
     }
-    .modelContainer(for: Group.self, inMemory: true)
+    .environment(AppSettings.shared)
+    .modelContainer(for: [Group.self, Coach.self], inMemory: true)
 }
