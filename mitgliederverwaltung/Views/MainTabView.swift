@@ -35,7 +35,6 @@ struct MainTabView: View {
             Tab(tabTitle("tab.settings"), systemImage: "gearshape.fill", value: 3) {
                 NavigationStack {
                     SettingsView()
-                        .id(localizationManager.refreshTrigger)
                 }
             }
         }
