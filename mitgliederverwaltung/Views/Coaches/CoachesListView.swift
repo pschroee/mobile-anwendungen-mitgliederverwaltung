@@ -52,6 +52,10 @@ struct CoachesListView: View {
     private func deleteCoaches(at offsets: IndexSet) {
         for index in offsets {
             let coach = coaches[index]
+            // Clear selection if this coach was selected
+            if AppSettings.shared.selectedCoachId == coach.id {
+                AppSettings.shared.selectedCoachId = nil
+            }
             modelContext.delete(coach)
         }
     }
