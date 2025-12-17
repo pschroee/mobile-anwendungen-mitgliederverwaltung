@@ -91,13 +91,19 @@ struct TrainingScheduleFormView: View {
                     }
                 }
 
-                if currentSchedule != nil {
+                if schedule != nil {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
                             showingDeleteConfirmation = true
                         } label: {
                             Image(systemName: "trash")
                                 .foregroundStyle(.red)
+                        }
+                    }
+                } else {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(String.localized("add")) {
+                            createNewSchedule()
                         }
                     }
                 }
@@ -128,18 +134,6 @@ struct TrainingScheduleFormView: View {
                         hasEndDate = true
                         validUntil = until
                     }
-                } else {
-                    let newSchedule = TrainingSchedule(
-                        group: group,
-                        dayOfWeek: selectedDayOfWeek,
-                        startTime: startTime,
-                        endTime: endTime,
-                        validFrom: validFrom,
-                        validUntil: hasEndDate ? validUntil : nil
-                    )
-                    modelContext.insert(newSchedule)
-                    currentSchedule = newSchedule
-                    try? modelContext.save()
                 }
             }
             .onChange(of: selectedDayOfWeek) { saveChanges() }
@@ -159,6 +153,20 @@ struct TrainingScheduleFormView: View {
         currentSchedule.validFrom = validFrom
         currentSchedule.validUntil = hasEndDate ? validUntil : nil
         try? modelContext.save()
+    }
+
+    private func createNewSchedule() {
+        let newSchedule = TrainingSchedule(
+            group: group,
+            dayOfWeek: selectedDayOfWeek,
+            startTime: startTime,
+            endTime: endTime,
+            validFrom: validFrom,
+            validUntil: hasEndDate ? validUntil : nil
+        )
+        modelContext.insert(newSchedule)
+        try? modelContext.save()
+        dismiss()
     }
 }
 
