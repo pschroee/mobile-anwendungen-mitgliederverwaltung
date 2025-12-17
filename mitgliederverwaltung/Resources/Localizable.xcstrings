@@ -1020,6 +1020,38 @@
         }
       }
     },
+    "delete.badge.message %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möchtest du das Abzeichen \"%@\" wirklich entfernen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Are you sure you want to remove the badge \"%@\"?"
+          }
+        }
+      }
+    },
+    "delete.badge.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abzeichen entfernen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Badge?"
+          }
+        }
+      }
+    },
     "delete.group.message %@" : {
       "extractionState" : "stale",
       "localizations" : {

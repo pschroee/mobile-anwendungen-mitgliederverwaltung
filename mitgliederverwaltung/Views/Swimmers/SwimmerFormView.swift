@@ -22,6 +22,8 @@ struct SwimmerFormView: View {
     @State private var selectedGroupId: UUID?
     @State private var groupStartDate = Date()
     @State private var showingBadgeAwardSheet = false
+    @State private var badgeAwardToDelete: BadgeAward?
+    @State private var showingDeleteBadgeConfirmation = false
 
     private var isEditing: Bool {
         swimmer != nil
@@ -110,6 +112,15 @@ struct SwimmerFormView: View {
                                     Text(award.awardDate, style: .date)
                                         .foregroundStyle(.secondary)
                                         .font(.caption)
+                                    Button {
+                                        badgeAwardToDelete = award
+                                        showingDeleteBadgeConfirmation = true
+                                    } label: {
+                                        Image(systemName: "trash")
+                                            .foregroundStyle(.red)
+                                            .font(.caption)
+                                    }
+                                    .buttonStyle(.plain)
                                 }
                             }
                         }
@@ -190,6 +201,24 @@ struct SwimmerFormView: View {
         .sheet(isPresented: $showingBadgeAwardSheet) {
             if let swimmer {
                 BadgeAwardSheet(swimmer: swimmer)
+            }
+        }
+        .alert(
+            String.localized("delete.badge.title"),
+            isPresented: $showingDeleteBadgeConfirmation,
+            presenting: badgeAwardToDelete
+        ) { award in
+            Button(String.localized("cancel"), role: .cancel) {
+                badgeAwardToDelete = nil
+            }
+            Button(String.localized("delete"), role: .destructive) {
+                modelContext.delete(award)
+                try? modelContext.save()
+                badgeAwardToDelete = nil
+            }
+        } message: { award in
+            if let badgeName = award.badge?.name {
+                Text(String.localized("delete.badge.message %@", badgeName))
             }
         }
     }
