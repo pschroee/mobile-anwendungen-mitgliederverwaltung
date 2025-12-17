@@ -1227,6 +1227,22 @@
         }
       }
     },
+    "filter.reset" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurücksetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset"
+          }
+        }
+      }
+    },
     "filter.birthday" : {
       "extractionState" : "stale",
       "localizations" : {

@@ -458,21 +458,15 @@ struct SwimmersFilterSheet: View {
                     }
                 }
 
-                Section {
-                    Button(role: .destructive) {
-                        resetAllFilters()
-                    } label: {
-                        HStack {
-                            Spacer()
-                            Text(String.localized("filter.resetAll"))
-                            Spacer()
-                        }
-                    }
-                }
             }
             .navigationTitle(String.localized("filter.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(String.localized("filter.reset")) {
+                        resetAllFilters()
+                    }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(String.localized("filter.apply")) {
                         dismiss()
