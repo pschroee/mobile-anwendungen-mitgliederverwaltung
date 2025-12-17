@@ -2543,6 +2543,40 @@
         }
       }
     },
+    "sort.firstName.asc" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorname (A-Z)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Name (A-Z)"
+          }
+        }
+      }
+    },
+    "sort.firstName.desc" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorname (Z-A)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Name (Z-A)"
+          }
+        }
+      }
+    },
     "sort.groupStartDate.asc" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2578,6 +2612,7 @@
       }
     },
     "sort.lastName.asc" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2594,6 +2629,7 @@
       }
     },
     "sort.lastName.desc" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2605,38 +2641,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Last Name (Z-A)"
-          }
-        }
-      }
-    },
-    "sort.firstName.asc" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vorname (A-Z)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "First Name (A-Z)"
-          }
-        }
-      }
-    },
-    "sort.firstName.desc" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vorname (Z-A)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "First Name (Z-A)"
           }
         }
       }
@@ -2998,6 +3002,23 @@
         }
       }
     },
+    "swimmers.count %lld %lld" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld Schwimmern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld swimmers"
+          }
+        }
+      }
+    },
     "swimmers.empty.description" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3028,22 +3049,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No Swimmers"
-          }
-        }
-      }
-    },
-    "swimmers.count %lld %lld" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld von %2$lld Schwimmern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld of %2$lld swimmers"
           }
         }
       }
