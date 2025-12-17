@@ -4,6 +4,9 @@
     "- %@" : {
 
     },
+    "(%lld)" : {
+
+    },
     "%lld" : {
 
     },
@@ -2302,6 +2305,23 @@
         }
       }
     },
+    "swimmer.birthDate" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geburtstag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birthday"
+          }
+        }
+      }
+    },
     "swimmer.currentGroup" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2353,22 +2373,6 @@
         }
       }
     },
-    "swimmer.birthDate" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geburtstag"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Birthday"
-          }
-        }
-      }
-    },
     "swimmer.gender" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2382,22 +2386,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gender"
-          }
-        }
-      }
-    },
-    "swimmer.hasBirthDate" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geburtstag erfassen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Record birthday"
           }
         }
       }
@@ -2466,6 +2454,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start Date"
+          }
+        }
+      }
+    },
+    "swimmer.hasBirthDate" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geburtstag erfassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record birthday"
           }
         }
       }

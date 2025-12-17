@@ -23,14 +23,14 @@ struct SwimmerDetailView: View {
                 LabeledContent(String.localized("swimmer.firstName"), value: swimmer.firstName)
                 LabeledContent(String.localized("swimmer.lastName"), value: swimmer.lastName)
                 LabeledContent(String.localized("swimmer.gender"), value: swimmer.gender.localizedName)
-                if let birthDate = swimmer.birthDate {
-                    LabeledContent(String.localized("swimmer.birthDate")) {
-                        HStack {
+                LabeledContent(String.localized("swimmer.birthDate")) {
+                    HStack {
+                        if let birthDate = swimmer.birthDate {
                             Text(birthDate, style: .date)
-                            if let age = swimmer.age {
-                                Text("(\(age))")
-                                    .foregroundStyle(.secondary)
-                            }
+                        }
+                        if let age = swimmer.age {
+                            Text("(\(age))")
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }
