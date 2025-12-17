@@ -12,6 +12,7 @@ final class Swimmer {
     var firstName: String
     var lastName: String
     var gender: Gender
+    var birthDate: Date?
     var hasClubMembership: Bool
     var createdAt: Date
     var updatedAt: Date
@@ -40,11 +41,19 @@ final class Swimmer {
         badgeAwards.compactMap { $0.badge }
     }
 
-    init(firstName: String, lastName: String, gender: Gender, hasClubMembership: Bool = false) {
+    var age: Int? {
+        guard let birthDate else { return nil }
+        let calendar = Calendar.current
+        let ageComponents = calendar.dateComponents([.year], from: birthDate, to: Date())
+        return ageComponents.year
+    }
+
+    init(firstName: String, lastName: String, gender: Gender, birthDate: Date? = nil, hasClubMembership: Bool = false) {
         self.id = UUID()
         self.firstName = firstName
         self.lastName = lastName
         self.gender = gender
+        self.birthDate = birthDate
         self.hasClubMembership = hasClubMembership
         self.createdAt = Date()
         self.updatedAt = Date()

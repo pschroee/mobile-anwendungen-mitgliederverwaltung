@@ -23,6 +23,17 @@ struct SwimmerDetailView: View {
                 LabeledContent(String.localized("swimmer.firstName"), value: swimmer.firstName)
                 LabeledContent(String.localized("swimmer.lastName"), value: swimmer.lastName)
                 LabeledContent(String.localized("swimmer.gender"), value: swimmer.gender.localizedName)
+                if let birthDate = swimmer.birthDate {
+                    LabeledContent(String.localized("swimmer.birthDate")) {
+                        HStack {
+                            Text(birthDate, style: .date)
+                            if let age = swimmer.age {
+                                Text("(\(age))")
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
                 LabeledContent(String.localized("swimmer.membership")) {
                     Image(systemName: swimmer.hasClubMembership ? "checkmark.circle.fill" : "xmark.circle")
                         .foregroundStyle(swimmer.hasClubMembership ? .green : .red)

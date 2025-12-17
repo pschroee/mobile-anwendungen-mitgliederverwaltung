@@ -16,6 +16,8 @@ struct SwimmerFormView: View {
     @State private var firstName = ""
     @State private var lastName = ""
     @State private var gender: Gender = .diverse
+    @State private var birthDate = Calendar.current.date(byAdding: .year, value: -10, to: Date()) ?? Date()
+    @State private var hasBirthDate = false
     @State private var hasClubMembership = false
     @State private var selectedGroupId: UUID?
     @State private var groupStartDate = Date()
@@ -34,6 +36,16 @@ struct SwimmerFormView: View {
                     ForEach(Gender.allCases) { gender in
                         Text(gender.localizedName).tag(gender)
                     }
+                }
+
+                Toggle(String.localized("swimmer.hasBirthDate"), isOn: $hasBirthDate)
+
+                if hasBirthDate {
+                    DatePicker(
+                        String.localized("swimmer.birthDate"),
+                        selection: $birthDate,
+                        displayedComponents: .date
+                    )
                 }
             }
 
@@ -87,6 +99,10 @@ struct SwimmerFormView: View {
                 firstName = swimmer.firstName
                 lastName = swimmer.lastName
                 gender = swimmer.gender
+                if let swimmerBirthDate = swimmer.birthDate {
+                    birthDate = swimmerBirthDate
+                    hasBirthDate = true
+                }
                 hasClubMembership = swimmer.hasClubMembership
                 selectedGroupId = swimmer.currentGroup?.id
                 if let currentMembership = swimmer.groupMemberships.first(where: { $0.isActive }) {
@@ -101,6 +117,7 @@ struct SwimmerFormView: View {
             swimmer.firstName = firstName
             swimmer.lastName = lastName
             swimmer.gender = gender
+            swimmer.birthDate = hasBirthDate ? birthDate : nil
             swimmer.hasClubMembership = hasClubMembership
             swimmer.updatedAt = Date()
 
@@ -124,6 +141,7 @@ struct SwimmerFormView: View {
                 firstName: firstName,
                 lastName: lastName,
                 gender: gender,
+                birthDate: hasBirthDate ? birthDate : nil,
                 hasClubMembership: hasClubMembership
             )
             modelContext.insert(newSwimmer)

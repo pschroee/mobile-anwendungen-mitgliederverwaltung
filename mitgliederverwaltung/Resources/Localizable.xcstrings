@@ -2353,6 +2353,22 @@
         }
       }
     },
+    "swimmer.birthDate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geburtstag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birthday"
+          }
+        }
+      }
+    },
     "swimmer.gender" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2366,6 +2382,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gender"
+          }
+        }
+      }
+    },
+    "swimmer.hasBirthDate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geburtstag erfassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record birthday"
           }
         }
       }
