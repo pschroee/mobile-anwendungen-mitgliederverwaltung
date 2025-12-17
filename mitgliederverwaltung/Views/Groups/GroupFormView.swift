@@ -30,12 +30,6 @@ struct GroupFormView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if !isEditing {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(String.localized("cancel")) {
-                        dismiss()
-                    }
-                }
-
                 ToolbarItem(placement: .confirmationAction) {
                     Button(String.localized("save")) {
                         createNewGroup()
