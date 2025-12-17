@@ -11,12 +11,20 @@ struct GroupDetailView: View {
     let group: Group
     @State private var showingAddSchedule = false
     @Query private var allMemberships: [GroupMembership]
+    @Query private var allSessions: [TrainingSession]
 
     private var currentMembers: [Swimmer] {
         allMemberships
             .filter { $0.group?.id == group.id && $0.endDate == nil }
             .compactMap { $0.swimmer }
             .sorted { $0.lastName < $1.lastName }
+    }
+
+    private var upcomingSessions: [TrainingSession] {
+        let today = Calendar.current.startOfDay(for: Date())
+        return allSessions
+            .filter { $0.group?.id == group.id && $0.date >= today && !$0.isCancelled }
+            .sorted { $0.date < $1.date }
     }
 
     var body: some View {
@@ -62,6 +70,37 @@ struct GroupDetailView: View {
                 }
             } header: {
                 Text(String.localized("group.schedule"))
+            }
+
+            if !upcomingSessions.isEmpty {
+                Section(String.localized("attendance.upcoming")) {
+                    ForEach(upcomingSessions.prefix(5)) { session in
+                        NavigationLink {
+                            AttendanceCheckView(session: session)
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(session.date, style: .date)
+                                        .font(.subheadline)
+                                    if let schedule = session.schedule {
+                                        Text(schedule.timeRangeFormatted)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                                Spacer()
+                                if !session.attendanceRecords.isEmpty {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundStyle(.green)
+                                } else {
+                                    Text(String.localized("attendance.notRecorded"))
+                                        .font(.caption)
+                                        .foregroundStyle(.orange)
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             if !currentMembers.isEmpty {
