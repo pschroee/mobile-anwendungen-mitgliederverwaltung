@@ -77,7 +77,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Füge zuerst Bahnen hinzu, um die Anwesenheit zu erfassen."
+            "value" : "Füge zuerst Gruppen hinzu, um die Anwesenheit zu erfassen."
           }
         },
         "en" : {
@@ -94,7 +94,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Bahnen"
+            "value" : "Keine Gruppen"
           }
         },
         "en" : {
@@ -774,7 +774,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zugewiesene Bahnen"
+            "value" : "Zugewiesene Gruppen"
           }
         },
         "en" : {
@@ -1471,7 +1471,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Bahnen"
+            "value" : "Keine Gruppen"
           }
         },
         "en" : {
@@ -1835,7 +1835,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bahnen"
+            "value" : "Gruppen"
           }
         },
         "en" : {
@@ -1920,7 +1920,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schwimmer, Bahnen, Betreuer..."
+            "value" : "Schwimmer, Gruppen, Betreuer..."
           }
         },
         "en" : {
@@ -1937,7 +1937,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gib einen Suchbegriff ein, um Schwimmer, Bahnen und Betreuer zu finden."
+            "value" : "Gib einen Suchbegriff ein, um Schwimmer, Gruppen und Betreuer zu finden."
           }
         },
         "en" : {
@@ -2056,7 +2056,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Aktion kann nicht rückgängig gemacht werden. Alle Schwimmer, Bahnen, Betreuer, Abzeichen und Anwesenheitsdaten werden unwiderruflich gelöscht."
+            "value" : "Diese Aktion kann nicht rückgängig gemacht werden. Alle Schwimmer, Gruppen, Betreuer, Abzeichen und Anwesenheitsdaten werden unwiderruflich gelöscht."
           }
         },
         "en" : {
@@ -2209,7 +2209,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nur meine Bahnen anzeigen"
+            "value" : "Nur meine Gruppen anzeigen"
           }
         },
         "en" : {
