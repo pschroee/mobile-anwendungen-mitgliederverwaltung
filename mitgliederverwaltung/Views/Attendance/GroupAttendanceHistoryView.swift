@@ -30,7 +30,7 @@ struct GroupAttendanceHistoryView: View {
     var body: some View {
         List {
             if !upcomingSessions.isEmpty {
-                Section(String(localized: "attendance.upcoming")) {
+                Section(String.localized("attendance.upcoming")) {
                     ForEach(upcomingSessions.prefix(5)) { session in
                         NavigationLink {
                             AttendanceCheckView(session: session)
@@ -42,7 +42,7 @@ struct GroupAttendanceHistoryView: View {
             }
 
             if !pastSessions.isEmpty {
-                Section(String(localized: "attendance.history")) {
+                Section(String.localized("attendance.history")) {
                     ForEach(pastSessions) { session in
                         NavigationLink {
                             AttendanceCheckView(session: session)
@@ -55,9 +55,9 @@ struct GroupAttendanceHistoryView: View {
 
             if allSessions.isEmpty {
                 ContentUnavailableView {
-                    Label(String(localized: "attendance.noHistory.title"), systemImage: "calendar")
+                    Label(String.localized("attendance.noHistory.title"), systemImage: "calendar")
                 } description: {
-                    Text(String(localized: "attendance.noHistory.description"))
+                    Text(String.localized("attendance.noHistory.description"))
                 }
             }
         }
@@ -93,7 +93,7 @@ struct HistorySessionRow: View {
             Spacer()
 
             if session.isCancelled {
-                Text(String(localized: "attendance.cancelled"))
+                Text(String.localized("attendance.cancelled"))
                     .font(.caption)
                     .foregroundStyle(.red)
             } else if hasAttendance {
@@ -105,7 +105,7 @@ struct HistorySessionRow: View {
                         .font(.caption)
                 }
             } else {
-                Text(String(localized: "attendance.notRecorded"))
+                Text(String.localized("attendance.notRecorded"))
                     .font(.caption)
                     .foregroundStyle(.orange)
             }

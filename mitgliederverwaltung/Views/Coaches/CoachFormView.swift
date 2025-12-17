@@ -25,22 +25,22 @@ struct CoachFormView: View {
 
     var body: some View {
         Form {
-            Section(String(localized: "coach.personalInfo")) {
-                TextField(String(localized: "coach.firstName"), text: $firstName)
-                TextField(String(localized: "coach.lastName"), text: $lastName)
+            Section(String.localized("coach.personalInfo")) {
+                TextField(String.localized("coach.firstName"), text: $firstName)
+                TextField(String.localized("coach.lastName"), text: $lastName)
             }
 
-            Section(String(localized: "coach.contactInfo")) {
-                TextField(String(localized: "coach.email"), text: $email)
+            Section(String.localized("coach.contactInfo")) {
+                TextField(String.localized("coach.email"), text: $email)
                     .textContentType(.emailAddress)
                     .keyboardType(.emailAddress)
                     .autocapitalization(.none)
-                TextField(String(localized: "coach.phone"), text: $phone)
+                TextField(String.localized("coach.phone"), text: $phone)
                     .textContentType(.telephoneNumber)
                     .keyboardType(.phonePad)
             }
 
-            Section(String(localized: "coach.assignedGroups")) {
+            Section(String.localized("coach.assignedGroups")) {
                 ForEach(groups) { group in
                     Button {
                         if selectedGroupIds.contains(group.id) {
@@ -67,17 +67,17 @@ struct CoachFormView: View {
                 }
             }
         }
-        .navigationTitle(isEditing ? String(localized: "coach.edit") : String(localized: "coach.add"))
+        .navigationTitle(isEditing ? String.localized("coach.edit") : String.localized("coach.add"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(String(localized: "cancel")) {
+                Button(String.localized("cancel")) {
                     dismiss()
                 }
             }
 
             ToolbarItem(placement: .confirmationAction) {
-                Button(String(localized: "save")) {
+                Button(String.localized("save")) {
                     save()
                 }
                 .disabled(firstName.isEmpty || lastName.isEmpty)

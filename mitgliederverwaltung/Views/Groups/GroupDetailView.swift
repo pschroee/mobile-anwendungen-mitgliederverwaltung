@@ -21,9 +21,9 @@ struct GroupDetailView: View {
 
     var body: some View {
         List {
-            Section(String(localized: "group.info")) {
+            Section(String.localized("group.info")) {
                 HStack {
-                    Text(String(localized: "group.name"))
+                    Text(String.localized("group.name"))
                     Spacer()
                     if let colorHex = group.colorHex {
                         Circle()
@@ -33,11 +33,11 @@ struct GroupDetailView: View {
                     Text(group.name)
                         .foregroundStyle(.secondary)
                 }
-                LabeledContent(String(localized: "group.memberCount"), value: "\(currentMembers.count)")
+                LabeledContent(String.localized("group.memberCount"), value: "\(currentMembers.count)")
             }
 
             if !group.coaches.isEmpty {
-                Section(String(localized: "group.coaches")) {
+                Section(String.localized("group.coaches")) {
                     ForEach(group.coaches) { coach in
                         Text(coach.fullName)
                     }
@@ -46,7 +46,7 @@ struct GroupDetailView: View {
 
             Section {
                 if group.trainingSchedules.isEmpty {
-                    Text(String(localized: "schedule.empty"))
+                    Text(String.localized("schedule.empty"))
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(group.trainingSchedules.sorted(by: { $0.dayOfWeek < $1.dayOfWeek })) { schedule in
@@ -58,14 +58,14 @@ struct GroupDetailView: View {
                 Button {
                     showingAddSchedule = true
                 } label: {
-                    Label(String(localized: "schedule.add"), systemImage: "plus.circle")
+                    Label(String.localized("schedule.add"), systemImage: "plus.circle")
                 }
             } header: {
-                Text(String(localized: "group.schedule"))
+                Text(String.localized("group.schedule"))
             }
 
             if !currentMembers.isEmpty {
-                Section(String(localized: "group.members")) {
+                Section(String.localized("group.members")) {
                     ForEach(currentMembers) { swimmer in
                         NavigationLink(value: swimmer) {
                             HStack {
@@ -88,7 +88,7 @@ struct GroupDetailView: View {
                 NavigationLink {
                     GroupFormView(group: group)
                 } label: {
-                    Text(String(localized: "edit"))
+                    Text(String.localized("edit"))
                 }
             }
         }
@@ -130,7 +130,7 @@ struct ScheduleRowView: View {
                 Spacer()
 
                 if let validUntil = schedule.validUntil {
-                    Text(String(localized: "schedule.until \(validUntil.formatted(date: .abbreviated, time: .omitted))"))
+                    Text(String.localized("schedule.until %@", validUntil.formatted(date: .abbreviated, time: .omitted)))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }

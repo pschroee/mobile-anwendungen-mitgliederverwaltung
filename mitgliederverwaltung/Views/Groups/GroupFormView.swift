@@ -22,32 +22,32 @@ struct GroupFormView: View {
 
     var body: some View {
         Form {
-            Section(String(localized: "group.details")) {
-                TextField(String(localized: "group.name"), text: $name)
+            Section(String.localized("group.details")) {
+                TextField(String.localized("group.name"), text: $name)
 
                 Stepper(value: $displayOrder, in: 0...100) {
                     HStack {
-                        Text(String(localized: "group.displayOrder"))
+                        Text(String.localized("group.displayOrder"))
                         Spacer()
                         Text("\(displayOrder)")
                             .foregroundStyle(.secondary)
                     }
                 }
 
-                ColorPicker(String(localized: "group.color"), selection: $selectedColor)
+                ColorPicker(String.localized("group.color"), selection: $selectedColor)
             }
         }
-        .navigationTitle(isEditing ? String(localized: "group.edit") : String(localized: "group.add"))
+        .navigationTitle(isEditing ? String.localized("group.edit") : String.localized("group.add"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(String(localized: "cancel")) {
+                Button(String.localized("cancel")) {
                     dismiss()
                 }
             }
 
             ToolbarItem(placement: .confirmationAction) {
-                Button(String(localized: "save")) {
+                Button(String.localized("save")) {
                     save()
                 }
                 .disabled(name.isEmpty)

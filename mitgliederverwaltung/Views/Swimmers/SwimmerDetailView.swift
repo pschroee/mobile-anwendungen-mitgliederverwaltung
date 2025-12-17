@@ -19,18 +19,18 @@ struct SwimmerDetailView: View {
 
     var body: some View {
         List {
-            Section(String(localized: "swimmer.info")) {
-                LabeledContent(String(localized: "swimmer.firstName"), value: swimmer.firstName)
-                LabeledContent(String(localized: "swimmer.lastName"), value: swimmer.lastName)
-                LabeledContent(String(localized: "swimmer.gender"), value: swimmer.gender.localizedName)
-                LabeledContent(String(localized: "swimmer.membership")) {
+            Section(String.localized("swimmer.info")) {
+                LabeledContent(String.localized("swimmer.firstName"), value: swimmer.firstName)
+                LabeledContent(String.localized("swimmer.lastName"), value: swimmer.lastName)
+                LabeledContent(String.localized("swimmer.gender"), value: swimmer.gender.localizedName)
+                LabeledContent(String.localized("swimmer.membership")) {
                     Image(systemName: swimmer.hasClubMembership ? "checkmark.circle.fill" : "xmark.circle")
                         .foregroundStyle(swimmer.hasClubMembership ? .green : .red)
                 }
             }
 
             if let currentGroup = swimmer.currentGroup {
-                Section(String(localized: "swimmer.currentGroup")) {
+                Section(String.localized("swimmer.currentGroup")) {
                     HStack {
                         if let colorHex = currentGroup.colorHex {
                             Circle()
@@ -44,7 +44,7 @@ struct SwimmerDetailView: View {
 
             Section {
                 if swimmerBadgeAwards.isEmpty {
-                    Text(String(localized: "swimmer.noBadges"))
+                    Text(String.localized("swimmer.noBadges"))
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(swimmerBadgeAwards) { award in
@@ -67,14 +67,14 @@ struct SwimmerDetailView: View {
                 Button {
                     showingBadgeAwardSheet = true
                 } label: {
-                    Label(String(localized: "swimmer.awardBadge"), systemImage: "plus.circle")
+                    Label(String.localized("swimmer.awardBadge"), systemImage: "plus.circle")
                 }
             } header: {
-                Text(String(localized: "swimmer.badges"))
+                Text(String.localized("swimmer.badges"))
             }
 
             if !swimmer.groupMemberships.isEmpty {
-                Section(String(localized: "swimmer.groupHistory")) {
+                Section(String.localized("swimmer.groupHistory")) {
                     ForEach(swimmer.groupMemberships.sorted(by: { $0.startDate > $1.startDate })) { membership in
                         if let group = membership.group {
                             HStack {
@@ -90,7 +90,7 @@ struct SwimmerDetailView: View {
                                     if let endDate = membership.endDate {
                                         Text("- \(endDate, style: .date)")
                                     } else {
-                                        Text(String(localized: "swimmer.groupHistory.current"))
+                                        Text(String.localized("swimmer.groupHistory.current"))
                                             .foregroundStyle(.green)
                                     }
                                 }
@@ -108,7 +108,7 @@ struct SwimmerDetailView: View {
                 NavigationLink {
                     SwimmerFormView(swimmer: swimmer)
                 } label: {
-                    Text(String(localized: "edit"))
+                    Text(String.localized("edit"))
                 }
             }
         }

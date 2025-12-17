@@ -26,11 +26,11 @@ struct SwimmerFormView: View {
 
     var body: some View {
         Form {
-            Section(String(localized: "swimmer.personalInfo")) {
-                TextField(String(localized: "swimmer.firstName"), text: $firstName)
-                TextField(String(localized: "swimmer.lastName"), text: $lastName)
+            Section(String.localized("swimmer.personalInfo")) {
+                TextField(String.localized("swimmer.firstName"), text: $firstName)
+                TextField(String.localized("swimmer.lastName"), text: $lastName)
 
-                Picker(String(localized: "swimmer.gender"), selection: $gender) {
+                Picker(String.localized("swimmer.gender"), selection: $gender) {
                     ForEach(Gender.allCases) { gender in
                         Text(gender.localizedName).tag(gender)
                     }
@@ -38,12 +38,12 @@ struct SwimmerFormView: View {
             }
 
             Section {
-                Toggle(String(localized: "swimmer.membership"), isOn: $hasClubMembership)
+                Toggle(String.localized("swimmer.membership"), isOn: $hasClubMembership)
             }
 
-            Section(String(localized: "swimmer.group")) {
-                Picker(String(localized: "swimmer.selectGroup"), selection: $selectedGroupId) {
-                    Text(String(localized: "swimmer.noGroup")).tag(nil as UUID?)
+            Section(String.localized("swimmer.group")) {
+                Picker(String.localized("swimmer.selectGroup"), selection: $selectedGroupId) {
+                    Text(String.localized("swimmer.noGroup")).tag(nil as UUID?)
                     ForEach(groups) { group in
                         HStack {
                             if let colorHex = group.colorHex {
@@ -59,24 +59,24 @@ struct SwimmerFormView: View {
 
                 if selectedGroupId != nil {
                     DatePicker(
-                        String(localized: "swimmer.groupStartDate"),
+                        String.localized("swimmer.groupStartDate"),
                         selection: $groupStartDate,
                         displayedComponents: .date
                     )
                 }
             }
         }
-        .navigationTitle(isEditing ? String(localized: "swimmer.edit") : String(localized: "swimmer.add"))
+        .navigationTitle(isEditing ? String.localized("swimmer.edit") : String.localized("swimmer.add"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(String(localized: "cancel")) {
+                Button(String.localized("cancel")) {
                     dismiss()
                 }
             }
 
             ToolbarItem(placement: .confirmationAction) {
-                Button(String(localized: "save")) {
+                Button(String.localized("save")) {
                     save()
                 }
                 .disabled(firstName.isEmpty || lastName.isEmpty)

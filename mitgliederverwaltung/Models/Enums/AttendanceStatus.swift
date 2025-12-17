@@ -15,10 +15,10 @@ enum AttendanceStatus: String, Codable, CaseIterable, Identifiable {
 
     var localizedName: String {
         switch self {
-        case .present: return String(localized: "attendance.present")
-        case .absent: return String(localized: "attendance.absent")
-        case .excused: return String(localized: "attendance.excused")
-        case .late: return String(localized: "attendance.late")
+        case .present: return String.localized("attendance.present")
+        case .absent: return String.localized("attendance.absent")
+        case .excused: return String.localized("attendance.excused")
+        case .late: return String.localized("attendance.late")
         }
     }
 

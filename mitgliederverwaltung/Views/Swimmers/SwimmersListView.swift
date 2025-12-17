@@ -24,9 +24,9 @@ struct SwimmersListView: View {
 
         var localizedName: String {
             switch self {
-            case .all: return String(localized: "filter.all")
-            case .membersOnly: return String(localized: "filter.membersOnly")
-            case .nonMembersOnly: return String(localized: "filter.nonMembersOnly")
+            case .all: return String.localized("filter.all")
+            case .membersOnly: return String.localized("filter.membersOnly")
+            case .nonMembersOnly: return String.localized("filter.nonMembersOnly")
             }
         }
     }
@@ -67,8 +67,8 @@ struct SwimmersListView: View {
             if !groups.isEmpty || membershipFilter != .all {
                 Section {
                     // Group filter
-                    Picker(String(localized: "filter.group"), selection: $selectedGroupFilter) {
-                        Text(String(localized: "filter.allGroups")).tag(nil as UUID?)
+                    Picker(String.localized("filter.group"), selection: $selectedGroupFilter) {
+                        Text(String.localized("filter.allGroups")).tag(nil as UUID?)
                         ForEach(groups) { group in
                             HStack {
                                 if let colorHex = group.colorHex {
@@ -83,7 +83,7 @@ struct SwimmersListView: View {
                     }
 
                     // Membership filter
-                    Picker(String(localized: "filter.membership"), selection: $membershipFilter) {
+                    Picker(String.localized("filter.membership"), selection: $membershipFilter) {
                         ForEach(MembershipFilter.allCases) { filter in
                             Text(filter.localizedName).tag(filter)
                         }
@@ -93,12 +93,12 @@ struct SwimmersListView: View {
 
             if filteredSwimmers.isEmpty {
                 ContentUnavailableView {
-                    Label(String(localized: "swimmers.empty.title"), systemImage: "person.3")
+                    Label(String.localized("swimmers.empty.title"), systemImage: "person.3")
                 } description: {
-                    Text(String(localized: "swimmers.empty.description"))
+                    Text(String.localized("swimmers.empty.description"))
                 }
             } else {
-                Section(String(localized: "swimmers.list") + " (\(filteredSwimmers.count))") {
+                Section(String.localized("swimmers.list") + " (\(filteredSwimmers.count))") {
                     ForEach(filteredSwimmers) { swimmer in
                         NavigationLink(value: swimmer) {
                             SwimmerRowView(swimmer: swimmer)
@@ -108,8 +108,8 @@ struct SwimmersListView: View {
                 }
             }
         }
-        .navigationTitle(String(localized: "swimmers.title"))
-        .searchable(text: $searchText, prompt: String(localized: "swimmers.search.prompt"))
+        .navigationTitle(String.localized("swimmers.title"))
+        .searchable(text: $searchText, prompt: String.localized("swimmers.search.prompt"))
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 NavigationLink {

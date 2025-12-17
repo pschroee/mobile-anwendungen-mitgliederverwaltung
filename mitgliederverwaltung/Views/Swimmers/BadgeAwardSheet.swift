@@ -26,12 +26,12 @@ struct BadgeAwardSheet: View {
             Form {
                 if availableBadges.isEmpty {
                     ContentUnavailableView {
-                        Label(String(localized: "badgeAward.noBadges.title"), systemImage: "medal")
+                        Label(String.localized("badgeAward.noBadges.title"), systemImage: "medal")
                     } description: {
-                        Text(String(localized: "badgeAward.noBadges.description"))
+                        Text(String.localized("badgeAward.noBadges.description"))
                     }
                 } else {
-                    Section(String(localized: "badgeAward.selectBadge")) {
+                    Section(String.localized("badgeAward.selectBadge")) {
                         ForEach(availableBadges) { badge in
                             Button {
                                 selectedBadgeId = badge.id
@@ -61,26 +61,26 @@ struct BadgeAwardSheet: View {
                         }
                     }
 
-                    Section(String(localized: "badgeAward.date")) {
+                    Section(String.localized("badgeAward.date")) {
                         DatePicker(
-                            String(localized: "badgeAward.awardDate"),
+                            String.localized("badgeAward.awardDate"),
                             selection: $awardDate,
                             displayedComponents: .date
                         )
                     }
                 }
             }
-            .navigationTitle(String(localized: "badgeAward.title"))
+            .navigationTitle(String.localized("badgeAward.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "cancel")) {
+                    Button(String.localized("cancel")) {
                         dismiss()
                     }
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "badgeAward.award")) {
+                    Button(String.localized("badgeAward.award")) {
                         awardBadge()
                     }
                     .disabled(selectedBadgeId == nil)

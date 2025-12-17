@@ -43,38 +43,38 @@ struct TrainingScheduleFormView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section(String(localized: "schedule.time")) {
-                    Picker(String(localized: "schedule.dayOfWeek"), selection: $selectedDayOfWeek) {
+                Section(String.localized("schedule.time")) {
+                    Picker(String.localized("schedule.dayOfWeek"), selection: $selectedDayOfWeek) {
                         ForEach(weekdays, id: \.0) { day in
                             Text(day.1).tag(day.0)
                         }
                     }
 
                     DatePicker(
-                        String(localized: "schedule.startTime"),
+                        String.localized("schedule.startTime"),
                         selection: $startTime,
                         displayedComponents: .hourAndMinute
                     )
 
                     DatePicker(
-                        String(localized: "schedule.endTime"),
+                        String.localized("schedule.endTime"),
                         selection: $endTime,
                         displayedComponents: .hourAndMinute
                     )
                 }
 
-                Section(String(localized: "schedule.validity")) {
+                Section(String.localized("schedule.validity")) {
                     DatePicker(
-                        String(localized: "schedule.validFrom"),
+                        String.localized("schedule.validFrom"),
                         selection: $validFrom,
                         displayedComponents: .date
                     )
 
-                    Toggle(String(localized: "schedule.hasEndDate"), isOn: $hasEndDate)
+                    Toggle(String.localized("schedule.hasEndDate"), isOn: $hasEndDate)
 
                     if hasEndDate {
                         DatePicker(
-                            String(localized: "schedule.validUntil"),
+                            String.localized("schedule.validUntil"),
                             selection: $validUntil,
                             in: validFrom...,
                             displayedComponents: .date
@@ -82,17 +82,17 @@ struct TrainingScheduleFormView: View {
                     }
                 }
             }
-            .navigationTitle(isEditing ? String(localized: "schedule.edit") : String(localized: "schedule.add"))
+            .navigationTitle(isEditing ? String.localized("schedule.edit") : String.localized("schedule.add"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "cancel")) {
+                    Button(String.localized("cancel")) {
                         dismiss()
                     }
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "save")) {
+                    Button(String.localized("save")) {
                         save()
                     }
                 }

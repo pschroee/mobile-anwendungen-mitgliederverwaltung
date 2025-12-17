@@ -47,16 +47,16 @@ struct AttendanceCheckView: View {
                         Text("\(presentCount)/\(members.count)")
                             .font(.title2)
                             .fontWeight(.semibold)
-                        Text(String(localized: "attendance.present"))
+                        Text(String.localized("attendance.present"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                 }
             }
 
-            Section(String(localized: "attendance.members")) {
+            Section(String.localized("attendance.members")) {
                 if members.isEmpty {
-                    Text(String(localized: "attendance.noMembers.description"))
+                    Text(String.localized("attendance.noMembers.description"))
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(members) { swimmer in
@@ -76,13 +76,13 @@ struct AttendanceCheckView: View {
                 Button {
                     markAllPresent()
                 } label: {
-                    Label(String(localized: "attendance.markAllPresent"), systemImage: "checkmark.circle")
+                    Label(String.localized("attendance.markAllPresent"), systemImage: "checkmark.circle")
                 }
 
                 Button {
                     markAllAbsent()
                 } label: {
-                    Label(String(localized: "attendance.markAllAbsent"), systemImage: "xmark.circle")
+                    Label(String.localized("attendance.markAllAbsent"), systemImage: "xmark.circle")
                 }
             }
         }
@@ -90,7 +90,7 @@ struct AttendanceCheckView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button(String(localized: "save")) {
+                Button(String.localized("save")) {
                     saveAttendance()
                 }
                 .disabled(!hasChanges)

@@ -39,7 +39,7 @@ struct GroupsListView: View {
                     HStack {
                         Image(systemName: "person.fill")
                             .foregroundStyle(.blue)
-                        Text(String(localized: "groups.filterActive \(selectedCoach?.fullName ?? "")"))
+                        Text(String.localized("groups.filterActive %@", selectedCoach?.fullName ?? ""))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -48,9 +48,9 @@ struct GroupsListView: View {
 
             if filteredGroups.isEmpty {
                 ContentUnavailableView {
-                    Label(String(localized: "groups.empty.title"), systemImage: "rectangle.3.group")
+                    Label(String.localized("groups.empty.title"), systemImage: "rectangle.3.group")
                 } description: {
-                    Text(String(localized: "groups.empty.description"))
+                    Text(String.localized("groups.empty.description"))
                 }
             } else {
                 ForEach(filteredGroups) { group in
@@ -61,7 +61,7 @@ struct GroupsListView: View {
                 .onDelete(perform: deleteGroups)
             }
         }
-        .navigationTitle(String(localized: "groups.title"))
+        .navigationTitle(String.localized("groups.title"))
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink {
@@ -100,7 +100,7 @@ struct GroupRowView: View {
                 Text(group.name)
                     .font(.headline)
 
-                Text(String(localized: "groups.memberCount \(memberCount)"))
+                Text(String.localized("groups.memberCount %lld", memberCount))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

@@ -14,9 +14,9 @@ enum Gender: String, Codable, CaseIterable, Identifiable {
 
     var localizedName: String {
         switch self {
-        case .male: return String(localized: "gender.male")
-        case .female: return String(localized: "gender.female")
-        case .diverse: return String(localized: "gender.diverse")
+        case .male: return String.localized("gender.male")
+        case .female: return String.localized("gender.female")
+        case .diverse: return String.localized("gender.diverse")
         }
     }
 }

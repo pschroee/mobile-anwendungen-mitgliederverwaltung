@@ -37,7 +37,7 @@ struct AttendanceOverviewView: View {
                     HStack {
                         Image(systemName: "person.fill")
                             .foregroundStyle(.blue)
-                        Text(String(localized: "groups.filterActive \(selectedCoach?.fullName ?? "")"))
+                        Text(String.localized("groups.filterActive %@", selectedCoach?.fullName ?? ""))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -46,25 +46,25 @@ struct AttendanceOverviewView: View {
 
             Section {
                 DatePicker(
-                    String(localized: "attendance.date"),
+                    String.localized("attendance.date"),
                     selection: $selectedDate,
                     displayedComponents: .date
                 )
                 .datePickerStyle(.graphical)
             }
 
-            Section(String(localized: "attendance.sessionsForDate")) {
+            Section(String.localized("attendance.sessionsForDate")) {
                 let sessionsForDate = getSessionsForDate(selectedDate)
 
                 if sessionsForDate.isEmpty {
                     VStack(spacing: 8) {
-                        Text(String(localized: "attendance.noSessions"))
+                        Text(String.localized("attendance.noSessions"))
                             .foregroundStyle(.secondary)
 
                         Button {
                             generateSessions()
                         } label: {
-                            Label(String(localized: "attendance.generateSessions"), systemImage: "calendar.badge.plus")
+                            Label(String.localized("attendance.generateSessions"), systemImage: "calendar.badge.plus")
                         }
                         .buttonStyle(.bordered)
                     }
@@ -83,7 +83,7 @@ struct AttendanceOverviewView: View {
                 }
             }
 
-            Section(String(localized: "attendance.quickAccess")) {
+            Section(String.localized("attendance.quickAccess")) {
                 ForEach(filteredGroups) { group in
                     NavigationLink {
                         GroupAttendanceHistoryView(group: group)
@@ -103,7 +103,7 @@ struct AttendanceOverviewView: View {
                 }
             }
         }
-        .navigationTitle(String(localized: "attendance.title"))
+        .navigationTitle(String.localized("attendance.title"))
         .onAppear {
             if !generatedSessions {
                 generateSessions()
@@ -176,7 +176,7 @@ struct SessionRowView: View {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundStyle(.green)
             } else {
-                Text(String(localized: "attendance.notRecorded"))
+                Text(String.localized("attendance.notRecorded"))
                     .font(.caption)
                     .foregroundStyle(.orange)
             }

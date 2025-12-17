@@ -18,19 +18,19 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section(String(localized: "settings.coach")) {
-                Picker(String(localized: "settings.selectCoach"), selection: $selectedCoachId) {
-                    Text(String(localized: "settings.noCoach")).tag(nil as UUID?)
+            Section(String.localized("settings.coach")) {
+                Picker(String.localized("settings.selectCoach"), selection: $selectedCoachId) {
+                    Text(String.localized("settings.noCoach")).tag(nil as UUID?)
                     ForEach(coaches) { coach in
                         Text(coach.fullName).tag(coach.id as UUID?)
                     }
                 }
 
-                Toggle(String(localized: "settings.showOnlyMyGroups"), isOn: $showOnlyMyGroups)
+                Toggle(String.localized("settings.showOnlyMyGroups"), isOn: $showOnlyMyGroups)
             }
 
-            Section(String(localized: "settings.language")) {
-                Picker(String(localized: "settings.selectLanguage"), selection: $selectedLanguage) {
+            Section(String.localized("settings.language")) {
+                Picker(String.localized("settings.selectLanguage"), selection: $selectedLanguage) {
                     ForEach(AppLanguage.allCases) { language in
                         Text(language.displayName).tag(language)
                     }
@@ -40,44 +40,44 @@ struct SettingsView: View {
                 }
             }
 
-            Section(String(localized: "settings.manage")) {
+            Section(String.localized("settings.manage")) {
                 NavigationLink {
                     CoachesListView()
                 } label: {
-                    Label(String(localized: "settings.manageCoaches"), systemImage: "person.2.fill")
+                    Label(String.localized("settings.manageCoaches"), systemImage: "person.2.fill")
                 }
 
                 NavigationLink {
                     BadgesListView()
                 } label: {
-                    Label(String(localized: "settings.manageBadges"), systemImage: "medal.fill")
+                    Label(String.localized("settings.manageBadges"), systemImage: "medal.fill")
                 }
             }
 
-            Section(String(localized: "settings.about")) {
-                LabeledContent(String(localized: "settings.version"), value: "1.0.0")
+            Section(String.localized("settings.about")) {
+                LabeledContent(String.localized("settings.version"), value: "1.0.0")
             }
 
             Section {
                 Button(role: .destructive) {
                     showingDeleteConfirmation = true
                 } label: {
-                    Label(String(localized: "settings.deleteAllData"), systemImage: "trash.fill")
+                    Label(String.localized("settings.deleteAllData"), systemImage: "trash.fill")
                 }
             }
         }
-        .navigationTitle(String(localized: "settings.title"))
+        .navigationTitle(String.localized("settings.title"))
         .confirmationDialog(
-            String(localized: "settings.deleteAllData.title"),
+            String.localized("settings.deleteAllData.title"),
             isPresented: $showingDeleteConfirmation,
             titleVisibility: .visible
         ) {
-            Button(String(localized: "settings.deleteAllData.confirm"), role: .destructive) {
+            Button(String.localized("settings.deleteAllData.confirm"), role: .destructive) {
                 deleteAllData()
             }
-            Button(String(localized: "cancel"), role: .cancel) {}
+            Button(String.localized("cancel"), role: .cancel) {}
         } message: {
-            Text(String(localized: "settings.deleteAllData.message"))
+            Text(String.localized("settings.deleteAllData.message"))
         }
         .onAppear {
             selectedLanguage = localizationManager.currentLanguage

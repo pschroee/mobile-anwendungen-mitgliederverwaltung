@@ -14,9 +14,9 @@ struct CoachesListView: View {
         List {
             if coaches.isEmpty {
                 ContentUnavailableView {
-                    Label(String(localized: "coaches.empty.title"), systemImage: "person.2")
+                    Label(String.localized("coaches.empty.title"), systemImage: "person.2")
                 } description: {
-                    Text(String(localized: "coaches.empty.description"))
+                    Text(String.localized("coaches.empty.description"))
                 }
             } else {
                 ForEach(coaches) { coach in
@@ -37,7 +37,7 @@ struct CoachesListView: View {
                 .onDelete(perform: deleteCoaches)
             }
         }
-        .navigationTitle(String(localized: "coaches.title"))
+        .navigationTitle(String.localized("coaches.title"))
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink {

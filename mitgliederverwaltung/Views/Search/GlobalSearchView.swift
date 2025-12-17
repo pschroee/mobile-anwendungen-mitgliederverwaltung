@@ -22,10 +22,10 @@ struct GlobalSearchView: View {
 
         var localizedName: String {
             switch self {
-            case .all: String(localized: "search.category.all")
-            case .swimmers: String(localized: "search.category.swimmers")
-            case .groups: String(localized: "search.category.groups")
-            case .coaches: String(localized: "search.category.coaches")
+            case .all: String.localized("search.category.all")
+            case .swimmers: String.localized("search.category.swimmers")
+            case .groups: String.localized("search.category.groups")
+            case .coaches: String.localized("search.category.coaches")
             }
         }
 
@@ -84,26 +84,26 @@ struct GlobalSearchView: View {
         List {
             if searchText.isEmpty {
                 ContentUnavailableView {
-                    Label(String(localized: "search.prompt.title"), systemImage: "magnifyingglass")
+                    Label(String.localized("search.prompt.title"), systemImage: "magnifyingglass")
                 } description: {
-                    Text(String(localized: "search.prompt.description"))
+                    Text(String.localized("search.prompt.description"))
                 }
             } else if !hasResults {
                 ContentUnavailableView {
-                    Label(String(localized: "search.noResults.title"), systemImage: "magnifyingglass")
+                    Label(String.localized("search.noResults.title"), systemImage: "magnifyingglass")
                 } description: {
-                    Text(String(localized: "search.noResults.description \(searchText)"))
+                    Text(String.localized("search.noResults.description %@", searchText))
                 }
             } else {
                 if (selectedCategory == .all || selectedCategory == .swimmers) && !filteredSwimmers.isEmpty {
-                    Section(String(localized: "swimmers.title")) {
+                    Section(String.localized("swimmers.title")) {
                         ForEach(filteredSwimmers.prefix(10)) { swimmer in
                             NavigationLink(value: swimmer) {
                                 SwimmerSearchRow(swimmer: swimmer)
                             }
                         }
                         if filteredSwimmers.count > 10 {
-                            Text(String(localized: "search.moreResults \(filteredSwimmers.count - 10)"))
+                            Text(String.localized("search.moreResults %lld", filteredSwimmers.count - 10))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -111,14 +111,14 @@ struct GlobalSearchView: View {
                 }
 
                 if (selectedCategory == .all || selectedCategory == .groups) && !filteredGroups.isEmpty {
-                    Section(String(localized: "groups.title")) {
+                    Section(String.localized("groups.title")) {
                         ForEach(filteredGroups.prefix(10)) { group in
                             NavigationLink(value: group) {
                                 GroupSearchRow(group: group)
                             }
                         }
                         if filteredGroups.count > 10 {
-                            Text(String(localized: "search.moreResults \(filteredGroups.count - 10)"))
+                            Text(String.localized("search.moreResults %lld", filteredGroups.count - 10))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -126,14 +126,14 @@ struct GlobalSearchView: View {
                 }
 
                 if (selectedCategory == .all || selectedCategory == .coaches) && !filteredCoaches.isEmpty {
-                    Section(String(localized: "coaches.title")) {
+                    Section(String.localized("coaches.title")) {
                         ForEach(filteredCoaches.prefix(10)) { coach in
                             NavigationLink(value: coach) {
                                 CoachSearchRow(coach: coach)
                             }
                         }
                         if filteredCoaches.count > 10 {
-                            Text(String(localized: "search.moreResults \(filteredCoaches.count - 10)"))
+                            Text(String.localized("search.moreResults %lld", filteredCoaches.count - 10))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -141,8 +141,8 @@ struct GlobalSearchView: View {
                 }
             }
         }
-        .searchable(text: $searchText, prompt: String(localized: "search.placeholder"))
-        .navigationTitle(String(localized: "search.title"))
+        .searchable(text: $searchText, prompt: String.localized("search.placeholder"))
+        .navigationTitle(String.localized("search.title"))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
@@ -213,7 +213,7 @@ struct GroupSearchRow: View {
 
             Spacer()
 
-            Text(String(localized: "groups.memberCount \(group.memberCount)"))
+            Text(String.localized("groups.memberCount %lld", group.memberCount))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

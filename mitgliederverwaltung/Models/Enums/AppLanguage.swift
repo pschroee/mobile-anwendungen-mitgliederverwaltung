@@ -14,7 +14,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .system: return String(localized: "language.system")
+        case .system: return String.localized("language.system")
         case .english: return "English"
         case .german: return "Deutsch"
         }

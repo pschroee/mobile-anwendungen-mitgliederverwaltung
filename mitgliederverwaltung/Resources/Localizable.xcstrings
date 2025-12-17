@@ -18,6 +18,7 @@
       }
     },
     "attendance.absent" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34,6 +35,7 @@
       }
     },
     "attendance.cancelled" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -50,6 +52,7 @@
       }
     },
     "attendance.date" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -100,6 +103,7 @@
       }
     },
     "attendance.excused" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -116,6 +120,7 @@
       }
     },
     "attendance.generateSessions" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -132,6 +137,7 @@
       }
     },
     "attendance.history" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -148,6 +154,7 @@
       }
     },
     "attendance.late" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -164,6 +171,7 @@
       }
     },
     "attendance.markAllAbsent" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -180,6 +188,7 @@
       }
     },
     "attendance.markAllPresent" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -196,6 +205,7 @@
       }
     },
     "attendance.members" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -212,6 +222,7 @@
       }
     },
     "attendance.noHistory.description" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -228,6 +239,7 @@
       }
     },
     "attendance.noHistory.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -244,6 +256,7 @@
       }
     },
     "attendance.noMembers.description" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -277,6 +290,7 @@
       }
     },
     "attendance.noSessions" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -293,6 +307,7 @@
       }
     },
     "attendance.notRecorded" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -309,6 +324,7 @@
       }
     },
     "attendance.present" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -325,6 +341,7 @@
       }
     },
     "attendance.quickAccess" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -358,6 +375,7 @@
       }
     },
     "attendance.sessionsForDate" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -374,6 +392,7 @@
       }
     },
     "attendance.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -390,6 +409,7 @@
       }
     },
     "attendance.upcoming" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -406,6 +426,7 @@
       }
     },
     "badge.add" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -422,6 +443,7 @@
       }
     },
     "badge.description" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -438,6 +460,7 @@
       }
     },
     "badge.details" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -454,6 +477,7 @@
       }
     },
     "badge.displayOrder" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -470,6 +494,7 @@
       }
     },
     "badge.edit" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -486,6 +511,7 @@
       }
     },
     "badge.icon" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -502,6 +528,7 @@
       }
     },
     "badge.name" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -518,6 +545,7 @@
       }
     },
     "badgeAward.award" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -534,6 +562,7 @@
       }
     },
     "badgeAward.awardDate" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -550,6 +579,7 @@
       }
     },
     "badgeAward.date" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -566,6 +596,7 @@
       }
     },
     "badgeAward.noBadges.description" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -582,6 +613,7 @@
       }
     },
     "badgeAward.noBadges.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -598,6 +630,7 @@
       }
     },
     "badgeAward.selectBadge" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -614,6 +647,7 @@
       }
     },
     "badgeAward.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -630,6 +664,7 @@
       }
     },
     "badges.empty.description" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -646,6 +681,7 @@
       }
     },
     "badges.empty.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -662,6 +698,7 @@
       }
     },
     "badges.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -678,6 +715,7 @@
       }
     },
     "cancel" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -694,6 +732,7 @@
       }
     },
     "coach.add" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -710,6 +749,7 @@
       }
     },
     "coach.assignedGroups" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -726,6 +766,7 @@
       }
     },
     "coach.contactInfo" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -742,6 +783,7 @@
       }
     },
     "coach.edit" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -758,6 +800,7 @@
       }
     },
     "coach.email" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -774,6 +817,7 @@
       }
     },
     "coach.firstName" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -790,6 +834,7 @@
       }
     },
     "coach.info" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -806,6 +851,7 @@
       }
     },
     "coach.lastName" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -822,6 +868,7 @@
       }
     },
     "coach.personalInfo" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -838,6 +885,7 @@
       }
     },
     "coach.phone" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -854,6 +902,7 @@
       }
     },
     "coaches.empty.description" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -870,6 +919,7 @@
       }
     },
     "coaches.empty.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -886,6 +936,7 @@
       }
     },
     "coaches.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -919,6 +970,7 @@
       }
     },
     "edit" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -935,6 +987,7 @@
       }
     },
     "filter.all" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -951,6 +1004,7 @@
       }
     },
     "filter.allGroups" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -967,6 +1021,7 @@
       }
     },
     "filter.group" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -983,6 +1038,7 @@
       }
     },
     "filter.membership" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -999,6 +1055,7 @@
       }
     },
     "filter.membersOnly" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1015,6 +1072,7 @@
       }
     },
     "filter.nonMembersOnly" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1031,6 +1089,7 @@
       }
     },
     "gender.diverse" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1047,6 +1106,7 @@
       }
     },
     "gender.female" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1063,6 +1123,7 @@
       }
     },
     "gender.male" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1079,6 +1140,7 @@
       }
     },
     "group.add" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1095,6 +1157,7 @@
       }
     },
     "group.coaches" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1111,6 +1174,7 @@
       }
     },
     "group.color" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1127,6 +1191,7 @@
       }
     },
     "group.details" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1143,6 +1208,7 @@
       }
     },
     "group.displayOrder" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1159,6 +1225,7 @@
       }
     },
     "group.edit" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1175,6 +1242,7 @@
       }
     },
     "group.info" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1191,6 +1259,7 @@
       }
     },
     "group.memberCount" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1207,6 +1276,7 @@
       }
     },
     "group.members" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1223,6 +1293,7 @@
       }
     },
     "group.name" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1239,6 +1310,7 @@
       }
     },
     "group.schedule" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1255,6 +1327,7 @@
       }
     },
     "groups.empty.description" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1271,6 +1344,7 @@
       }
     },
     "groups.empty.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1287,6 +1361,7 @@
       }
     },
     "groups.filterActive %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1303,6 +1378,7 @@
       }
     },
     "groups.memberCount %lld" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -1343,6 +1419,7 @@
       }
     },
     "groups.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1359,6 +1436,7 @@
       }
     },
     "language.system" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1375,6 +1453,7 @@
       }
     },
     "save" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1391,6 +1470,7 @@
       }
     },
     "schedule.add" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1407,6 +1487,7 @@
       }
     },
     "schedule.dayOfWeek" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1423,6 +1504,7 @@
       }
     },
     "schedule.edit" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1439,6 +1521,7 @@
       }
     },
     "schedule.empty" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1455,6 +1538,7 @@
       }
     },
     "schedule.endTime" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1471,6 +1555,7 @@
       }
     },
     "schedule.hasEndDate" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1487,6 +1572,7 @@
       }
     },
     "schedule.startTime" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1503,6 +1589,7 @@
       }
     },
     "schedule.time" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1519,6 +1606,7 @@
       }
     },
     "schedule.until %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1535,6 +1623,7 @@
       }
     },
     "schedule.validFrom" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1551,6 +1640,7 @@
       }
     },
     "schedule.validity" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1567,6 +1657,7 @@
       }
     },
     "schedule.validUntil" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1583,6 +1674,7 @@
       }
     },
     "search.category.all" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1599,6 +1691,7 @@
       }
     },
     "search.category.coaches" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1615,6 +1708,7 @@
       }
     },
     "search.category.groups" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1631,6 +1725,7 @@
       }
     },
     "search.category.swimmers" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1647,6 +1742,7 @@
       }
     },
     "search.moreResults %lld" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1663,6 +1759,7 @@
       }
     },
     "search.noResults.description %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1679,6 +1776,7 @@
       }
     },
     "search.noResults.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1695,6 +1793,7 @@
       }
     },
     "search.placeholder" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1711,6 +1810,7 @@
       }
     },
     "search.prompt.description" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1727,6 +1827,7 @@
       }
     },
     "search.prompt.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1743,6 +1844,7 @@
       }
     },
     "search.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1759,6 +1861,7 @@
       }
     },
     "settings.about" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1775,6 +1878,7 @@
       }
     },
     "settings.coach" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1790,7 +1894,76 @@
         }
       }
     },
+    "settings.deleteAllData" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Daten löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete All Data"
+          }
+        }
+      }
+    },
+    "settings.deleteAllData.confirm" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja, alle Daten löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes, Delete All Data"
+          }
+        }
+      }
+    },
+    "settings.deleteAllData.message" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Aktion kann nicht rückgängig gemacht werden. Alle Schwimmer, Bahnen, Betreuer, Abzeichen und Anwesenheitsdaten werden unwiderruflich gelöscht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This action cannot be undone. All swimmers, groups, coaches, badges, and attendance data will be permanently deleted."
+          }
+        }
+      }
+    },
+    "settings.deleteAllData.title" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Daten löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete All Data?"
+          }
+        }
+      }
+    },
     "settings.language" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1807,6 +1980,7 @@
       }
     },
     "settings.manage" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1823,6 +1997,7 @@
       }
     },
     "settings.manageBadges" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1839,6 +2014,7 @@
       }
     },
     "settings.manageCoaches" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1855,6 +2031,7 @@
       }
     },
     "settings.noCoach" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1871,6 +2048,7 @@
       }
     },
     "settings.selectCoach" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1887,6 +2065,7 @@
       }
     },
     "settings.selectLanguage" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1903,6 +2082,7 @@
       }
     },
     "settings.showOnlyMyGroups" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1919,6 +2099,7 @@
       }
     },
     "settings.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1935,6 +2116,7 @@
       }
     },
     "settings.version" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1946,75 +2128,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Version"
-          }
-        }
-      }
-    },
-    "settings.deleteAllData" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Daten löschen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete All Data"
-          }
-        }
-      }
-    },
-    "settings.deleteAllData.title" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Daten löschen?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete All Data?"
-          }
-        }
-      }
-    },
-    "settings.deleteAllData.message" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Aktion kann nicht rückgängig gemacht werden. Alle Schwimmer, Bahnen, Betreuer, Abzeichen und Anwesenheitsdaten werden unwiderruflich gelöscht."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This action cannot be undone. All swimmers, groups, coaches, badges, and attendance data will be permanently deleted."
-          }
-        }
-      }
-    },
-    "settings.deleteAllData.confirm" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ja, alle Daten löschen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yes, Delete All Data"
           }
         }
       }
     },
     "swimmer.add" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2031,6 +2150,7 @@
       }
     },
     "swimmer.awardBadge" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2047,6 +2167,7 @@
       }
     },
     "swimmer.badges" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2063,6 +2184,7 @@
       }
     },
     "swimmer.currentGroup" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2079,6 +2201,7 @@
       }
     },
     "swimmer.edit" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2095,6 +2218,7 @@
       }
     },
     "swimmer.firstName" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2111,6 +2235,7 @@
       }
     },
     "swimmer.gender" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2127,6 +2252,7 @@
       }
     },
     "swimmer.group" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2143,6 +2269,7 @@
       }
     },
     "swimmer.groupHistory" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2159,6 +2286,7 @@
       }
     },
     "swimmer.groupHistory.current" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2175,6 +2303,7 @@
       }
     },
     "swimmer.groupStartDate" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2191,6 +2320,7 @@
       }
     },
     "swimmer.info" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2207,6 +2337,7 @@
       }
     },
     "swimmer.lastName" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2223,6 +2354,7 @@
       }
     },
     "swimmer.membership" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2239,6 +2371,7 @@
       }
     },
     "swimmer.noBadges" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2255,6 +2388,7 @@
       }
     },
     "swimmer.noGroup" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2271,6 +2405,7 @@
       }
     },
     "swimmer.personalInfo" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2287,6 +2422,7 @@
       }
     },
     "swimmer.selectGroup" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2303,6 +2439,7 @@
       }
     },
     "swimmers.empty.description" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2319,6 +2456,7 @@
       }
     },
     "swimmers.empty.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2335,6 +2473,7 @@
       }
     },
     "swimmers.list" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2351,6 +2490,7 @@
       }
     },
     "swimmers.search.prompt" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2367,6 +2507,7 @@
       }
     },
     "swimmers.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2383,6 +2524,7 @@
       }
     },
     "tab.attendance" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2399,6 +2541,7 @@
       }
     },
     "tab.groups" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2415,6 +2558,7 @@
       }
     },
     "tab.settings" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2431,6 +2575,7 @@
       }
     },
     "tab.swimmers" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {

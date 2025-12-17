@@ -14,9 +14,9 @@ struct BadgesListView: View {
         List {
             if badges.isEmpty {
                 ContentUnavailableView {
-                    Label(String(localized: "badges.empty.title"), systemImage: "medal")
+                    Label(String.localized("badges.empty.title"), systemImage: "medal")
                 } description: {
-                    Text(String(localized: "badges.empty.description"))
+                    Text(String.localized("badges.empty.description"))
                 }
             } else {
                 ForEach(badges) { badge in
@@ -44,7 +44,7 @@ struct BadgesListView: View {
                 .onDelete(perform: deleteBadges)
             }
         }
-        .navigationTitle(String(localized: "badges.title"))
+        .navigationTitle(String.localized("badges.title"))
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink {
@@ -91,13 +91,13 @@ struct BadgeFormView: View {
 
     var body: some View {
         Form {
-            Section(String(localized: "badge.details")) {
-                TextField(String(localized: "badge.name"), text: $name)
-                TextField(String(localized: "badge.description"), text: $badgeDescription)
+            Section(String.localized("badge.details")) {
+                TextField(String.localized("badge.name"), text: $name)
+                TextField(String.localized("badge.description"), text: $badgeDescription)
 
                 Stepper(value: $displayOrder, in: 0...100) {
                     HStack {
-                        Text(String(localized: "badge.displayOrder"))
+                        Text(String.localized("badge.displayOrder"))
                         Spacer()
                         Text("\(displayOrder)")
                             .foregroundStyle(.secondary)
@@ -105,7 +105,7 @@ struct BadgeFormView: View {
                 }
             }
 
-            Section(String(localized: "badge.icon")) {
+            Section(String.localized("badge.icon")) {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 50))], spacing: 12) {
                     ForEach(availableIcons, id: \.self) { icon in
                         Button {
@@ -122,17 +122,17 @@ struct BadgeFormView: View {
                 }
             }
         }
-        .navigationTitle(isEditing ? String(localized: "badge.edit") : String(localized: "badge.add"))
+        .navigationTitle(isEditing ? String.localized("badge.edit") : String.localized("badge.add"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(String(localized: "cancel")) {
+                Button(String.localized("cancel")) {
                     dismiss()
                 }
             }
 
             ToolbarItem(placement: .confirmationAction) {
-                Button(String(localized: "save")) {
+                Button(String.localized("save")) {
                     save()
                 }
                 .disabled(name.isEmpty)
