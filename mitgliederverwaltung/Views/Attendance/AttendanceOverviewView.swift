@@ -59,24 +59,17 @@ struct AttendanceOverviewView: View {
                 let sessionsForDate = getSessionsForDate(selectedDate)
 
                 if sessionsForDate.isEmpty {
-                    VStack(spacing: 8) {
-                        if allSchedules.isEmpty {
-                            Text(String.localized("attendance.noSchedules"))
-                                .foregroundStyle(.secondary)
-                        } else {
-                            Text(String.localized("attendance.noSessions"))
-                                .foregroundStyle(.secondary)
-
-                            Button {
-                                generateSessions()
-                            } label: {
-                                Label(String.localized("attendance.generateSessions"), systemImage: "calendar.badge.plus")
-                            }
-                            .buttonStyle(.bordered)
-                        }
+                    if allSchedules.isEmpty {
+                        Text(String.localized("attendance.noSchedules"))
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical)
+                    } else {
+                        Text(String.localized("attendance.noSessions"))
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical)
                 } else {
                     ForEach(sessionsForDate) { session in
                         if let group = session.group {
