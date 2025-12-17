@@ -130,6 +130,44 @@ struct SwimmerFormView: View {
             }
 
             if isEditing, let swimmer {
+                if !swimmer.groupMemberships.isEmpty {
+                    Section(String.localized("swimmer.groupHistory")) {
+                        ForEach(swimmer.groupMemberships.sorted(by: { $0.startDate > $1.startDate })) { membership in
+                            if let group = membership.group {
+                                HStack {
+                                    if let colorHex = group.colorHex {
+                                        Circle()
+                                            .fill(Color(hex: colorHex))
+                                            .frame(width: 10, height: 10)
+                                    }
+                                    Text(group.name)
+                                    Spacer()
+                                    VStack(alignment: .trailing) {
+                                        Text(membership.startDate, style: .date)
+                                        if let endDate = membership.endDate {
+                                            Text("- \(endDate, style: .date)")
+                                        } else {
+                                            Text(String.localized("swimmer.groupHistory.current"))
+                                                .foregroundStyle(.green)
+                                        }
+                                    }
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    Button {
+                                        membershipToDelete = membership
+                                        showingDeleteMembershipConfirmation = true
+                                    } label: {
+                                        Image(systemName: "trash")
+                                            .foregroundStyle(.red)
+                                            .font(.caption)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
+                    }
+                }
+
                 Section {
                     if swimmerBadgeAwards.isEmpty {
                         Text(String.localized("swimmer.noBadges"))
@@ -168,44 +206,6 @@ struct SwimmerFormView: View {
                     }
                 } header: {
                     Text(String.localized("swimmer.badges"))
-                }
-
-                if !swimmer.groupMemberships.isEmpty {
-                    Section(String.localized("swimmer.groupHistory")) {
-                        ForEach(swimmer.groupMemberships.sorted(by: { $0.startDate > $1.startDate })) { membership in
-                            if let group = membership.group {
-                                HStack {
-                                    if let colorHex = group.colorHex {
-                                        Circle()
-                                            .fill(Color(hex: colorHex))
-                                            .frame(width: 10, height: 10)
-                                    }
-                                    Text(group.name)
-                                    Spacer()
-                                    VStack(alignment: .trailing) {
-                                        Text(membership.startDate, style: .date)
-                                        if let endDate = membership.endDate {
-                                            Text("- \(endDate, style: .date)")
-                                        } else {
-                                            Text(String.localized("swimmer.groupHistory.current"))
-                                                .foregroundStyle(.green)
-                                        }
-                                    }
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    Button {
-                                        membershipToDelete = membership
-                                        showingDeleteMembershipConfirmation = true
-                                    } label: {
-                                        Image(systemName: "trash")
-                                            .foregroundStyle(.red)
-                                            .font(.caption)
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                        }
-                    }
                 }
             }
         }

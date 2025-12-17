@@ -128,26 +128,18 @@ struct GroupRowView: View {
                     .frame(width: 12, height: 12)
             }
 
-            VStack(alignment: .leading) {
-                Text(group.name)
-                    .font(.headline)
-
-                Text(String.localized("groups.memberCount %lld", memberCount))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            Text(group.name)
+                .font(.headline)
 
             Spacer()
 
-            if !group.coaches.isEmpty {
-                HStack(spacing: 4) {
-                    Image(systemName: "person.fill")
-                        .font(.caption)
-                    Text("\(group.coaches.count)")
-                        .font(.caption)
-                }
-                .foregroundStyle(.secondary)
+            HStack(spacing: 4) {
+                Image(systemName: "person.3.fill")
+                    .font(.caption)
+                Text("\(memberCount)")
+                    .font(.caption)
             }
+            .foregroundStyle(.secondary)
         }
         .padding(.vertical, 4)
     }

@@ -10,6 +10,7 @@ struct GroupDetailView: View {
     @Environment(\.modelContext) private var modelContext
     let group: Group
     @State private var showingAddSchedule = false
+    @State private var showAllSchedules = false
     @Query private var allMemberships: [GroupMembership]
     @Query private var allSessions: [TrainingSession]
 
@@ -18,6 +19,21 @@ struct GroupDetailView: View {
             .filter { $0.group?.id == group.id && $0.endDate == nil }
             .compactMap { $0.swimmer }
             .sorted { $0.lastName < $1.lastName }
+    }
+
+    private var filteredSchedules: [TrainingSchedule] {
+        let today = Calendar.current.startOfDay(for: Date())
+        return group.trainingSchedules
+            .filter { schedule in
+                if showAllSchedules {
+                    return true
+                }
+                guard let validUntil = schedule.validUntil else {
+                    return true
+                }
+                return validUntil >= today
+            }
+            .sorted(by: { $0.dayOfWeek < $1.dayOfWeek })
     }
 
     private var upcomingSessions: [TrainingSession] {
@@ -65,7 +81,9 @@ struct GroupDetailView: View {
                     Text(String.localized("schedule.empty"))
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(group.trainingSchedules.sorted(by: { $0.dayOfWeek < $1.dayOfWeek })) { schedule in
+                    Toggle(String.localized("schedule.showAll"), isOn: $showAllSchedules)
+
+                    ForEach(filteredSchedules) { schedule in
                         ScheduleRowView(schedule: schedule, group: group)
                     }
                     .onDelete(perform: deleteSchedules)
@@ -122,9 +140,8 @@ struct GroupDetailView: View {
     }
 
     private func deleteSchedules(at offsets: IndexSet) {
-        let sortedSchedules = group.trainingSchedules.sorted(by: { $0.dayOfWeek < $1.dayOfWeek })
         for index in offsets {
-            let schedule = sortedSchedules[index]
+            let schedule = filteredSchedules[index]
             modelContext.delete(schedule)
         }
     }
