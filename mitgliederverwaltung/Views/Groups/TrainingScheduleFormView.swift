@@ -13,6 +13,7 @@ struct TrainingScheduleFormView: View {
     let group: Group
     var schedule: TrainingSchedule?
 
+    @State private var currentSchedule: TrainingSchedule?
     @State private var selectedDayOfWeek = 2 // Monday
     @State private var startTime = Calendar.current.date(from: DateComponents(hour: 18, minute: 0)) ?? Date()
     @State private var endTime = Calendar.current.date(from: DateComponents(hour: 20, minute: 0)) ?? Date()
@@ -20,10 +21,6 @@ struct TrainingScheduleFormView: View {
     @State private var hasEndDate = false
     @State private var validUntil = Calendar.current.date(byAdding: .month, value: 6, to: Date()) ?? Date()
     @State private var showingDeleteConfirmation = false
-
-    private var isEditing: Bool {
-        schedule != nil
-    }
 
     private var weekdays: [(Int, String)] {
         let formatter = DateFormatter()
@@ -83,16 +80,18 @@ struct TrainingScheduleFormView: View {
                     }
                 }
             }
-            .navigationTitle(isEditing ? String.localized("schedule.edit") : String.localized("schedule.add"))
+            .navigationTitle(schedule != nil ? String.localized("schedule.edit") : String.localized("schedule.add"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String.localized("cancel")) {
+                    Button {
                         dismiss()
+                    } label: {
+                        Image(systemName: "chevron.left")
                     }
                 }
 
-                if isEditing {
+                if currentSchedule != nil {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
                             showingDeleteConfirmation = true
@@ -102,12 +101,6 @@ struct TrainingScheduleFormView: View {
                         }
                     }
                 }
-
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(String.localized("save")) {
-                        save()
-                    }
-                }
             }
             .alert(
                 String.localized("delete.schedule.title"),
@@ -115,8 +108,8 @@ struct TrainingScheduleFormView: View {
             ) {
                 Button(String.localized("cancel"), role: .cancel) {}
                 Button(String.localized("delete"), role: .destructive) {
-                    if let schedule {
-                        modelContext.delete(schedule)
+                    if let currentSchedule {
+                        modelContext.delete(currentSchedule)
                         try? modelContext.save()
                         dismiss()
                     }
@@ -126,6 +119,7 @@ struct TrainingScheduleFormView: View {
             }
             .onAppear {
                 if let schedule {
+                    currentSchedule = schedule
                     selectedDayOfWeek = schedule.dayOfWeek
                     startTime = schedule.startTime
                     endTime = schedule.endTime
@@ -134,31 +128,37 @@ struct TrainingScheduleFormView: View {
                         hasEndDate = true
                         validUntil = until
                     }
+                } else {
+                    let newSchedule = TrainingSchedule(
+                        group: group,
+                        dayOfWeek: selectedDayOfWeek,
+                        startTime: startTime,
+                        endTime: endTime,
+                        validFrom: validFrom,
+                        validUntil: hasEndDate ? validUntil : nil
+                    )
+                    modelContext.insert(newSchedule)
+                    currentSchedule = newSchedule
+                    try? modelContext.save()
                 }
             }
+            .onChange(of: selectedDayOfWeek) { saveChanges() }
+            .onChange(of: startTime) { saveChanges() }
+            .onChange(of: endTime) { saveChanges() }
+            .onChange(of: validFrom) { saveChanges() }
+            .onChange(of: hasEndDate) { saveChanges() }
+            .onChange(of: validUntil) { saveChanges() }
         }
     }
 
-    private func save() {
-        if let schedule {
-            schedule.dayOfWeek = selectedDayOfWeek
-            schedule.startTime = startTime
-            schedule.endTime = endTime
-            schedule.validFrom = validFrom
-            schedule.validUntil = hasEndDate ? validUntil : nil
-        } else {
-            let newSchedule = TrainingSchedule(
-                group: group,
-                dayOfWeek: selectedDayOfWeek,
-                startTime: startTime,
-                endTime: endTime,
-                validFrom: validFrom,
-                validUntil: hasEndDate ? validUntil : nil
-            )
-            modelContext.insert(newSchedule)
-        }
-
-        dismiss()
+    private func saveChanges() {
+        guard let currentSchedule else { return }
+        currentSchedule.dayOfWeek = selectedDayOfWeek
+        currentSchedule.startTime = startTime
+        currentSchedule.endTime = endTime
+        currentSchedule.validFrom = validFrom
+        currentSchedule.validUntil = hasEndDate ? validUntil : nil
+        try? modelContext.save()
     }
 }
 
