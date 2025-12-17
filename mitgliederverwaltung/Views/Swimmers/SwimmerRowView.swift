@@ -15,9 +15,11 @@ struct SwimmerRowView: View {
                     .font(.headline)
 
                 HStack(spacing: 8) {
-                    Text(swimmer.gender.localizedName)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    if let birthDate = swimmer.birthDate {
+                        Text(birthDate, format: .dateTime.day().month().year())
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
 
                     if let group = swimmer.currentGroup {
                         Text(group.name)
