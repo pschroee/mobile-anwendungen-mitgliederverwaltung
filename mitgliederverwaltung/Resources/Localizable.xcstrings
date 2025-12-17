@@ -1108,6 +1108,38 @@
         }
       }
     },
+    "delete.schedule.message" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möchtest du diese Trainingszeit wirklich löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Are you sure you want to delete this training time?"
+          }
+        }
+      }
+    },
+    "delete.schedule.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainingszeit löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Training Time?"
+          }
+        }
+      }
+    },
     "delete.membership.title" : {
       "extractionState" : "stale",
       "localizations" : {

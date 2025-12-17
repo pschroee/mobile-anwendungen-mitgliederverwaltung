@@ -27,6 +27,7 @@ struct SwimmerFormView: View {
     @State private var membershipToDelete: GroupMembership?
     @State private var showingDeleteMembershipConfirmation = false
     @State private var showingGroupChangeSheet = false
+    @State private var showingDeleteSwimmerConfirmation = false
 
     private var isEditing: Bool {
         swimmer != nil
@@ -220,6 +221,16 @@ struct SwimmerFormView: View {
                     .disabled(firstName.isEmpty || lastName.isEmpty)
                 }
             }
+            if isEditing {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showingDeleteSwimmerConfirmation = true
+                    } label: {
+                        Image(systemName: "trash")
+                            .foregroundStyle(.red)
+                    }
+                }
+            }
         }
         .onAppear {
             if let swimmer {
@@ -285,6 +296,23 @@ struct SwimmerFormView: View {
         } message: { membership in
             if let groupName = membership.group?.name {
                 Text(String.localized("delete.membership.message %@", groupName))
+            }
+        }
+        .alert(
+            String.localized("delete.swimmer.title"),
+            isPresented: $showingDeleteSwimmerConfirmation
+        ) {
+            Button(String.localized("cancel"), role: .cancel) {}
+            Button(String.localized("delete"), role: .destructive) {
+                if let swimmer {
+                    modelContext.delete(swimmer)
+                    try? modelContext.save()
+                    dismiss()
+                }
+            }
+        } message: {
+            if let swimmer {
+                Text(String.localized("delete.swimmer.message %@", swimmer.fullName))
             }
         }
     }

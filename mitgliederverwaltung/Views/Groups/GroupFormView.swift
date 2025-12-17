@@ -14,6 +14,7 @@ struct GroupFormView: View {
 
     @State private var name = ""
     @State private var selectedColor = Color.blue
+    @State private var showingDeleteConfirmation = false
 
     private var isEditing: Bool {
         group != nil
@@ -36,6 +37,33 @@ struct GroupFormView: View {
                     }
                     .disabled(name.isEmpty)
                 }
+            }
+            if isEditing {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showingDeleteConfirmation = true
+                    } label: {
+                        Image(systemName: "trash")
+                            .foregroundStyle(.red)
+                    }
+                }
+            }
+        }
+        .alert(
+            String.localized("delete.group.title"),
+            isPresented: $showingDeleteConfirmation
+        ) {
+            Button(String.localized("cancel"), role: .cancel) {}
+            Button(String.localized("delete"), role: .destructive) {
+                if let group {
+                    modelContext.delete(group)
+                    try? modelContext.save()
+                    dismiss()
+                }
+            }
+        } message: {
+            if let group {
+                Text(String.localized("delete.group.message %@", group.name))
             }
         }
         .onAppear {

@@ -19,6 +19,7 @@ struct TrainingScheduleFormView: View {
     @State private var validFrom = Date()
     @State private var hasEndDate = false
     @State private var validUntil = Calendar.current.date(byAdding: .month, value: 6, to: Date()) ?? Date()
+    @State private var showingDeleteConfirmation = false
 
     private var isEditing: Bool {
         schedule != nil
@@ -91,11 +92,37 @@ struct TrainingScheduleFormView: View {
                     }
                 }
 
+                if isEditing {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            showingDeleteConfirmation = true
+                        } label: {
+                            Image(systemName: "trash")
+                                .foregroundStyle(.red)
+                        }
+                    }
+                }
+
                 ToolbarItem(placement: .confirmationAction) {
                     Button(String.localized("save")) {
                         save()
                     }
                 }
+            }
+            .alert(
+                String.localized("delete.schedule.title"),
+                isPresented: $showingDeleteConfirmation
+            ) {
+                Button(String.localized("cancel"), role: .cancel) {}
+                Button(String.localized("delete"), role: .destructive) {
+                    if let schedule {
+                        modelContext.delete(schedule)
+                        try? modelContext.save()
+                        dismiss()
+                    }
+                }
+            } message: {
+                Text(String.localized("delete.schedule.message"))
             }
             .onAppear {
                 if let schedule {
