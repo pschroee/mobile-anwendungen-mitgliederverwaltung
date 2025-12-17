@@ -42,10 +42,14 @@ struct BadgesListView: View {
                     }
                 }
                 .onDelete(perform: deleteBadges)
+                .onMove(perform: moveBadges)
             }
         }
         .navigationTitle(String.localized("badges.title"))
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                EditButton()
+            }
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink {
                     BadgeFormView()
@@ -61,6 +65,17 @@ struct BadgesListView: View {
             let badge = badges[index]
             modelContext.delete(badge)
         }
+    }
+
+    private func moveBadges(from source: IndexSet, to destination: Int) {
+        var reorderedBadges = badges
+        reorderedBadges.move(fromOffsets: source, toOffset: destination)
+
+        for (index, badge) in reorderedBadges.enumerated() {
+            badge.displayOrder = index
+        }
+
+        try? modelContext.save()
     }
 }
 
