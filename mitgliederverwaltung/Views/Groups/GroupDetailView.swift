@@ -8,9 +8,11 @@ import SwiftData
 
 struct GroupDetailView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
     let group: Group
     @State private var showingAddSchedule = false
     @State private var showAllSchedules = false
+    @State private var showingDeleteConfirmation = false
     @Query private var allMemberships: [GroupMembership]
     @Query private var allSessions: [TrainingSession]
 
@@ -131,6 +133,29 @@ struct GroupDetailView: View {
 
         }
         .navigationTitle(group.name)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    showingDeleteConfirmation = true
+                } label: {
+                    Image(systemName: "trash")
+                        .foregroundStyle(.red)
+                }
+            }
+        }
+        .alert(
+            String.localized("delete.group.title"),
+            isPresented: $showingDeleteConfirmation
+        ) {
+            Button(String.localized("cancel"), role: .cancel) {}
+            Button(String.localized("delete"), role: .destructive) {
+                modelContext.delete(group)
+                try? modelContext.save()
+                dismiss()
+            }
+        } message: {
+            Text(String.localized("delete.group.message %@", group.name))
+        }
         .navigationDestination(for: Swimmer.self) { swimmer in
             SwimmerFormView(swimmer: swimmer)
         }
