@@ -13,7 +13,6 @@ struct AttendanceCheckView: View {
     let session: TrainingSession
 
     @State private var attendanceStates: [UUID: AttendanceStatus] = [:]
-    @State private var hasChanges = false
 
     private var group: Group? {
         session.group
@@ -65,7 +64,7 @@ struct AttendanceCheckView: View {
                             status: attendanceStates[swimmer.id] ?? .absent,
                             onStatusChange: { newStatus in
                                 attendanceStates[swimmer.id] = newStatus
-                                hasChanges = true
+                                saveAttendance(for: swimmer, status: newStatus)
                             }
                         )
                     }
@@ -88,14 +87,6 @@ struct AttendanceCheckView: View {
         }
         .navigationTitle(group?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button(String.localized("save")) {
-                    saveAttendance()
-                }
-                .disabled(!hasChanges)
-            }
-        }
         .onAppear {
             loadExistingAttendance()
         }
@@ -121,23 +112,36 @@ struct AttendanceCheckView: View {
         for swimmer in members {
             attendanceStates[swimmer.id] = .present
         }
-        hasChanges = true
+        saveAllAttendance()
     }
 
     private func markAllAbsent() {
         for swimmer in members {
             attendanceStates[swimmer.id] = .absent
         }
-        hasChanges = true
+        saveAllAttendance()
     }
 
-    private func saveAttendance() {
-        // Remove existing records
+    private func saveAttendance(for swimmer: Swimmer, status: AttendanceStatus) {
+        // Remove existing record for this swimmer
+        if let existingRecord = session.attendanceRecords.first(where: { $0.swimmer?.id == swimmer.id }) {
+            modelContext.delete(existingRecord)
+        }
+
+        // Create new record
+        let attendance = Attendance(swimmer: swimmer, session: session, status: status)
+        modelContext.insert(attendance)
+
+        try? modelContext.save()
+    }
+
+    private func saveAllAttendance() {
+        // Remove all existing records
         for record in session.attendanceRecords {
             modelContext.delete(record)
         }
 
-        // Create new records
+        // Create new records for all members
         for swimmer in members {
             if let status = attendanceStates[swimmer.id] {
                 let attendance = Attendance(swimmer: swimmer, session: session, status: status)
@@ -146,7 +150,6 @@ struct AttendanceCheckView: View {
         }
 
         try? modelContext.save()
-        dismiss()
     }
 }
 
