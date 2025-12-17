@@ -34,6 +34,9 @@ struct SwimmersListView: View {
     // Sort state
     @State private var sortOption: SortOption = .lastNameAsc
 
+    // Focus state for keyboard dismissal
+    @FocusState private var isSearchFocused: Bool
+
     enum MembershipFilter: String, CaseIterable, Identifiable {
         case all
         case membersOnly
@@ -211,6 +214,11 @@ struct SwimmersListView: View {
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(.secondary)
                     TextField(String.localized("swimmers.search.prompt"), text: $searchText)
+                        .focused($isSearchFocused)
+                        .submitLabel(.done)
+                        .onSubmit {
+                            isSearchFocused = false
+                        }
                     if !searchText.isEmpty {
                         Button {
                             searchText = ""
@@ -221,6 +229,9 @@ struct SwimmersListView: View {
                         .buttonStyle(.plain)
                     }
                 }
+            }
+            .onTapGesture {
+                // Don't dismiss when tapping the search section itself
             }
 
             if filteredAndSortedSwimmers.isEmpty {
@@ -241,6 +252,7 @@ struct SwimmersListView: View {
             }
         }
         .navigationTitle(String.localized("swimmers.title"))
+        .scrollDismissesKeyboard(.interactively)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 HStack(spacing: 16) {
