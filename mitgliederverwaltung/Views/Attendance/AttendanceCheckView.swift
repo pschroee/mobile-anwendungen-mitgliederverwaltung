@@ -84,6 +84,18 @@ struct AttendanceCheckView: View {
                     Label(String.localized("attendance.markAllAbsent"), systemImage: "xmark.circle")
                 }
             }
+
+            Section {
+                Button {
+                    toggleCancelled()
+                } label: {
+                    Label(
+                        session.isCancelled ? String.localized("attendance.reactivateSession") : String.localized("attendance.cancelSession"),
+                        systemImage: session.isCancelled ? "arrow.uturn.backward.circle" : "xmark.circle.fill"
+                    )
+                    .foregroundStyle(session.isCancelled ? .blue : .red)
+                }
+            }
         }
         .navigationTitle(group?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
@@ -149,6 +161,11 @@ struct AttendanceCheckView: View {
             }
         }
 
+        try? modelContext.save()
+    }
+
+    private func toggleCancelled() {
+        session.isCancelled.toggle()
         try? modelContext.save()
     }
 }
