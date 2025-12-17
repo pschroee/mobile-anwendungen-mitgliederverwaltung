@@ -298,7 +298,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Trainingspläne vorhanden. Erstelle zuerst Trainingszeiten bei einer Bahn."
+            "value" : "Keine Trainingspläne vorhanden. Erstelle zuerst Trainingszeiten bei einer Gruppe."
           }
         },
         "en" : {
@@ -383,7 +383,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bahn auswählen"
+            "value" : "Gruppe auswählen"
           }
         },
         "en" : {
@@ -1046,7 +1046,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bahn löschen?"
+            "value" : "Gruppe löschen?"
           }
         },
         "en" : {
@@ -1603,7 +1603,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bahn hinzufügen"
+            "value" : "Gruppe hinzufügen"
           }
         },
         "en" : {
@@ -1688,7 +1688,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bahn bearbeiten"
+            "value" : "Gruppe bearbeiten"
           }
         },
         "en" : {
@@ -1790,7 +1790,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Füge eine neue Bahn hinzu, um zu beginnen."
+            "value" : "Füge eine neue Gruppe hinzu, um zu beginnen."
           }
         },
         "en" : {
