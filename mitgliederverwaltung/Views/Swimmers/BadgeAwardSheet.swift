@@ -97,6 +97,7 @@ struct BadgeAwardSheet: View {
 
         let award = BadgeAward(swimmer: swimmer, badge: badge, awardDate: awardDate)
         modelContext.insert(award)
+        try? modelContext.save()
 
         dismiss()
     }

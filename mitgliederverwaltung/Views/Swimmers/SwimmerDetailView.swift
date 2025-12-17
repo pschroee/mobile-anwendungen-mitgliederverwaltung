@@ -4,10 +4,18 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct SwimmerDetailView: View {
     let swimmer: Swimmer
     @State private var showingBadgeAwardSheet = false
+    @Query private var allBadgeAwards: [BadgeAward]
+
+    private var swimmerBadgeAwards: [BadgeAward] {
+        allBadgeAwards
+            .filter { $0.swimmer?.id == swimmer.id }
+            .sorted { $0.awardDate > $1.awardDate }
+    }
 
     var body: some View {
         List {
@@ -35,11 +43,11 @@ struct SwimmerDetailView: View {
             }
 
             Section {
-                if swimmer.earnedBadges.isEmpty {
+                if swimmerBadgeAwards.isEmpty {
                     Text(String(localized: "swimmer.noBadges"))
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(swimmer.badgeAwards.sorted(by: { $0.awardDate > $1.awardDate })) { award in
+                    ForEach(swimmerBadgeAwards) { award in
                         if let badge = award.badge {
                             HStack {
                                 if let iconName = badge.iconName {
