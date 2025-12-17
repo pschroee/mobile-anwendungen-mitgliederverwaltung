@@ -11,6 +11,8 @@ struct AttendanceOverviewView: View {
     @Environment(AppSettings.self) private var appSettings
     @Query(sort: \Group.displayOrder) private var groups: [Group]
     @Query private var coaches: [Coach]
+    @Query private var allSessions: [TrainingSession]
+    @Query private var allSchedules: [TrainingSchedule]
 
     @State private var selectedDate = Date()
     @State private var generatedSessions = false
@@ -58,15 +60,20 @@ struct AttendanceOverviewView: View {
 
                 if sessionsForDate.isEmpty {
                     VStack(spacing: 8) {
-                        Text(String.localized("attendance.noSessions"))
-                            .foregroundStyle(.secondary)
+                        if allSchedules.isEmpty {
+                            Text(String.localized("attendance.noSchedules"))
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Text(String.localized("attendance.noSessions"))
+                                .foregroundStyle(.secondary)
 
-                        Button {
-                            generateSessions()
-                        } label: {
-                            Label(String.localized("attendance.generateSessions"), systemImage: "calendar.badge.plus")
+                            Button {
+                                generateSessions()
+                            } label: {
+                                Label(String.localized("attendance.generateSessions"), systemImage: "calendar.badge.plus")
+                            }
+                            .buttonStyle(.bordered)
                         }
-                        .buttonStyle(.bordered)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical)
@@ -117,18 +124,17 @@ struct AttendanceOverviewView: View {
         let startOfDay = calendar.startOfDay(for: date)
         let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay) ?? startOfDay
 
-        var sessions: [TrainingSession] = []
+        let filteredGroupIds = Set(filteredGroups.map { $0.id })
 
-        for group in filteredGroups {
-            for schedule in group.trainingSchedules where schedule.isActive {
-                let matchingSessions = schedule.sessions.filter { session in
-                    session.date >= startOfDay && session.date < endOfDay && !session.isCancelled
-                }
-                sessions.append(contentsOf: matchingSessions)
+        return allSessions
+            .filter { session in
+                guard let groupId = session.group?.id else { return false }
+                return session.date >= startOfDay &&
+                       session.date < endOfDay &&
+                       !session.isCancelled &&
+                       filteredGroupIds.contains(groupId)
             }
-        }
-
-        return sessions.sorted { ($0.schedule?.startTime ?? Date()) < ($1.schedule?.startTime ?? Date()) }
+            .sorted { ($0.schedule?.startTime ?? Date()) < ($1.schedule?.startTime ?? Date()) }
     }
 
     private func generateSessions() {

@@ -289,6 +289,23 @@
         }
       }
     },
+    "attendance.noSchedules" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Trainingspläne vorhanden. Erstelle zuerst Trainingszeiten bei einer Bahn."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No training schedules found. Create training times for a group first."
+          }
+        }
+      }
+    },
     "attendance.noSessions" : {
       "extractionState" : "stale",
       "localizations" : {
