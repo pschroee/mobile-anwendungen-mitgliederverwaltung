@@ -206,6 +206,23 @@ struct SwimmersListView: View {
 
     var body: some View {
         List {
+            Section {
+                HStack {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(.secondary)
+                    TextField(String.localized("swimmers.search.prompt"), text: $searchText)
+                    if !searchText.isEmpty {
+                        Button {
+                            searchText = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+
             if filteredAndSortedSwimmers.isEmpty {
                 ContentUnavailableView {
                     Label(String.localized("swimmers.empty.title"), systemImage: "person.3")
@@ -224,7 +241,6 @@ struct SwimmersListView: View {
             }
         }
         .navigationTitle(String.localized("swimmers.title"))
-        .searchable(text: $searchText, placement: .toolbar, prompt: String.localized("swimmers.search.prompt"))
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 HStack(spacing: 16) {
