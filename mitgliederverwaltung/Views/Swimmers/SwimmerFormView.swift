@@ -136,6 +136,7 @@ struct SwimmerFormView: View {
             }
         }
 
+        try? modelContext.save()
         dismiss()
     }
 }

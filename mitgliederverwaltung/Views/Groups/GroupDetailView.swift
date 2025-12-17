@@ -10,6 +10,14 @@ struct GroupDetailView: View {
     @Environment(\.modelContext) private var modelContext
     let group: Group
     @State private var showingAddSchedule = false
+    @Query private var allMemberships: [GroupMembership]
+
+    private var currentMembers: [Swimmer] {
+        allMemberships
+            .filter { $0.group?.id == group.id && $0.endDate == nil }
+            .compactMap { $0.swimmer }
+            .sorted { $0.lastName < $1.lastName }
+    }
 
     var body: some View {
         List {
@@ -25,7 +33,7 @@ struct GroupDetailView: View {
                     Text(group.name)
                         .foregroundStyle(.secondary)
                 }
-                LabeledContent(String(localized: "group.memberCount"), value: "\(group.memberCount)")
+                LabeledContent(String(localized: "group.memberCount"), value: "\(currentMembers.count)")
             }
 
             if !group.coaches.isEmpty {
@@ -56,9 +64,9 @@ struct GroupDetailView: View {
                 Text(String(localized: "group.schedule"))
             }
 
-            if !group.currentMembers.isEmpty {
+            if !currentMembers.isEmpty {
                 Section(String(localized: "group.members")) {
-                    ForEach(group.currentMembers.sorted(by: { $0.lastName < $1.lastName })) { swimmer in
+                    ForEach(currentMembers) { swimmer in
                         NavigationLink(value: swimmer) {
                             HStack {
                                 Text(swimmer.fullName)

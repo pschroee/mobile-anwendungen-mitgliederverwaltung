@@ -11,6 +11,7 @@ struct GroupsListView: View {
     @Environment(AppSettings.self) private var appSettings
     @Query(sort: \Group.displayOrder) private var groups: [Group]
     @Query private var coaches: [Coach]
+    @Query private var allMemberships: [GroupMembership]
 
     private var selectedCoach: Coach? {
         guard let coachId = appSettings.selectedCoachId else { return nil }
@@ -25,6 +26,10 @@ struct GroupsListView: View {
         return groups.filter { group in
             coach.assignedGroups.contains { $0.id == group.id }
         }
+    }
+
+    private func memberCount(for group: Group) -> Int {
+        allMemberships.filter { $0.group?.id == group.id && $0.endDate == nil }.count
     }
 
     var body: some View {
@@ -50,7 +55,7 @@ struct GroupsListView: View {
             } else {
                 ForEach(filteredGroups) { group in
                     NavigationLink(value: group) {
-                        GroupRowView(group: group)
+                        GroupRowView(group: group, memberCount: memberCount(for: group))
                     }
                 }
                 .onDelete(perform: deleteGroups)
@@ -81,6 +86,7 @@ struct GroupsListView: View {
 
 struct GroupRowView: View {
     let group: Group
+    let memberCount: Int
 
     var body: some View {
         HStack {
@@ -94,7 +100,7 @@ struct GroupRowView: View {
                 Text(group.name)
                     .font(.headline)
 
-                Text(String(localized: "groups.memberCount \(group.memberCount)"))
+                Text(String(localized: "groups.memberCount \(memberCount)"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
