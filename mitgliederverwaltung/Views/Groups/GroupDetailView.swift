@@ -114,7 +114,7 @@ struct GroupDetailView: View {
         }
         .navigationTitle(group.name)
         .navigationDestination(for: Swimmer.self) { swimmer in
-            SwimmerDetailView(swimmer: swimmer)
+            SwimmerFormView(swimmer: swimmer)
         }
         .sheet(isPresented: $showingAddSchedule) {
             TrainingScheduleFormView(group: group)

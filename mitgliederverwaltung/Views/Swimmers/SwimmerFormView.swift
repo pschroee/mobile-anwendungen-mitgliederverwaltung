@@ -10,6 +10,7 @@ struct SwimmerFormView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Group.displayOrder) private var groups: [Group]
+    @Query private var allBadgeAwards: [BadgeAward]
 
     var swimmer: Swimmer?
 
@@ -20,9 +21,17 @@ struct SwimmerFormView: View {
     @State private var hasClubMembership = false
     @State private var selectedGroupId: UUID?
     @State private var groupStartDate = Date()
+    @State private var showingBadgeAwardSheet = false
 
     private var isEditing: Bool {
         swimmer != nil
+    }
+
+    private var swimmerBadgeAwards: [BadgeAward] {
+        guard let swimmer else { return [] }
+        return allBadgeAwards
+            .filter { $0.swimmer?.id == swimmer.id }
+            .sorted { $0.awardDate > $1.awardDate }
     }
 
     var body: some View {
@@ -72,15 +81,79 @@ struct SwimmerFormView: View {
                     )
                 }
             }
+
+            if isEditing, let swimmer {
+                Section {
+                    if swimmerBadgeAwards.isEmpty {
+                        Text(String.localized("swimmer.noBadges"))
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(swimmerBadgeAwards) { award in
+                            if let badge = award.badge {
+                                HStack {
+                                    if let iconName = badge.iconName {
+                                        Image(systemName: iconName)
+                                            .foregroundStyle(.orange)
+                                    }
+                                    Text(badge.name)
+                                    Spacer()
+                                    Text(award.awardDate, style: .date)
+                                        .foregroundStyle(.secondary)
+                                        .font(.caption)
+                                }
+                            }
+                        }
+                    }
+
+                    Button {
+                        showingBadgeAwardSheet = true
+                    } label: {
+                        Label(String.localized("swimmer.awardBadge"), systemImage: "plus.circle")
+                    }
+                } header: {
+                    Text(String.localized("swimmer.badges"))
+                }
+
+                if !swimmer.groupMemberships.isEmpty {
+                    Section(String.localized("swimmer.groupHistory")) {
+                        ForEach(swimmer.groupMemberships.sorted(by: { $0.startDate > $1.startDate })) { membership in
+                            if let group = membership.group {
+                                HStack {
+                                    if let colorHex = group.colorHex {
+                                        Circle()
+                                            .fill(Color(hex: colorHex))
+                                            .frame(width: 10, height: 10)
+                                    }
+                                    Text(group.name)
+                                    Spacer()
+                                    VStack(alignment: .trailing) {
+                                        Text(membership.startDate, style: .date)
+                                        if let endDate = membership.endDate {
+                                            Text("- \(endDate, style: .date)")
+                                        } else {
+                                            Text(String.localized("swimmer.groupHistory.current"))
+                                                .foregroundStyle(.green)
+                                        }
+                                    }
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
-        .navigationTitle(isEditing ? String.localized("swimmer.edit") : String.localized("swimmer.add"))
+        .navigationTitle(isEditing ? swimmer?.fullName ?? "" : String.localized("swimmer.add"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button(String.localized("save")) {
-                    save()
+            if !isEditing {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String.localized("save")) {
+                        saveNewSwimmer()
+                    }
+                    .disabled(firstName.isEmpty || lastName.isEmpty)
                 }
-                .disabled(firstName.isEmpty || lastName.isEmpty)
             }
         }
         .onAppear {
@@ -98,48 +171,64 @@ struct SwimmerFormView: View {
                 }
             }
         }
+        .onChange(of: firstName) { saveIfEditing() }
+        .onChange(of: lastName) { saveIfEditing() }
+        .onChange(of: gender) { saveIfEditing() }
+        .onChange(of: birthDate) { saveIfEditing() }
+        .onChange(of: hasClubMembership) { saveIfEditing() }
+        .onChange(of: selectedGroupId) { handleGroupChange() }
+        .sheet(isPresented: $showingBadgeAwardSheet) {
+            if let swimmer {
+                BadgeAwardSheet(swimmer: swimmer)
+            }
+        }
     }
 
-    private func save() {
-        if let swimmer {
-            swimmer.firstName = firstName
-            swimmer.lastName = lastName
-            swimmer.gender = gender
-            swimmer.birthDate = birthDate
-            swimmer.hasClubMembership = hasClubMembership
-            swimmer.updatedAt = Date()
+    private func saveIfEditing() {
+        guard let swimmer else { return }
+        swimmer.firstName = firstName
+        swimmer.lastName = lastName
+        swimmer.gender = gender
+        swimmer.birthDate = birthDate
+        swimmer.hasClubMembership = hasClubMembership
+        swimmer.updatedAt = Date()
+        try? modelContext.save()
+    }
 
-            // Handle group change
-            let currentGroupId = swimmer.currentGroup?.id
-            if currentGroupId != selectedGroupId {
-                // End current membership
-                if let currentMembership = swimmer.groupMemberships.first(where: { $0.isActive }) {
-                    currentMembership.endDate = groupStartDate
-                }
-
-                // Create new membership if a group is selected
-                if let selectedGroupId,
-                   let newGroup = groups.first(where: { $0.id == selectedGroupId }) {
-                    let newMembership = GroupMembership(swimmer: swimmer, group: newGroup, startDate: groupStartDate)
-                    modelContext.insert(newMembership)
-                }
+    private func handleGroupChange() {
+        guard let swimmer else { return }
+        let currentGroupId = swimmer.currentGroup?.id
+        if currentGroupId != selectedGroupId {
+            // End current membership
+            if let currentMembership = swimmer.groupMemberships.first(where: { $0.isActive }) {
+                currentMembership.endDate = groupStartDate
             }
-        } else {
-            let newSwimmer = Swimmer(
-                firstName: firstName,
-                lastName: lastName,
-                gender: gender,
-                birthDate: birthDate,
-                hasClubMembership: hasClubMembership
-            )
-            modelContext.insert(newSwimmer)
 
-            // Add to group if selected
+            // Create new membership if a group is selected
             if let selectedGroupId,
-               let group = groups.first(where: { $0.id == selectedGroupId }) {
-                let membership = GroupMembership(swimmer: newSwimmer, group: group, startDate: groupStartDate)
-                modelContext.insert(membership)
+               let newGroup = groups.first(where: { $0.id == selectedGroupId }) {
+                let newMembership = GroupMembership(swimmer: swimmer, group: newGroup, startDate: groupStartDate)
+                modelContext.insert(newMembership)
             }
+            try? modelContext.save()
+        }
+    }
+
+    private func saveNewSwimmer() {
+        let newSwimmer = Swimmer(
+            firstName: firstName,
+            lastName: lastName,
+            gender: gender,
+            birthDate: birthDate,
+            hasClubMembership: hasClubMembership
+        )
+        modelContext.insert(newSwimmer)
+
+        // Add to group if selected
+        if let selectedGroupId,
+           let group = groups.first(where: { $0.id == selectedGroupId }) {
+            let membership = GroupMembership(swimmer: newSwimmer, group: group, startDate: groupStartDate)
+            modelContext.insert(membership)
         }
 
         try? modelContext.save()

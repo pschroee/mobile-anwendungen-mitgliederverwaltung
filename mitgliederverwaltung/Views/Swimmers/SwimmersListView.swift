@@ -292,7 +292,7 @@ struct SwimmersListView: View {
             }
         }
         .navigationDestination(for: Swimmer.self) { swimmer in
-            SwimmerDetailView(swimmer: swimmer)
+            SwimmerFormView(swimmer: swimmer)
         }
         .sheet(isPresented: $showingFilterSheet) {
             SwimmersFilterSheet(

@@ -16,7 +16,7 @@ struct SwimmerRowView: View {
 
                 HStack(spacing: 8) {
                     if let birthDate = swimmer.birthDate {
-                        Text(birthDate, format: .dateTime.day().month().year())
+                        Text(birthDate.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year()))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

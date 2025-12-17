@@ -159,7 +159,7 @@ struct GlobalSearchView: View {
             }
         }
         .navigationDestination(for: Swimmer.self) { swimmer in
-            SwimmerDetailView(swimmer: swimmer)
+            SwimmerFormView(swimmer: swimmer)
         }
         .navigationDestination(for: Group.self) { group in
             GroupDetailView(group: group)
