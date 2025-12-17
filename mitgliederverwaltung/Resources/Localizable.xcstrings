@@ -1894,6 +1894,78 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Abgesagt" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancelled" } }
       }
+    },
+    "groups.filterActive %@" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Filter aktiv: %@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Filter active: %@" } }
+      }
+    },
+    "search.title" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Suche" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search" } }
+      }
+    },
+    "search.placeholder" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Schwimmer, Bahnen, Betreuer..." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Swimmers, groups, coaches..." } }
+      }
+    },
+    "search.prompt.title" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Suche starten" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start searching" } }
+      }
+    },
+    "search.prompt.description" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Gib einen Suchbegriff ein, um Schwimmer, Bahnen und Betreuer zu finden." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter a search term to find swimmers, groups, and coaches." } }
+      }
+    },
+    "search.noResults.title" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Keine Ergebnisse" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No Results" } }
+      }
+    },
+    "search.noResults.description %@" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Keine Ergebnisse für \"%@\"" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No results for \"%@\"" } }
+      }
+    },
+    "search.category.all" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Alle" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "All" } }
+      }
+    },
+    "search.category.swimmers" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Schwimmer" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Swimmers" } }
+      }
+    },
+    "search.category.groups" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Bahnen" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Groups" } }
+      }
+    },
+    "search.category.coaches" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Betreuer" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Coaches" } }
+      }
+    },
+    "search.moreResults %lld" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "+%lld weitere Ergebnisse" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "+%lld more results" } }
+      }
     }
   },
   "version" : "1.0"

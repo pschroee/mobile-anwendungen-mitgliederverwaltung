@@ -111,6 +111,13 @@ struct SwimmersListView: View {
         .navigationTitle(String(localized: "swimmers.title"))
         .searchable(text: $searchText, prompt: String(localized: "swimmers.search.prompt"))
         .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                NavigationLink {
+                    GlobalSearchView()
+                } label: {
+                    Image(systemName: "magnifyingglass")
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink {
                     SwimmerFormView()
