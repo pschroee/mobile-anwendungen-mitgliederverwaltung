@@ -13,7 +13,6 @@ struct GroupFormView: View {
     var group: Group?
 
     @State private var name = ""
-    @State private var displayOrder = 0
     @State private var selectedColor = Color.blue
 
     private var isEditing: Bool {
@@ -24,58 +23,49 @@ struct GroupFormView: View {
         Form {
             Section(String.localized("group.details")) {
                 TextField(String.localized("group.name"), text: $name)
-
-                Stepper(value: $displayOrder, in: 0...100) {
-                    HStack {
-                        Text(String.localized("group.displayOrder"))
-                        Spacer()
-                        Text("\(displayOrder)")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-
                 ColorPicker(String.localized("group.color"), selection: $selectedColor)
             }
         }
         .navigationTitle(isEditing ? String.localized("group.edit") : String.localized("group.add"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button(String.localized("cancel")) {
-                    dismiss()
+            if !isEditing {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(String.localized("cancel")) {
+                        dismiss()
+                    }
                 }
-            }
 
-            ToolbarItem(placement: .confirmationAction) {
-                Button(String.localized("save")) {
-                    save()
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String.localized("save")) {
+                        createNewGroup()
+                    }
+                    .disabled(name.isEmpty)
                 }
-                .disabled(name.isEmpty)
             }
         }
         .onAppear {
             if let group {
                 name = group.name
-                displayOrder = group.displayOrder
                 if let colorHex = group.colorHex {
                     selectedColor = Color(hex: colorHex)
                 }
             }
         }
+        .onChange(of: name) { saveIfEditing() }
+        .onChange(of: selectedColor) { saveIfEditing() }
     }
 
-    private func save() {
-        let colorHex = selectedColor.toHex()
+    private func saveIfEditing() {
+        guard let group else { return }
+        group.name = name
+        group.colorHex = selectedColor.toHex()
+        try? modelContext.save()
+    }
 
-        if let group {
-            group.name = name
-            group.displayOrder = displayOrder
-            group.colorHex = colorHex
-        } else {
-            let newGroup = Group(name: name, displayOrder: displayOrder, colorHex: colorHex)
-            modelContext.insert(newGroup)
-        }
-
+    private func createNewGroup() {
+        let newGroup = Group(name: name, displayOrder: 0, colorHex: selectedColor.toHex())
+        modelContext.insert(newGroup)
         dismiss()
     }
 }

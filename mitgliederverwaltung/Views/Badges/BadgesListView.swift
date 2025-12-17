@@ -88,7 +88,6 @@ struct BadgeFormView: View {
     @State private var name = ""
     @State private var badgeDescription = ""
     @State private var iconName = "medal.fill"
-    @State private var displayOrder = 0
 
     private var isEditing: Bool {
         badge != nil
@@ -109,15 +108,6 @@ struct BadgeFormView: View {
             Section(String.localized("badge.details")) {
                 TextField(String.localized("badge.name"), text: $name)
                 TextField(String.localized("badge.description"), text: $badgeDescription)
-
-                Stepper(value: $displayOrder, in: 0...100) {
-                    HStack {
-                        Text(String.localized("badge.displayOrder"))
-                        Spacer()
-                        Text("\(displayOrder)")
-                            .foregroundStyle(.secondary)
-                    }
-                }
             }
 
             Section(String.localized("badge.icon")) {
@@ -125,6 +115,7 @@ struct BadgeFormView: View {
                     ForEach(availableIcons, id: \.self) { icon in
                         Button {
                             iconName = icon
+                            saveIfEditing()
                         } label: {
                             Image(systemName: icon)
                                 .font(.title2)
@@ -140,17 +131,19 @@ struct BadgeFormView: View {
         .navigationTitle(isEditing ? String.localized("badge.edit") : String.localized("badge.add"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button(String.localized("cancel")) {
-                    dismiss()
+            if !isEditing {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(String.localized("cancel")) {
+                        dismiss()
+                    }
                 }
-            }
 
-            ToolbarItem(placement: .confirmationAction) {
-                Button(String.localized("save")) {
-                    save()
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String.localized("save")) {
+                        createNewBadge()
+                    }
+                    .disabled(name.isEmpty)
                 }
-                .disabled(name.isEmpty)
             }
         }
         .onAppear {
@@ -158,27 +151,28 @@ struct BadgeFormView: View {
                 name = badge.name
                 badgeDescription = badge.badgeDescription ?? ""
                 iconName = badge.iconName ?? "medal.fill"
-                displayOrder = badge.displayOrder
             }
         }
+        .onChange(of: name) { saveIfEditing() }
+        .onChange(of: badgeDescription) { saveIfEditing() }
     }
 
-    private func save() {
-        if let badge {
-            badge.name = name
-            badge.badgeDescription = badgeDescription.isEmpty ? nil : badgeDescription
-            badge.iconName = iconName
-            badge.displayOrder = displayOrder
-        } else {
-            let newBadge = Badge(
-                name: name,
-                description: badgeDescription.isEmpty ? nil : badgeDescription,
-                iconName: iconName,
-                displayOrder: displayOrder
-            )
-            modelContext.insert(newBadge)
-        }
+    private func saveIfEditing() {
+        guard let badge else { return }
+        badge.name = name
+        badge.badgeDescription = badgeDescription.isEmpty ? nil : badgeDescription
+        badge.iconName = iconName
+        try? modelContext.save()
+    }
 
+    private func createNewBadge() {
+        let newBadge = Badge(
+            name: name,
+            description: badgeDescription.isEmpty ? nil : badgeDescription,
+            iconName: iconName,
+            displayOrder: 0
+        )
+        modelContext.insert(newBadge)
         dismiss()
     }
 }
