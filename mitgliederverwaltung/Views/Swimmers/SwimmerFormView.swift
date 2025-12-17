@@ -9,6 +9,7 @@ import SwiftData
 struct SwimmerFormView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Query(sort: \Group.displayOrder) private var groups: [Group]
 
     var swimmer: Swimmer?
 
@@ -16,6 +17,8 @@ struct SwimmerFormView: View {
     @State private var lastName = ""
     @State private var gender: Gender = .diverse
     @State private var hasClubMembership = false
+    @State private var selectedGroupId: UUID?
+    @State private var groupStartDate = Date()
 
     private var isEditing: Bool {
         swimmer != nil
@@ -36,6 +39,31 @@ struct SwimmerFormView: View {
 
             Section {
                 Toggle(String(localized: "swimmer.membership"), isOn: $hasClubMembership)
+            }
+
+            Section(String(localized: "swimmer.group")) {
+                Picker(String(localized: "swimmer.selectGroup"), selection: $selectedGroupId) {
+                    Text(String(localized: "swimmer.noGroup")).tag(nil as UUID?)
+                    ForEach(groups) { group in
+                        HStack {
+                            if let colorHex = group.colorHex {
+                                Circle()
+                                    .fill(Color(hex: colorHex))
+                                    .frame(width: 10, height: 10)
+                            }
+                            Text(group.name)
+                        }
+                        .tag(group.id as UUID?)
+                    }
+                }
+
+                if selectedGroupId != nil {
+                    DatePicker(
+                        String(localized: "swimmer.groupStartDate"),
+                        selection: $groupStartDate,
+                        displayedComponents: .date
+                    )
+                }
             }
         }
         .navigationTitle(isEditing ? String(localized: "swimmer.edit") : String(localized: "swimmer.add"))
@@ -60,6 +88,10 @@ struct SwimmerFormView: View {
                 lastName = swimmer.lastName
                 gender = swimmer.gender
                 hasClubMembership = swimmer.hasClubMembership
+                selectedGroupId = swimmer.currentGroup?.id
+                if let currentMembership = swimmer.groupMemberships.first(where: { $0.isActive }) {
+                    groupStartDate = currentMembership.startDate
+                }
             }
         }
     }
@@ -71,6 +103,22 @@ struct SwimmerFormView: View {
             swimmer.gender = gender
             swimmer.hasClubMembership = hasClubMembership
             swimmer.updatedAt = Date()
+
+            // Handle group change
+            let currentGroupId = swimmer.currentGroup?.id
+            if currentGroupId != selectedGroupId {
+                // End current membership
+                if let currentMembership = swimmer.groupMemberships.first(where: { $0.isActive }) {
+                    currentMembership.endDate = groupStartDate
+                }
+
+                // Create new membership if a group is selected
+                if let selectedGroupId,
+                   let newGroup = groups.first(where: { $0.id == selectedGroupId }) {
+                    let newMembership = GroupMembership(swimmer: swimmer, group: newGroup, startDate: groupStartDate)
+                    modelContext.insert(newMembership)
+                }
+            }
         } else {
             let newSwimmer = Swimmer(
                 firstName: firstName,
@@ -79,6 +127,13 @@ struct SwimmerFormView: View {
                 hasClubMembership: hasClubMembership
             )
             modelContext.insert(newSwimmer)
+
+            // Add to group if selected
+            if let selectedGroupId,
+               let group = groups.first(where: { $0.id == selectedGroupId }) {
+                let membership = GroupMembership(swimmer: newSwimmer, group: group, startDate: groupStartDate)
+                modelContext.insert(membership)
+            }
         }
 
         dismiss()
@@ -89,5 +144,5 @@ struct SwimmerFormView: View {
     NavigationStack {
         SwimmerFormView()
     }
-    .modelContainer(for: Swimmer.self, inMemory: true)
+    .modelContainer(for: [Swimmer.self, Group.self, GroupMembership.self], inMemory: true)
 }

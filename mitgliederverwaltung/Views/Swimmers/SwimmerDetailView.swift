@@ -7,6 +7,7 @@ import SwiftUI
 
 struct SwimmerDetailView: View {
     let swimmer: Swimmer
+    @State private var showingBadgeAwardSheet = false
 
     var body: some View {
         List {
@@ -22,13 +23,23 @@ struct SwimmerDetailView: View {
 
             if let currentGroup = swimmer.currentGroup {
                 Section(String(localized: "swimmer.currentGroup")) {
-                    Text(currentGroup.name)
+                    HStack {
+                        if let colorHex = currentGroup.colorHex {
+                            Circle()
+                                .fill(Color(hex: colorHex))
+                                .frame(width: 12, height: 12)
+                        }
+                        Text(currentGroup.name)
+                    }
                 }
             }
 
-            if !swimmer.earnedBadges.isEmpty {
-                Section(String(localized: "swimmer.badges")) {
-                    ForEach(swimmer.badgeAwards) { award in
+            Section {
+                if swimmer.earnedBadges.isEmpty {
+                    Text(String(localized: "swimmer.noBadges"))
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(swimmer.badgeAwards.sorted(by: { $0.awardDate > $1.awardDate })) { award in
                         if let badge = award.badge {
                             HStack {
                                 if let iconName = badge.iconName {
@@ -44,6 +55,14 @@ struct SwimmerDetailView: View {
                         }
                     }
                 }
+
+                Button {
+                    showingBadgeAwardSheet = true
+                } label: {
+                    Label(String(localized: "swimmer.awardBadge"), systemImage: "plus.circle")
+                }
+            } header: {
+                Text(String(localized: "swimmer.badges"))
             }
 
             if !swimmer.groupMemberships.isEmpty {
@@ -51,6 +70,11 @@ struct SwimmerDetailView: View {
                     ForEach(swimmer.groupMemberships.sorted(by: { $0.startDate > $1.startDate })) { membership in
                         if let group = membership.group {
                             HStack {
+                                if let colorHex = group.colorHex {
+                                    Circle()
+                                        .fill(Color(hex: colorHex))
+                                        .frame(width: 10, height: 10)
+                                }
                                 Text(group.name)
                                 Spacer()
                                 VStack(alignment: .trailing) {
@@ -79,6 +103,9 @@ struct SwimmerDetailView: View {
                     Text(String(localized: "edit"))
                 }
             }
+        }
+        .sheet(isPresented: $showingBadgeAwardSheet) {
+            BadgeAwardSheet(swimmer: swimmer)
         }
     }
 }
