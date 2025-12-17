@@ -14,6 +14,8 @@ struct SwimmersListView: View {
     @State private var searchText = ""
     @State private var selectedGroupFilter: UUID?
     @State private var membershipFilter: MembershipFilter = .all
+    @State private var swimmerToDelete: Swimmer?
+    @State private var showingDeleteConfirmation = false
 
     enum MembershipFilter: String, CaseIterable, Identifiable {
         case all
@@ -129,13 +131,27 @@ struct SwimmersListView: View {
         .navigationDestination(for: Swimmer.self) { swimmer in
             SwimmerDetailView(swimmer: swimmer)
         }
+        .alert(
+            String.localized("delete.swimmer.title"),
+            isPresented: $showingDeleteConfirmation,
+            presenting: swimmerToDelete
+        ) { swimmer in
+            Button(String.localized("cancel"), role: .cancel) {
+                swimmerToDelete = nil
+            }
+            Button(String.localized("delete"), role: .destructive) {
+                modelContext.delete(swimmer)
+                swimmerToDelete = nil
+            }
+        } message: { swimmer in
+            Text(String.localized("delete.swimmer.message %@", swimmer.fullName))
+        }
     }
 
     private func deleteSwimmers(at offsets: IndexSet) {
-        for index in offsets {
-            let swimmer = filteredSwimmers[index]
-            modelContext.delete(swimmer)
-        }
+        guard let index = offsets.first else { return }
+        swimmerToDelete = filteredSwimmers[index]
+        showingDeleteConfirmation = true
     }
 }
 

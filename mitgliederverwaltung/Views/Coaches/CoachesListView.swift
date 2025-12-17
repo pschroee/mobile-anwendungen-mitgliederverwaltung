@@ -10,6 +10,9 @@ struct CoachesListView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Coach.lastName) private var coaches: [Coach]
 
+    @State private var coachToDelete: Coach?
+    @State private var showingDeleteConfirmation = false
+
     var body: some View {
         List {
             if coaches.isEmpty {
@@ -47,17 +50,30 @@ struct CoachesListView: View {
                 }
             }
         }
+        .alert(
+            String.localized("delete.coach.title"),
+            isPresented: $showingDeleteConfirmation,
+            presenting: coachToDelete
+        ) { coach in
+            Button(String.localized("cancel"), role: .cancel) {
+                coachToDelete = nil
+            }
+            Button(String.localized("delete"), role: .destructive) {
+                if AppSettings.shared.selectedCoachId == coach.id {
+                    AppSettings.shared.selectedCoachId = nil
+                }
+                modelContext.delete(coach)
+                coachToDelete = nil
+            }
+        } message: { coach in
+            Text(String.localized("delete.coach.message %@", coach.fullName))
+        }
     }
 
     private func deleteCoaches(at offsets: IndexSet) {
-        for index in offsets {
-            let coach = coaches[index]
-            // Clear selection if this coach was selected
-            if AppSettings.shared.selectedCoachId == coach.id {
-                AppSettings.shared.selectedCoachId = nil
-            }
-            modelContext.delete(coach)
-        }
+        guard let index = offsets.first else { return }
+        coachToDelete = coaches[index]
+        showingDeleteConfirmation = true
     }
 }
 

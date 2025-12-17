@@ -13,6 +13,9 @@ struct GroupsListView: View {
     @Query private var coaches: [Coach]
     @Query private var allMemberships: [GroupMembership]
 
+    @State private var groupToDelete: Group?
+    @State private var showingDeleteConfirmation = false
+
     private var selectedCoach: Coach? {
         guard let coachId = appSettings.selectedCoachId else { return nil }
         return coaches.first { $0.id == coachId }
@@ -74,13 +77,27 @@ struct GroupsListView: View {
         .navigationDestination(for: Group.self) { group in
             GroupDetailView(group: group)
         }
+        .alert(
+            String.localized("delete.group.title"),
+            isPresented: $showingDeleteConfirmation,
+            presenting: groupToDelete
+        ) { group in
+            Button(String.localized("cancel"), role: .cancel) {
+                groupToDelete = nil
+            }
+            Button(String.localized("delete"), role: .destructive) {
+                modelContext.delete(group)
+                groupToDelete = nil
+            }
+        } message: { group in
+            Text(String.localized("delete.group.message %@", group.name))
+        }
     }
 
     private func deleteGroups(at offsets: IndexSet) {
-        for index in offsets {
-            let group = filteredGroups[index]
-            modelContext.delete(group)
-        }
+        guard let index = offsets.first else { return }
+        groupToDelete = filteredGroups[index]
+        showingDeleteConfirmation = true
     }
 }
 

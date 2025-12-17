@@ -97,17 +97,35 @@ struct SettingsView: View {
     }
 
     private func deleteAllData() {
-        // Delete all entities
         do {
-            try modelContext.delete(model: Attendance.self)
-            try modelContext.delete(model: TrainingSession.self)
-            try modelContext.delete(model: TrainingSchedule.self)
-            try modelContext.delete(model: BadgeAward.self)
-            try modelContext.delete(model: GroupMembership.self)
-            try modelContext.delete(model: Swimmer.self)
-            try modelContext.delete(model: Coach.self)
-            try modelContext.delete(model: Group.self)
-            try modelContext.delete(model: Badge.self)
+            // Fetch and delete all entities individually
+            let attendances = try modelContext.fetch(FetchDescriptor<Attendance>())
+            attendances.forEach { modelContext.delete($0) }
+
+            let sessions = try modelContext.fetch(FetchDescriptor<TrainingSession>())
+            sessions.forEach { modelContext.delete($0) }
+
+            let schedules = try modelContext.fetch(FetchDescriptor<TrainingSchedule>())
+            schedules.forEach { modelContext.delete($0) }
+
+            let badgeAwards = try modelContext.fetch(FetchDescriptor<BadgeAward>())
+            badgeAwards.forEach { modelContext.delete($0) }
+
+            let memberships = try modelContext.fetch(FetchDescriptor<GroupMembership>())
+            memberships.forEach { modelContext.delete($0) }
+
+            let swimmers = try modelContext.fetch(FetchDescriptor<Swimmer>())
+            swimmers.forEach { modelContext.delete($0) }
+
+            let fetchedCoaches = try modelContext.fetch(FetchDescriptor<Coach>())
+            fetchedCoaches.forEach { modelContext.delete($0) }
+
+            let groups = try modelContext.fetch(FetchDescriptor<Group>())
+            groups.forEach { modelContext.delete($0) }
+
+            let badges = try modelContext.fetch(FetchDescriptor<Badge>())
+            badges.forEach { modelContext.delete($0) }
+
             try modelContext.save()
 
             // Reset settings
