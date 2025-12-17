@@ -2226,13 +2226,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle anzeigen"
+            "value" : "Vergangene anzeigen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show all"
+            "value" : "Show past"
           }
         }
       }
