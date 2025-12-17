@@ -1086,6 +1086,38 @@
         }
       }
     },
+    "delete.membership.message %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möchtest du den Gruppenverlauf für \"%@\" wirklich löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Are you sure you want to delete the group history for \"%@\"?"
+          }
+        }
+      }
+    },
+    "delete.membership.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gruppenverlauf löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Group History?"
+          }
+        }
+      }
+    },
     "delete.swimmer.message %@" : {
       "extractionState" : "stale",
       "localizations" : {

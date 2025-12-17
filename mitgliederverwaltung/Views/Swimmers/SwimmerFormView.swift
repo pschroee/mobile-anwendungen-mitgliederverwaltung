@@ -24,6 +24,8 @@ struct SwimmerFormView: View {
     @State private var showingBadgeAwardSheet = false
     @State private var badgeAwardToDelete: BadgeAward?
     @State private var showingDeleteBadgeConfirmation = false
+    @State private var membershipToDelete: GroupMembership?
+    @State private var showingDeleteMembershipConfirmation = false
 
     private var isEditing: Bool {
         swimmer != nil
@@ -158,6 +160,15 @@ struct SwimmerFormView: View {
                                     }
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
+                                    Button {
+                                        membershipToDelete = membership
+                                        showingDeleteMembershipConfirmation = true
+                                    } label: {
+                                        Image(systemName: "trash")
+                                            .foregroundStyle(.red)
+                                            .font(.caption)
+                                    }
+                                    .buttonStyle(.plain)
                                 }
                             }
                         }
@@ -219,6 +230,24 @@ struct SwimmerFormView: View {
         } message: { award in
             if let badgeName = award.badge?.name {
                 Text(String.localized("delete.badge.message %@", badgeName))
+            }
+        }
+        .alert(
+            String.localized("delete.membership.title"),
+            isPresented: $showingDeleteMembershipConfirmation,
+            presenting: membershipToDelete
+        ) { membership in
+            Button(String.localized("cancel"), role: .cancel) {
+                membershipToDelete = nil
+            }
+            Button(String.localized("delete"), role: .destructive) {
+                modelContext.delete(membership)
+                try? modelContext.save()
+                membershipToDelete = nil
+            }
+        } message: { membership in
+            if let groupName = membership.group?.name {
+                Text(String.localized("delete.membership.message %@", groupName))
             }
         }
     }
