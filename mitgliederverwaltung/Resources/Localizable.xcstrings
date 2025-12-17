@@ -1744,6 +1744,156 @@
           }
         }
       }
+    },
+    "schedule.time" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Zeit" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Time" } }
+      }
+    },
+    "schedule.dayOfWeek" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Wochentag" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Day of Week" } }
+      }
+    },
+    "schedule.startTime" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Beginn" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start Time" } }
+      }
+    },
+    "schedule.endTime" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ende" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "End Time" } }
+      }
+    },
+    "schedule.validity" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Gültigkeit" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Validity" } }
+      }
+    },
+    "schedule.validFrom" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Gültig ab" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Valid From" } }
+      }
+    },
+    "schedule.hasEndDate" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Hat Enddatum" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Has End Date" } }
+      }
+    },
+    "schedule.validUntil" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Gültig bis" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Valid Until" } }
+      }
+    },
+    "schedule.add" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Trainingszeit hinzufügen" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add Training Time" } }
+      }
+    },
+    "schedule.edit" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Trainingszeit bearbeiten" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit Training Time" } }
+      }
+    },
+    "schedule.empty" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Keine Trainingszeiten definiert" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No training times defined" } }
+      }
+    },
+    "schedule.until %@" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "bis %@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "until %@" } }
+      }
+    },
+    "attendance.date" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Datum" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Date" } }
+      }
+    },
+    "attendance.sessionsForDate" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Trainings an diesem Tag" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sessions for this date" } }
+      }
+    },
+    "attendance.noSessions" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Keine Trainings an diesem Tag" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No sessions on this day" } }
+      }
+    },
+    "attendance.generateSessions" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Termine generieren" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Generate Sessions" } }
+      }
+    },
+    "attendance.quickAccess" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Schnellzugriff" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quick Access" } }
+      }
+    },
+    "attendance.notRecorded" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Nicht erfasst" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Not recorded" } }
+      }
+    },
+    "attendance.markAllPresent" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Alle anwesend" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mark all present" } }
+      }
+    },
+    "attendance.markAllAbsent" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Alle abwesend" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mark all absent" } }
+      }
+    },
+    "attendance.upcoming" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Kommende Termine" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Upcoming Sessions" } }
+      }
+    },
+    "attendance.history" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Vergangene Termine" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Past Sessions" } }
+      }
+    },
+    "attendance.noHistory.title" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Keine Termine" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No Sessions" } }
+      }
+    },
+    "attendance.noHistory.description" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Erstelle Trainingszeiten für diese Gruppe, um Termine zu generieren." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Create training schedules for this group to generate sessions." } }
+      }
+    },
+    "attendance.cancelled" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Abgesagt" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancelled" } }
+      }
     }
   },
   "version" : "1.0"

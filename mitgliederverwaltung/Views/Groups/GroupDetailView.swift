@@ -4,14 +4,27 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct GroupDetailView: View {
+    @Environment(\.modelContext) private var modelContext
     let group: Group
+    @State private var showingAddSchedule = false
 
     var body: some View {
         List {
             Section(String(localized: "group.info")) {
-                LabeledContent(String(localized: "group.name"), value: group.name)
+                HStack {
+                    Text(String(localized: "group.name"))
+                    Spacer()
+                    if let colorHex = group.colorHex {
+                        Circle()
+                            .fill(Color(hex: colorHex))
+                            .frame(width: 16, height: 16)
+                    }
+                    Text(group.name)
+                        .foregroundStyle(.secondary)
+                }
                 LabeledContent(String(localized: "group.memberCount"), value: "\(group.memberCount)")
             }
 
@@ -23,24 +36,39 @@ struct GroupDetailView: View {
                 }
             }
 
-            if !group.currentMembers.isEmpty {
-                Section(String(localized: "group.members")) {
-                    ForEach(group.currentMembers) { swimmer in
-                        NavigationLink(value: swimmer) {
-                            Text(swimmer.fullName)
-                        }
+            Section {
+                if group.trainingSchedules.isEmpty {
+                    Text(String(localized: "schedule.empty"))
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(group.trainingSchedules.sorted(by: { $0.dayOfWeek < $1.dayOfWeek })) { schedule in
+                        ScheduleRowView(schedule: schedule, group: group)
                     }
+                    .onDelete(perform: deleteSchedules)
                 }
+
+                Button {
+                    showingAddSchedule = true
+                } label: {
+                    Label(String(localized: "schedule.add"), systemImage: "plus.circle")
+                }
+            } header: {
+                Text(String(localized: "group.schedule"))
             }
 
-            if !group.trainingSchedules.isEmpty {
-                Section(String(localized: "group.schedule")) {
-                    ForEach(group.trainingSchedules) { schedule in
-                        HStack {
-                            Text(schedule.dayOfWeekName)
-                            Spacer()
-                            Text(schedule.timeRangeFormatted)
-                                .foregroundStyle(.secondary)
+            if !group.currentMembers.isEmpty {
+                Section(String(localized: "group.members")) {
+                    ForEach(group.currentMembers.sorted(by: { $0.lastName < $1.lastName })) { swimmer in
+                        NavigationLink(value: swimmer) {
+                            HStack {
+                                Text(swimmer.fullName)
+                                Spacer()
+                                if swimmer.hasClubMembership {
+                                    Image(systemName: "checkmark.seal.fill")
+                                        .foregroundStyle(.green)
+                                        .font(.caption)
+                                }
+                            }
                         }
                     }
                 }
@@ -59,6 +87,54 @@ struct GroupDetailView: View {
         .navigationDestination(for: Swimmer.self) { swimmer in
             SwimmerDetailView(swimmer: swimmer)
         }
+        .sheet(isPresented: $showingAddSchedule) {
+            TrainingScheduleFormView(group: group)
+        }
+    }
+
+    private func deleteSchedules(at offsets: IndexSet) {
+        let sortedSchedules = group.trainingSchedules.sorted(by: { $0.dayOfWeek < $1.dayOfWeek })
+        for index in offsets {
+            let schedule = sortedSchedules[index]
+            modelContext.delete(schedule)
+        }
+    }
+}
+
+struct ScheduleRowView: View {
+    let schedule: TrainingSchedule
+    let group: Group
+    @State private var showingEditSheet = false
+
+    var body: some View {
+        Button {
+            showingEditSheet = true
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(schedule.dayOfWeekName)
+                        .foregroundStyle(.primary)
+                    Text(schedule.timeRangeFormatted)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer()
+
+                if let validUntil = schedule.validUntil {
+                    Text(String(localized: "schedule.until \(validUntil.formatted(date: .abbreviated, time: .omitted))"))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .sheet(isPresented: $showingEditSheet) {
+            TrainingScheduleFormView(group: group, schedule: schedule)
+        }
     }
 }
 
@@ -66,4 +142,5 @@ struct GroupDetailView: View {
     NavigationStack {
         GroupDetailView(group: Group(name: "Gold", displayOrder: 1, colorHex: "#FFD700"))
     }
+    .modelContainer(for: [Group.self, TrainingSchedule.self], inMemory: true)
 }
