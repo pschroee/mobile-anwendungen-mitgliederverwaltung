@@ -76,12 +76,6 @@ struct SwimmerFormView: View {
         .navigationTitle(isEditing ? String.localized("swimmer.edit") : String.localized("swimmer.add"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button(String.localized("cancel")) {
-                    dismiss()
-                }
-            }
-
             ToolbarItem(placement: .confirmationAction) {
                 Button(String.localized("save")) {
                     save()
