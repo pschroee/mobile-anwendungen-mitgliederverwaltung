@@ -32,7 +32,7 @@ struct SwimmersListView: View {
     @State private var birthdayFilterEndDate: Date = Date()
 
     // Sort state
-    @State private var sortOption: SortOption = .lastName
+    @State private var sortOption: SortOption = .lastNameAsc
 
     enum MembershipFilter: String, CaseIterable, Identifiable {
         case all
@@ -67,7 +67,10 @@ struct SwimmersListView: View {
     }
 
     enum SortOption: String, CaseIterable, Identifiable {
-        case lastName
+        case lastNameAsc
+        case lastNameDesc
+        case firstNameAsc
+        case firstNameDesc
         case groupStartDateAsc
         case groupStartDateDesc
 
@@ -75,7 +78,10 @@ struct SwimmersListView: View {
 
         var localizedName: String {
             switch self {
-            case .lastName: return String.localized("sort.lastName")
+            case .lastNameAsc: return String.localized("sort.lastName.asc")
+            case .lastNameDesc: return String.localized("sort.lastName.desc")
+            case .firstNameAsc: return String.localized("sort.firstName.asc")
+            case .firstNameDesc: return String.localized("sort.firstName.desc")
             case .groupStartDateAsc: return String.localized("sort.groupStartDate.asc")
             case .groupStartDateDesc: return String.localized("sort.groupStartDate.desc")
             }
@@ -160,8 +166,14 @@ struct SwimmersListView: View {
 
         // Sort
         switch sortOption {
-        case .lastName:
-            result.sort { $0.lastName < $1.lastName }
+        case .lastNameAsc:
+            result.sort { $0.lastName.localizedCompare($1.lastName) == .orderedAscending }
+        case .lastNameDesc:
+            result.sort { $0.lastName.localizedCompare($1.lastName) == .orderedDescending }
+        case .firstNameAsc:
+            result.sort { $0.firstName.localizedCompare($1.firstName) == .orderedAscending }
+        case .firstNameDesc:
+            result.sort { $0.firstName.localizedCompare($1.firstName) == .orderedDescending }
         case .groupStartDateAsc:
             result.sort { swimmer1, swimmer2 in
                 let date1 = getGroupStartDate(for: swimmer1)
@@ -195,7 +207,7 @@ struct SwimmersListView: View {
                     Text(String.localized("swimmers.empty.description"))
                 }
             } else {
-                Section(String.localized("swimmers.list") + " (\(filteredAndSortedSwimmers.count))") {
+                Section(String.localized("swimmers.count %lld %lld", filteredAndSortedSwimmers.count, swimmers.count)) {
                     ForEach(filteredAndSortedSwimmers) { swimmer in
                         NavigationLink(value: swimmer) {
                             SwimmerRowView(swimmer: swimmer)
@@ -206,7 +218,7 @@ struct SwimmersListView: View {
             }
         }
         .navigationTitle(String.localized("swimmers.title"))
-        .searchable(text: $searchText, prompt: String.localized("swimmers.search.prompt"))
+        .searchable(text: $searchText, placement: .toolbar, prompt: String.localized("swimmers.search.prompt"))
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 HStack(spacing: 16) {
@@ -415,7 +427,7 @@ struct SwimmersFilterSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
     }
 
     private func resetAllFilters() {
@@ -465,7 +477,7 @@ struct SwimmersSortSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.large])
     }
 }
 
