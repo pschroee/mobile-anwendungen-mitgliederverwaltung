@@ -24,9 +24,9 @@ struct TrainingScheduleFormView: View {
         schedule != nil
     }
 
-    private let weekdays: [(Int, String)] = {
+    private var weekdays: [(Int, String)] {
         let formatter = DateFormatter()
-        formatter.locale = Locale.current
+        formatter.locale = LocalizationManager.shared.currentLocale
         let symbols = formatter.weekdaySymbols ?? []
         // Reorder to start with Monday (index 2 in Calendar)
         return [
@@ -38,7 +38,7 @@ struct TrainingScheduleFormView: View {
             (7, symbols[6]), // Saturday
             (1, symbols[0])  // Sunday
         ]
-    }()
+    }
 
     var body: some View {
         NavigationStack {
