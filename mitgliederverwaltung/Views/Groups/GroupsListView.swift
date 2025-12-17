@@ -62,10 +62,14 @@ struct GroupsListView: View {
                     }
                 }
                 .onDelete(perform: deleteGroups)
+                .onMove(perform: moveGroups)
             }
         }
         .navigationTitle(String.localized("groups.title"))
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                EditButton()
+            }
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink {
                     GroupFormView()
@@ -98,6 +102,17 @@ struct GroupsListView: View {
         guard let index = offsets.first else { return }
         groupToDelete = filteredGroups[index]
         showingDeleteConfirmation = true
+    }
+
+    private func moveGroups(from source: IndexSet, to destination: Int) {
+        var reorderedGroups = filteredGroups
+        reorderedGroups.move(fromOffsets: source, toOffset: destination)
+
+        for (index, group) in reorderedGroups.enumerated() {
+            group.displayOrder = index
+        }
+
+        try? modelContext.save()
     }
 }
 
