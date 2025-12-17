@@ -26,6 +26,7 @@ struct SwimmerFormView: View {
     @State private var showingDeleteBadgeConfirmation = false
     @State private var membershipToDelete: GroupMembership?
     @State private var showingDeleteMembershipConfirmation = false
+    @State private var showingGroupChangeSheet = false
 
     private var isEditing: Bool {
         swimmer != nil
@@ -72,27 +73,59 @@ struct SwimmerFormView: View {
             }
 
             Section(String.localized("swimmer.group")) {
-                Picker(String.localized("swimmer.selectGroup"), selection: $selectedGroupId) {
-                    Text(String.localized("swimmer.noGroup")).tag(nil as UUID?)
-                    ForEach(groups) { group in
-                        HStack {
-                            if let colorHex = group.colorHex {
-                                Circle()
-                                    .fill(Color(hex: colorHex))
-                                    .frame(width: 10, height: 10)
+                if isEditing {
+                    // Readonly display for editing mode
+                    LabeledContent(String.localized("swimmer.group.label")) {
+                        if let group = swimmer?.currentGroup {
+                            HStack {
+                                if let colorHex = group.colorHex {
+                                    Circle()
+                                        .fill(Color(hex: colorHex))
+                                        .frame(width: 10, height: 10)
+                                }
+                                Text(group.name)
                             }
-                            Text(group.name)
+                        } else {
+                            Text(String.localized("swimmer.noGroup"))
+                                .foregroundStyle(.secondary)
                         }
-                        .tag(group.id as UUID?)
                     }
-                }
 
-                if selectedGroupId != nil {
-                    DatePicker(
-                        String.localized("swimmer.groupStartDate"),
-                        selection: $groupStartDate,
-                        displayedComponents: .date
-                    )
+                    if let currentMembership = swimmer?.groupMemberships.first(where: { $0.isActive }) {
+                        LabeledContent(String.localized("swimmer.groupStartDate")) {
+                            Text(currentMembership.startDate, style: .date)
+                        }
+                    }
+
+                    Button {
+                        showingGroupChangeSheet = true
+                    } label: {
+                        Label(String.localized("swimmer.changeGroup"), systemImage: "arrow.triangle.2.circlepath")
+                    }
+                } else {
+                    // Editable picker for new swimmer
+                    Picker(String.localized("swimmer.selectGroup"), selection: $selectedGroupId) {
+                        Text(String.localized("swimmer.noGroup")).tag(nil as UUID?)
+                        ForEach(groups) { group in
+                            HStack {
+                                if let colorHex = group.colorHex {
+                                    Circle()
+                                        .fill(Color(hex: colorHex))
+                                        .frame(width: 10, height: 10)
+                                }
+                                Text(group.name)
+                            }
+                            .tag(group.id as UUID?)
+                        }
+                    }
+
+                    if selectedGroupId != nil {
+                        DatePicker(
+                            String.localized("swimmer.groupStartDate"),
+                            selection: $groupStartDate,
+                            displayedComponents: .date
+                        )
+                    }
                 }
             }
 
@@ -208,10 +241,14 @@ struct SwimmerFormView: View {
         .onChange(of: gender) { saveIfEditing() }
         .onChange(of: birthDate) { saveIfEditing() }
         .onChange(of: hasClubMembership) { saveIfEditing() }
-        .onChange(of: selectedGroupId) { handleGroupChange() }
         .sheet(isPresented: $showingBadgeAwardSheet) {
             if let swimmer {
                 BadgeAwardSheet(swimmer: swimmer)
+            }
+        }
+        .sheet(isPresented: $showingGroupChangeSheet) {
+            if let swimmer {
+                GroupChangeSheet(swimmer: swimmer)
             }
         }
         .alert(
@@ -261,25 +298,6 @@ struct SwimmerFormView: View {
         swimmer.hasClubMembership = hasClubMembership
         swimmer.updatedAt = Date()
         try? modelContext.save()
-    }
-
-    private func handleGroupChange() {
-        guard let swimmer else { return }
-        let currentGroupId = swimmer.currentGroup?.id
-        if currentGroupId != selectedGroupId {
-            // End current membership
-            if let currentMembership = swimmer.groupMemberships.first(where: { $0.isActive }) {
-                currentMembership.endDate = groupStartDate
-            }
-
-            // Create new membership if a group is selected
-            if let selectedGroupId,
-               let newGroup = groups.first(where: { $0.id == selectedGroupId }) {
-                let newMembership = GroupMembership(swimmer: swimmer, group: newGroup, startDate: groupStartDate)
-                modelContext.insert(newMembership)
-            }
-            try? modelContext.save()
-        }
     }
 
     private func saveNewSwimmer() {
