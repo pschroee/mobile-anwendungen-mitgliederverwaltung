@@ -71,9 +71,7 @@ struct SettingsView: View {
                     BadgesListView()
                 } label: {
                     Label(String.localized("settings.manageBadges"), systemImage: "medal.fill")
-                        .foregroundStyle(isCurrentUserAdmin ? .primary : .secondary)
                 }
-                .disabled(!isCurrentUserAdmin)
             }
 
             Section(String.localized("settings.language")) {
