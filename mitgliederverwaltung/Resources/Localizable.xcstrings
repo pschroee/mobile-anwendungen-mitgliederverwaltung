@@ -1539,13 +1539,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du verlierst damit die Berechtigung, Accounts und Abzeichen zu verwalten."
+            "value" : "Du verlierst damit die Berechtigung, Accounts zu verwalten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You will lose the ability to manage accounts and badges."
+            "value" : "You will lose the ability to manage accounts."
           }
         }
       }
