@@ -27,21 +27,25 @@ struct SettingsView: View {
             // Aktueller Betreuer Info
             if let coach = currentCoach {
                 Section(String.localized("settings.currentCoach")) {
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Text(coach.fullName)
-                                .font(.headline)
-                            if let email = coach.email {
-                                Text(email)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                    NavigationLink {
+                        CoachAccountDetailView(coach: coach)
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text(coach.fullName)
+                                    .font(.headline)
+                                if let email = coach.email {
+                                    Text(email)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                             }
-                        }
-                        Spacer()
-                        if coach.isAdmin {
-                            Label(String.localized("settings.admin"), systemImage: "shield.fill")
-                                .font(.caption)
-                                .foregroundStyle(.blue)
+                            Spacer()
+                            if coach.isAdmin {
+                                Label(String.localized("settings.admin"), systemImage: "shield.fill")
+                                    .font(.caption)
+                                    .foregroundStyle(.blue)
+                            }
                         }
                     }
                 }
