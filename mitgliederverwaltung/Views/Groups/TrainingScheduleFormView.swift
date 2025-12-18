@@ -166,6 +166,11 @@ struct TrainingScheduleFormView: View {
         )
         modelContext.insert(newSchedule)
         try? modelContext.save()
+
+        // Generate sessions for the new schedule
+        let service = SessionGeneratorService(modelContext: modelContext)
+        service.generateUpcomingSessions(weeksAhead: 8)
+
         dismiss()
     }
 }

@@ -110,6 +110,9 @@ struct AttendanceOverviewView: View {
                 generatedSessions = true
             }
         }
+        .onChange(of: allSchedules.count) {
+            generateSessions()
+        }
     }
 
     private func getSessionsForDate(_ date: Date) -> [TrainingSession] {
