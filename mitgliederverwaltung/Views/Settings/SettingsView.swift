@@ -46,6 +46,7 @@ struct SettingsView: View {
                                 .foregroundStyle(.blue)
                         }
                     }
+                    .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
 
                     Toggle(String.localized("settings.showOnlyMyGroups"), isOn: $showOnlyMyGroups)
                 }
