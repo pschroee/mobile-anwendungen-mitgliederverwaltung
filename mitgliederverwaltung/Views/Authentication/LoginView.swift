@@ -39,27 +39,36 @@ struct LoginView: View {
                 .padding(.top, 40)
 
                 // Login Form
-                VStack(spacing: 16) {
+                VStack(spacing: 20) {
                     TextField(String.localized("auth.email"), text: $email)
                         .textContentType(.emailAddress)
                         .keyboardType(.emailAddress)
                         .autocapitalization(.none)
-                        .textFieldStyle(.roundedBorder)
+                        .font(.body)
+                        .padding()
+                        .background(Color(.systemGray6))
+                        .cornerRadius(10)
 
                     SecureField(String.localized("auth.password"), text: $password)
                         .textContentType(.password)
-                        .textFieldStyle(.roundedBorder)
+                        .font(.body)
+                        .padding()
+                        .background(Color(.systemGray6))
+                        .cornerRadius(10)
 
                     Button(action: performLogin) {
                         if isLoading {
                             ProgressView()
                                 .frame(maxWidth: .infinity)
+                                .padding(.vertical, 4)
                         } else {
                             Text(String.localized("auth.login"))
                                 .frame(maxWidth: .infinity)
+                                .padding(.vertical, 4)
                         }
                     }
                     .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
                     .disabled(email.isEmpty || password.isEmpty || isLoading)
                 }
                 .padding(.horizontal, 32)
