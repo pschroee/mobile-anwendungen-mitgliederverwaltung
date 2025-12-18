@@ -13,7 +13,6 @@ struct SettingsView: View {
 
     @State private var selectedLanguage: AppLanguage = .system
     @State private var showOnlyMyGroups = true
-    @State private var showingDeleteConfirmation = false
     @State private var showingLogoutConfirmation = false
 
     private var isCurrentUserAdmin: Bool {
@@ -52,17 +51,6 @@ struct SettingsView: View {
                 }
             }
 
-            Section(String.localized("settings.language")) {
-                Picker(String.localized("settings.selectLanguage"), selection: $selectedLanguage) {
-                    ForEach(AppLanguage.allCases) { language in
-                        Text(language.displayName).tag(language)
-                    }
-                }
-                .onChange(of: selectedLanguage) { _, newValue in
-                    localizationManager.setLanguage(newValue)
-                }
-            }
-
             Section(String.localized("settings.manage")) {
                 // Betreuerverwaltung nur für Admins
                 if isCurrentUserAdmin {
@@ -86,8 +74,15 @@ struct SettingsView: View {
                 }
             }
 
-            Section(String.localized("settings.about")) {
-                LabeledContent(String.localized("settings.version"), value: "1.0.0")
+            Section(String.localized("settings.language")) {
+                Picker(String.localized("settings.selectLanguage"), selection: $selectedLanguage) {
+                    ForEach(AppLanguage.allCases) { language in
+                        Text(language.displayName).tag(language)
+                    }
+                }
+                .onChange(of: selectedLanguage) { _, newValue in
+                    localizationManager.setLanguage(newValue)
+                }
             }
 
             // Logout Section
@@ -99,19 +94,6 @@ struct SettingsView: View {
                         Image(systemName: "rectangle.portrait.and.arrow.right")
                             .foregroundStyle(.red)
                         Text(String.localized("auth.logout"))
-                            .foregroundStyle(.red)
-                    }
-                }
-            }
-
-            Section {
-                Button {
-                    showingDeleteConfirmation = true
-                } label: {
-                    HStack {
-                        Image(systemName: "trash.fill")
-                            .foregroundStyle(.red)
-                        Text(String.localized("settings.deleteAllData"))
                             .foregroundStyle(.red)
                     }
                 }
@@ -129,61 +111,12 @@ struct SettingsView: View {
         } message: {
             Text(String.localized("auth.logout.message"))
         }
-        .alert(
-            String.localized("settings.deleteAllData.title"),
-            isPresented: $showingDeleteConfirmation
-        ) {
-            Button(String.localized("cancel"), role: .cancel) {}
-            Button(String.localized("settings.deleteAllData.confirm"), role: .destructive) {
-                deleteAllData()
-            }
-        } message: {
-            Text(String.localized("settings.deleteAllData.message"))
-        }
         .onAppear {
             selectedLanguage = localizationManager.currentLanguage
             showOnlyMyGroups = AppSettings.shared.showOnlyMyGroups
         }
         .onChange(of: showOnlyMyGroups) { _, newValue in
             AppSettings.shared.showOnlyMyGroups = newValue
-        }
-    }
-
-    private func deleteAllData() {
-        do {
-            let attendances = try modelContext.fetch(FetchDescriptor<Attendance>())
-            attendances.forEach { modelContext.delete($0) }
-
-            let sessions = try modelContext.fetch(FetchDescriptor<TrainingSession>())
-            sessions.forEach { modelContext.delete($0) }
-
-            let schedules = try modelContext.fetch(FetchDescriptor<TrainingSchedule>())
-            schedules.forEach { modelContext.delete($0) }
-
-            let badgeAwards = try modelContext.fetch(FetchDescriptor<BadgeAward>())
-            badgeAwards.forEach { modelContext.delete($0) }
-
-            let memberships = try modelContext.fetch(FetchDescriptor<GroupMembership>())
-            memberships.forEach { modelContext.delete($0) }
-
-            let swimmers = try modelContext.fetch(FetchDescriptor<Swimmer>())
-            swimmers.forEach { modelContext.delete($0) }
-
-            let fetchedCoaches = try modelContext.fetch(FetchDescriptor<Coach>())
-            fetchedCoaches.forEach { modelContext.delete($0) }
-
-            let groups = try modelContext.fetch(FetchDescriptor<Group>())
-            groups.forEach { modelContext.delete($0) }
-
-            let badges = try modelContext.fetch(FetchDescriptor<Badge>())
-            badges.forEach { modelContext.delete($0) }
-
-            try modelContext.save()
-
-            // Nach Datenlöschung ausloggen
-            authService.logout()
-        } catch {
-            print("Failed to delete data: \(error)")
         }
     }
 }

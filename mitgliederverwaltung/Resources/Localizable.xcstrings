@@ -3090,23 +3090,6 @@
         }
       }
     },
-    "settings.about" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Über"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "About"
-          }
-        }
-      }
-    },
     "settings.admin" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3124,23 +3107,6 @@
         }
       }
     },
-    "settings.coach" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Betreuer"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Coach"
-          }
-        }
-      }
-    },
     "settings.currentCoach" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3154,74 +3120,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Logged in Coach"
-          }
-        }
-      }
-    },
-    "settings.deleteAllData" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Daten löschen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete All Data"
-          }
-        }
-      }
-    },
-    "settings.deleteAllData.confirm" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ja, alle Daten löschen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yes, Delete All Data"
-          }
-        }
-      }
-    },
-    "settings.deleteAllData.message" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Aktion kann nicht rückgängig gemacht werden. Alle Schwimmer, Gruppen, Betreuer, Abzeichen und Anwesenheitsdaten werden unwiderruflich gelöscht."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This action cannot be undone. All swimmers, groups, coaches, badges, and attendance data will be permanently deleted."
-          }
-        }
-      }
-    },
-    "settings.deleteAllData.title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Daten löschen?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete All Data?"
           }
         }
       }
@@ -3311,40 +3209,6 @@
         }
       }
     },
-    "settings.noCoach" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht ausgewählt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not selected"
-          }
-        }
-      }
-    },
-    "settings.selectCoach" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ich bin"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I am"
-          }
-        }
-      }
-    },
     "settings.selectLanguage" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3392,23 +3256,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings"
-          }
-        }
-      }
-    },
-    "settings.version" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Version"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Version"
           }
         }
       }
