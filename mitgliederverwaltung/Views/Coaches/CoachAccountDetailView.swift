@@ -19,6 +19,14 @@ struct CoachAccountDetailView: View {
         coach.id == authService.currentCoachId
     }
 
+    private var isCurrentUserAdmin: Bool {
+        authService.isCurrentUserAdmin(in: modelContext)
+    }
+
+    private var hasAccount: Bool {
+        coach.email != nil && !coach.email!.isEmpty
+    }
+
     var body: some View {
         List {
             // Personal Info
@@ -33,29 +41,38 @@ struct CoachAccountDetailView: View {
                 }
             }
 
-            // Account Settings
-            Section(String.localized("coachManagement.accountSettings")) {
-                if isCurrentUser {
-                    Toggle(String.localized("coachManagement.isAdmin"), isOn: Binding(
-                        get: { coach.isAdmin },
-                        set: { newValue in
-                            if !newValue {
-                                showingRemoveAdminConfirmation = true
-                            }
+            // Einstellungen - für alle Betreuer sichtbar wenn Admin
+            if isCurrentUserAdmin {
+                Section(String.localized("coachManagement.accountSettings")) {
+                    // Admin Toggle nur für Betreuer mit Account (E-Mail)
+                    if hasAccount {
+                        if isCurrentUser {
+                            Toggle(String.localized("coachManagement.isAdmin"), isOn: Binding(
+                                get: { coach.isAdmin },
+                                set: { newValue in
+                                    if !newValue {
+                                        showingRemoveAdminConfirmation = true
+                                    }
+                                }
+                            ))
+                        } else {
+                            Toggle(String.localized("coachManagement.isAdmin"), isOn: $coach.isAdmin)
                         }
-                    ))
+                    }
 
-                    Toggle(String.localized("coachManagement.isActive"), isOn: Binding(
-                        get: { coach.isActive },
-                        set: { newValue in
-                            if !newValue {
-                                showingDeactivateConfirmation = true
+                    // Aktiv Toggle für alle Betreuer
+                    if isCurrentUser && hasAccount {
+                        Toggle(String.localized("coachManagement.isActive"), isOn: Binding(
+                            get: { coach.isActive },
+                            set: { newValue in
+                                if !newValue {
+                                    showingDeactivateConfirmation = true
+                                }
                             }
-                        }
-                    ))
-                } else {
-                    Toggle(String.localized("coachManagement.isAdmin"), isOn: $coach.isAdmin)
-                    Toggle(String.localized("coachManagement.isActive"), isOn: $coach.isActive)
+                        ))
+                    } else {
+                        Toggle(String.localized("coachManagement.isActive"), isOn: $coach.isActive)
+                    }
                 }
             }
 
@@ -77,9 +94,11 @@ struct CoachAccountDetailView: View {
         }
         .navigationTitle(coach.fullName)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button(String.localized("edit")) {
-                    showingEditSheet = true
+            if isCurrentUserAdmin {
+                ToolbarItem(placement: .primaryAction) {
+                    Button(String.localized("edit")) {
+                        showingEditSheet = true
+                    }
                 }
             }
         }

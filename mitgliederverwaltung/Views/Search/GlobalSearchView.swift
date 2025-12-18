@@ -165,7 +165,7 @@ struct GlobalSearchView: View {
             GroupDetailView(group: group)
         }
         .navigationDestination(for: Coach.self) { coach in
-            CoachDetailView(coach: coach)
+            CoachAccountDetailView(coach: coach)
         }
     }
 }

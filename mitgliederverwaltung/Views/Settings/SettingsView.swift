@@ -14,10 +14,6 @@ struct SettingsView: View {
     @State private var selectedLanguage: AppLanguage = .system
     @State private var showingLogoutConfirmation = false
 
-    private var isCurrentUserAdmin: Bool {
-        authService.isCurrentUserAdmin(in: modelContext)
-    }
-
     private var currentCoach: Coach? {
         authService.currentCoach(in: modelContext)
     }
@@ -52,19 +48,10 @@ struct SettingsView: View {
             }
 
             Section(String.localized("settings.manage")) {
-                // Betreuerverwaltung nur für Admins
-                if isCurrentUserAdmin {
-                    NavigationLink {
-                        CoachManagementView()
-                    } label: {
-                        Label(String.localized("settings.manageAccounts"), systemImage: "person.badge.key.fill")
-                    }
-                }
-
                 NavigationLink {
                     CoachesListView()
                 } label: {
-                    Label(String.localized("settings.manageCoaches"), systemImage: "person.2.fill")
+                    Label(String.localized("coaches.title"), systemImage: "person.2.fill")
                 }
 
                 NavigationLink {

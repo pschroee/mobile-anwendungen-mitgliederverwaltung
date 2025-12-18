@@ -27,6 +27,10 @@ struct CoachAccountFormView: View {
         coach != nil
     }
 
+    private var hasEmail: Bool {
+        !email.isEmpty
+    }
+
     private var isValidEmail: Bool {
         let emailRegex = #"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"#
         return email.range(of: emailRegex, options: .regularExpression) != nil
@@ -45,7 +49,7 @@ struct CoachAccountFormView: View {
                     .keyboardType(.emailAddress)
                     .autocapitalization(.none)
 
-                if showEmailError && !email.isEmpty && !isValidEmail {
+                if showEmailError && hasEmail && !isValidEmail {
                     Text(String.localized("coachManagement.invalidEmail"))
                         .font(.caption)
                         .foregroundStyle(.red)
@@ -56,15 +60,18 @@ struct CoachAccountFormView: View {
                     .keyboardType(.phonePad)
             }
 
-            Section(String.localized("coachManagement.accountSettings")) {
-                Toggle(String.localized("coachManagement.isAdmin"), isOn: $isAdmin)
-                Toggle(String.localized("coachManagement.isActive"), isOn: $isActive)
-            }
+            // Account Settings nur anzeigen wenn E-Mail eingegeben wurde
+            if hasEmail {
+                Section(String.localized("coachManagement.accountSettings")) {
+                    Toggle(String.localized("coachManagement.isAdmin"), isOn: $isAdmin)
+                    Toggle(String.localized("coachManagement.isActive"), isOn: $isActive)
+                }
 
-            Section {
-                Text(String.localized("coachManagement.emailRequired"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Section {
+                    Text(String.localized("coachManagement.emailHint"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
 
             Section(String.localized("coach.assignedGroups")) {
@@ -94,7 +101,7 @@ struct CoachAccountFormView: View {
                 }
             }
         }
-        .navigationTitle(isEditing ? String.localized("coachManagement.editAccount") : String.localized("coachManagement.addAccount"))
+        .navigationTitle(isEditing ? String.localized("coach.edit") : String.localized("coach.add"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -107,7 +114,7 @@ struct CoachAccountFormView: View {
                 Button(String.localized("save")) {
                     save()
                 }
-                .disabled(firstName.isEmpty || lastName.isEmpty || email.isEmpty || !isValidEmail)
+                .disabled(firstName.isEmpty || lastName.isEmpty || (hasEmail && !isValidEmail))
             }
         }
         .onAppear {
@@ -132,20 +139,26 @@ struct CoachAccountFormView: View {
         if let coach {
             coach.firstName = firstName
             coach.lastName = lastName
-            coach.email = email
+            coach.email = email.isEmpty ? nil : email
             coach.phone = phone.isEmpty ? nil : phone
-            coach.isAdmin = isAdmin
-            coach.isActive = isActive
+            // Account settings nur setzen wenn E-Mail vorhanden
+            if hasEmail {
+                coach.isAdmin = isAdmin
+                coach.isActive = isActive
+            } else {
+                coach.isAdmin = false
+                coach.isActive = true
+            }
             coach.assignedGroups = selectedGroups
         } else {
             let newCoach = Coach(
                 firstName: firstName,
                 lastName: lastName,
-                email: email,
+                email: email.isEmpty ? nil : email,
                 phone: phone.isEmpty ? nil : phone,
-                isAdmin: isAdmin
+                isAdmin: hasEmail ? isAdmin : false
             )
-            newCoach.isActive = isActive
+            newCoach.isActive = hasEmail ? isActive : true
             newCoach.assignedGroups = selectedGroups
             modelContext.insert(newCoach)
         }
