@@ -16,6 +16,10 @@ final class Coach {
     var isActive: Bool
     var createdAt: Date
 
+    // Auth-Properties
+    var passwordHash: String?
+    var isAdmin: Bool
+
     @Relationship
     var assignedGroups: [Group] = []
 
@@ -23,13 +27,19 @@ final class Coach {
         "\(firstName) \(lastName)"
     }
 
-    init(firstName: String, lastName: String, email: String? = nil, phone: String? = nil) {
+    var canLogin: Bool {
+        email != nil && !email!.isEmpty
+    }
+
+    init(firstName: String, lastName: String, email: String? = nil, phone: String? = nil, isAdmin: Bool = false) {
         self.id = UUID()
         self.firstName = firstName
         self.lastName = lastName
         self.email = email
         self.phone = phone
         self.isActive = true
+        self.isAdmin = isAdmin
+        self.passwordHash = nil
         self.createdAt = Date()
     }
 }
