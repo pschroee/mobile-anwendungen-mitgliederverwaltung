@@ -249,6 +249,9 @@ struct SwimmersListView: View {
                         NavigationLink(value: swimmer) {
                             SwimmerRowView(swimmer: swimmer)
                         }
+                        .simultaneousGesture(TapGesture().onEnded {
+                            isSearchFocused = false
+                        })
                     }
                     .onDelete(perform: deleteSwimmers)
                 }
@@ -257,17 +260,10 @@ struct SwimmersListView: View {
         .navigationTitle(String.localized("swimmers.title"))
         .scrollDismissesKeyboard(.interactively)
         .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button(String.localized("done")) {
-                    isSearchFocused = false
-                }
-            }
-        }
-        .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 HStack(spacing: 16) {
                     Button {
+                        isSearchFocused = false
                         showingFilterSheet = true
                     } label: {
                         HStack(spacing: 4) {
@@ -285,6 +281,7 @@ struct SwimmersListView: View {
                     }
 
                     Button {
+                        isSearchFocused = false
                         showingSortSheet = true
                     } label: {
                         Image(systemName: "arrow.up.arrow.down.circle")
@@ -297,6 +294,9 @@ struct SwimmersListView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
+                .simultaneousGesture(TapGesture().onEnded {
+                    isSearchFocused = false
+                })
             }
         }
         .navigationDestination(for: Swimmer.self) { swimmer in
