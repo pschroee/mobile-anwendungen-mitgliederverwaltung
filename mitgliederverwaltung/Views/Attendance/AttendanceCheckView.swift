@@ -28,6 +28,19 @@ struct AttendanceCheckView: View {
 
     var body: some View {
         List {
+            if session.isCancelled {
+                Section {
+                    HStack {
+                        Image(systemName: "xmark.circle.fill")
+                        Text(String.localized("attendance.sessionCancelled"))
+                            .fontWeight(.semibold)
+                    }
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.red)
+                }
+            }
+
             Section {
                 HStack {
                     VStack(alignment: .leading) {
