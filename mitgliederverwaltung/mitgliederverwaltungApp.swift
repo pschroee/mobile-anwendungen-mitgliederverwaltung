@@ -12,6 +12,7 @@ import SwiftData
 struct mitgliederverwaltungApp: App {
     @State private var localizationManager = LocalizationManager.shared
     @State private var appSettings = AppSettings.shared
+    @State private var authService = AuthenticationService.shared
 
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
@@ -40,9 +41,10 @@ struct mitgliederverwaltungApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MainTabView()
+            RootView()
                 .environment(localizationManager)
                 .environment(appSettings)
+                .environment(authService)
                 .environment(\.locale, localizationManager.currentLocale)
                 .onAppear {
                     let seedService = SeedDataService(modelContext: sharedModelContainer.mainContext)
