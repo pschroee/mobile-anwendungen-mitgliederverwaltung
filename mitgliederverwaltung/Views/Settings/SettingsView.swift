@@ -12,7 +12,6 @@ struct SettingsView: View {
     @Environment(AuthenticationService.self) private var authService
 
     @State private var selectedLanguage: AppLanguage = .system
-    @State private var showOnlyMyGroups = true
     @State private var showingLogoutConfirmation = false
 
     private var isCurrentUserAdmin: Bool {
@@ -45,9 +44,6 @@ struct SettingsView: View {
                                 .foregroundStyle(.blue)
                         }
                     }
-                    .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
-
-                    Toggle(String.localized("settings.showOnlyMyGroups"), isOn: $showOnlyMyGroups)
                 }
             }
 
@@ -115,10 +111,6 @@ struct SettingsView: View {
         }
         .onAppear {
             selectedLanguage = localizationManager.currentLanguage
-            showOnlyMyGroups = AppSettings.shared.showOnlyMyGroups
-        }
-        .onChange(of: showOnlyMyGroups) { _, newValue in
-            AppSettings.shared.showOnlyMyGroups = newValue
         }
     }
 }

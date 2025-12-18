@@ -8,8 +8,6 @@ import SwiftData
 
 struct AttendanceOverviewView: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(AppSettings.self) private var appSettings
-    @Environment(AuthenticationService.self) private var authService
     @Query(sort: \Group.displayOrder) private var groups: [Group]
     @Query private var allSessions: [TrainingSession]
     @Query private var allSchedules: [TrainingSchedule]
@@ -17,34 +15,8 @@ struct AttendanceOverviewView: View {
     @State private var selectedDate = Date()
     @State private var generatedSessions = false
 
-    private var currentCoach: Coach? {
-        authService.currentCoach(in: modelContext)
-    }
-
-    private var filteredGroups: [Group] {
-        guard appSettings.showOnlyMyGroups,
-              let coach = currentCoach else {
-            return groups
-        }
-        return groups.filter { group in
-            coach.assignedGroups.contains { $0.id == group.id }
-        }
-    }
-
     var body: some View {
         List {
-            if appSettings.showOnlyMyGroups, let coach = currentCoach {
-                Section {
-                    HStack {
-                        Image(systemName: "person.fill")
-                            .foregroundStyle(.blue)
-                        Text(String.localized("groups.filterActive %@", coach.fullName))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-
             Section {
                 DatePicker(
                     String.localized("attendance.date"),
@@ -83,7 +55,7 @@ struct AttendanceOverviewView: View {
             }
 
             Section(String.localized("attendance.quickAccess")) {
-                ForEach(filteredGroups) { group in
+                ForEach(groups) { group in
                     NavigationLink {
                         GroupAttendanceHistoryView(group: group)
                     } label: {
@@ -119,15 +91,11 @@ struct AttendanceOverviewView: View {
         let startOfDay = calendar.startOfDay(for: date)
         let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay) ?? startOfDay
 
-        let filteredGroupIds = Set(filteredGroups.map { $0.id })
-
         return allSessions
             .filter { session in
-                guard let groupId = session.group?.id else { return false }
                 return session.date >= startOfDay &&
                        session.date < endOfDay &&
-                       !session.isCancelled &&
-                       filteredGroupIds.contains(groupId)
+                       !session.isCancelled
             }
             .sorted { ($0.schedule?.startTime ?? Date()) < ($1.schedule?.startTime ?? Date()) }
     }
@@ -189,7 +157,5 @@ struct SessionRowView: View {
     NavigationStack {
         AttendanceOverviewView()
     }
-    .environment(AppSettings.shared)
-    .environment(AuthenticationService.shared)
     .modelContainer(for: [Group.self, TrainingSession.self, Attendance.self, Coach.self], inMemory: true)
 }

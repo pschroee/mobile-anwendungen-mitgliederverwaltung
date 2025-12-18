@@ -2556,23 +2556,6 @@
         }
       }
     },
-    "groups.filterActive %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filter aktiv: %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filter active: %@"
-          }
-        }
-      }
-    },
     "groups.memberCount %lld" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3222,23 +3205,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Language"
-          }
-        }
-      }
-    },
-    "settings.showOnlyMyGroups" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nur meine Gruppen anzeigen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show only my groups"
           }
         }
       }

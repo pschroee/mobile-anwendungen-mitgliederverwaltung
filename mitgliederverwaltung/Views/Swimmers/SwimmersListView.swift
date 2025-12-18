@@ -8,8 +8,6 @@ import SwiftData
 
 struct SwimmersListView: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(AppSettings.self) private var appSettings
-    @Environment(AuthenticationService.self) private var authService
     @Query(sort: \Swimmer.lastName) private var swimmers: [Swimmer]
     @Query(sort: \Group.displayOrder) private var groups: [Group]
     @Query private var coaches: [Coach]
@@ -18,20 +16,6 @@ struct SwimmersListView: View {
 
     // Optional initial group filter
     var initialGroupFilter: UUID?
-
-    private var currentCoach: Coach? {
-        authService.currentCoach(in: modelContext)
-    }
-
-    private var filteredGroups: [Group] {
-        guard appSettings.showOnlyMyGroups,
-              let coach = currentCoach else {
-            return groups
-        }
-        return groups.filter { group in
-            coach.assignedGroups.contains { $0.id == group.id }
-        }
-    }
 
     @State private var searchText = ""
     @State private var swimmerToDelete: Swimmer?
@@ -127,15 +111,6 @@ struct SwimmersListView: View {
 
     private var filteredAndSortedSwimmers: [Swimmer] {
         var result = swimmers
-
-        // Filter by coach's groups when showOnlyMyGroups is active
-        if appSettings.showOnlyMyGroups, currentCoach != nil {
-            let filteredGroupIds = Set(filteredGroups.map { $0.id })
-            result = result.filter { swimmer in
-                guard let groupId = swimmer.currentGroup?.id else { return false }
-                return filteredGroupIds.contains(groupId)
-            }
-        }
 
         // Filter by search text
         if !searchText.isEmpty {
@@ -237,18 +212,6 @@ struct SwimmersListView: View {
 
     var body: some View {
         List {
-            if appSettings.showOnlyMyGroups, let coach = currentCoach {
-                Section {
-                    HStack {
-                        Image(systemName: "person.fill")
-                            .foregroundStyle(.blue)
-                        Text(String.localized("groups.filterActive %@", coach.fullName))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-
             Section {
                 HStack {
                     Image(systemName: "magnifyingglass")
@@ -339,7 +302,7 @@ struct SwimmersListView: View {
         }
         .sheet(isPresented: $showingFilterSheet) {
             SwimmersFilterSheet(
-                groups: filteredGroups,
+                groups: groups,
                 coaches: coaches,
                 badges: badges,
                 selectedGroupFilter: $selectedGroupFilter,
@@ -576,7 +539,5 @@ struct SwimmersSortSheet: View {
     NavigationStack {
         SwimmersListView()
     }
-    .environment(AppSettings.shared)
-    .environment(AuthenticationService.shared)
     .modelContainer(for: [Swimmer.self, Group.self], inMemory: true)
 }

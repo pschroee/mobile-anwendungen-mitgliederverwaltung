@@ -8,27 +8,11 @@ import SwiftData
 
 struct GroupsListView: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(AppSettings.self) private var appSettings
-    @Environment(AuthenticationService.self) private var authService
     @Query(sort: \Group.displayOrder) private var groups: [Group]
     @Query private var allMemberships: [GroupMembership]
 
     @State private var groupToDelete: Group?
     @State private var showingDeleteConfirmation = false
-
-    private var currentCoach: Coach? {
-        authService.currentCoach(in: modelContext)
-    }
-
-    private var filteredGroups: [Group] {
-        guard appSettings.showOnlyMyGroups,
-              let coach = currentCoach else {
-            return groups
-        }
-        return groups.filter { group in
-            coach.assignedGroups.contains { $0.id == group.id }
-        }
-    }
 
     private func memberCount(for group: Group) -> Int {
         allMemberships.filter { $0.group?.id == group.id && $0.endDate == nil }.count
@@ -36,26 +20,14 @@ struct GroupsListView: View {
 
     var body: some View {
         List {
-            if appSettings.showOnlyMyGroups, let coach = currentCoach {
-                Section {
-                    HStack {
-                        Image(systemName: "person.fill")
-                            .foregroundStyle(.blue)
-                        Text(String.localized("groups.filterActive %@", coach.fullName))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-
-            if filteredGroups.isEmpty {
+            if groups.isEmpty {
                 ContentUnavailableView {
                     Label(String.localized("groups.empty.title"), systemImage: "rectangle.3.group")
                 } description: {
                     Text(String.localized("groups.empty.description"))
                 }
             } else {
-                ForEach(filteredGroups) { group in
+                ForEach(groups) { group in
                     NavigationLink(value: group) {
                         GroupRowView(group: group, memberCount: memberCount(for: group))
                     }
@@ -99,12 +71,12 @@ struct GroupsListView: View {
 
     private func deleteGroups(at offsets: IndexSet) {
         guard let index = offsets.first else { return }
-        groupToDelete = filteredGroups[index]
+        groupToDelete = groups[index]
         showingDeleteConfirmation = true
     }
 
     private func moveGroups(from source: IndexSet, to destination: Int) {
-        var reorderedGroups = filteredGroups
+        var reorderedGroups = groups
         reorderedGroups.move(fromOffsets: source, toOffset: destination)
 
         for (index, group) in reorderedGroups.enumerated() {
@@ -148,7 +120,5 @@ struct GroupRowView: View {
     NavigationStack {
         GroupsListView()
     }
-    .environment(AppSettings.shared)
-    .environment(AuthenticationService.shared)
     .modelContainer(for: [Group.self, Coach.self], inMemory: true)
 }
