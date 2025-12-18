@@ -255,9 +255,14 @@ struct SwimmersListView: View {
             }
         }
         .navigationTitle(String.localized("swimmers.title"))
-        .scrollDismissesKeyboard(.immediately)
-        .onTapGesture {
-            isSearchFocused = false
+        .scrollDismissesKeyboard(.interactively)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button(String.localized("done")) {
+                    isSearchFocused = false
+                }
+            }
         }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
