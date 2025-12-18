@@ -10,10 +10,8 @@ struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(LocalizationManager.self) private var localizationManager
     @Environment(AuthenticationService.self) private var authService
-    @Query(sort: \Coach.lastName) private var coaches: [Coach]
 
     @State private var selectedLanguage: AppLanguage = .system
-    @State private var selectedCoachId: UUID?
     @State private var showOnlyMyGroups = true
     @State private var showingDeleteConfirmation = false
     @State private var showingLogoutConfirmation = false
@@ -48,18 +46,9 @@ struct SettingsView: View {
                                 .foregroundStyle(.blue)
                         }
                     }
-                }
-            }
 
-            Section(String.localized("settings.coach")) {
-                Picker(String.localized("settings.selectCoach"), selection: $selectedCoachId) {
-                    Text(String.localized("settings.noCoach")).tag(nil as UUID?)
-                    ForEach(coaches) { coach in
-                        Text(coach.fullName).tag(coach.id as UUID?)
-                    }
+                    Toggle(String.localized("settings.showOnlyMyGroups"), isOn: $showOnlyMyGroups)
                 }
-
-                Toggle(String.localized("settings.showOnlyMyGroups"), isOn: $showOnlyMyGroups)
             }
 
             Section(String.localized("settings.language")) {
@@ -152,11 +141,7 @@ struct SettingsView: View {
         }
         .onAppear {
             selectedLanguage = localizationManager.currentLanguage
-            selectedCoachId = AppSettings.shared.selectedCoachId
             showOnlyMyGroups = AppSettings.shared.showOnlyMyGroups
-        }
-        .onChange(of: selectedCoachId) { _, newValue in
-            AppSettings.shared.selectedCoachId = newValue
         }
         .onChange(of: showOnlyMyGroups) { _, newValue in
             AppSettings.shared.showOnlyMyGroups = newValue
@@ -193,9 +178,6 @@ struct SettingsView: View {
             badges.forEach { modelContext.delete($0) }
 
             try modelContext.save()
-
-            AppSettings.shared.selectedCoachId = nil
-            selectedCoachId = nil
 
             // Nach Datenlöschung ausloggen
             authService.logout()
