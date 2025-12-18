@@ -9,15 +9,48 @@ import SwiftData
 struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(LocalizationManager.self) private var localizationManager
+    @Environment(AuthenticationService.self) private var authService
     @Query(sort: \Coach.lastName) private var coaches: [Coach]
 
     @State private var selectedLanguage: AppLanguage = .system
     @State private var selectedCoachId: UUID?
     @State private var showOnlyMyGroups = true
     @State private var showingDeleteConfirmation = false
+    @State private var showingLogoutConfirmation = false
+
+    private var isCurrentUserAdmin: Bool {
+        authService.isCurrentUserAdmin(in: modelContext)
+    }
+
+    private var currentCoach: Coach? {
+        authService.currentCoach(in: modelContext)
+    }
 
     var body: some View {
         Form {
+            // Aktueller Betreuer Info
+            if let coach = currentCoach {
+                Section(String.localized("settings.currentCoach")) {
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text(coach.fullName)
+                                .font(.headline)
+                            if let email = coach.email {
+                                Text(email)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        Spacer()
+                        if coach.isAdmin {
+                            Label(String.localized("settings.admin"), systemImage: "shield.fill")
+                                .font(.caption)
+                                .foregroundStyle(.blue)
+                        }
+                    }
+                }
+            }
+
             Section(String.localized("settings.coach")) {
                 Picker(String.localized("settings.selectCoach"), selection: $selectedCoachId) {
                     Text(String.localized("settings.noCoach")).tag(nil as UUID?)
@@ -41,6 +74,15 @@ struct SettingsView: View {
             }
 
             Section(String.localized("settings.manage")) {
+                // Betreuerverwaltung nur für Admins
+                if isCurrentUserAdmin {
+                    NavigationLink {
+                        CoachManagementView()
+                    } label: {
+                        Label(String.localized("settings.manageAccounts"), systemImage: "person.badge.key.fill")
+                    }
+                }
+
                 NavigationLink {
                     CoachesListView()
                 } label: {
@@ -58,6 +100,20 @@ struct SettingsView: View {
                 LabeledContent(String.localized("settings.version"), value: "1.0.0")
             }
 
+            // Logout Section
+            Section {
+                Button {
+                    showingLogoutConfirmation = true
+                } label: {
+                    HStack {
+                        Image(systemName: "rectangle.portrait.and.arrow.right")
+                            .foregroundStyle(.red)
+                        Text(String.localized("auth.logout"))
+                            .foregroundStyle(.red)
+                    }
+                }
+            }
+
             Section {
                 Button {
                     showingDeleteConfirmation = true
@@ -72,6 +128,17 @@ struct SettingsView: View {
             }
         }
         .navigationTitle(String.localized("settings.title"))
+        .alert(
+            String.localized("auth.logout.title"),
+            isPresented: $showingLogoutConfirmation
+        ) {
+            Button(String.localized("cancel"), role: .cancel) {}
+            Button(String.localized("auth.logout.confirm"), role: .destructive) {
+                authService.logout()
+            }
+        } message: {
+            Text(String.localized("auth.logout.message"))
+        }
         .alert(
             String.localized("settings.deleteAllData.title"),
             isPresented: $showingDeleteConfirmation
@@ -98,7 +165,6 @@ struct SettingsView: View {
 
     private func deleteAllData() {
         do {
-            // Fetch and delete all entities individually
             let attendances = try modelContext.fetch(FetchDescriptor<Attendance>())
             attendances.forEach { modelContext.delete($0) }
 
@@ -128,9 +194,11 @@ struct SettingsView: View {
 
             try modelContext.save()
 
-            // Reset settings
             AppSettings.shared.selectedCoachId = nil
             selectedCoachId = nil
+
+            // Nach Datenlöschung ausloggen
+            authService.logout()
         } catch {
             print("Failed to delete data: \(error)")
         }
@@ -142,5 +210,6 @@ struct SettingsView: View {
         SettingsView()
     }
     .environment(LocalizationManager.shared)
+    .environment(AuthenticationService.shared)
     .modelContainer(for: Coach.self, inMemory: true)
 }
