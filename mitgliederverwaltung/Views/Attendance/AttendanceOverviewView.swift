@@ -18,12 +18,10 @@ struct AttendanceOverviewView: View {
     var body: some View {
         List {
             Section {
-                DatePicker(
-                    String.localized("attendance.date"),
-                    selection: $selectedDate,
-                    displayedComponents: .date
-                )
-                .datePickerStyle(.graphical)
+                DatePicker(selection: $selectedDate, displayedComponents: .date) {
+                    Label(String.localized("attendance.date"), systemImage: "calendar")
+                }
+                .datePickerStyle(.compact)
             }
 
             Section(String.localized("attendance.sessionsForDate")) {
