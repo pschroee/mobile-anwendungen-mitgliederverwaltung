@@ -400,13 +400,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schnellzugriff"
+            "value" : "Kommende Termine"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quick Access"
+            "value" : "Upcoming Sessions"
           }
         }
       }
