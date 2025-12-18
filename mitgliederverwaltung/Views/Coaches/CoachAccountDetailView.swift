@@ -12,6 +12,8 @@ struct CoachAccountDetailView: View {
     @Bindable var coach: Coach
 
     @State private var showingEditSheet = false
+    @State private var showingRemoveAdminConfirmation = false
+    @State private var showingDeactivateConfirmation = false
 
     private var isCurrentUser: Bool {
         coach.id == authService.currentCoachId
@@ -33,11 +35,28 @@ struct CoachAccountDetailView: View {
 
             // Account Settings
             Section(String.localized("coachManagement.accountSettings")) {
-                Toggle(String.localized("coachManagement.isAdmin"), isOn: $coach.isAdmin)
-                    .disabled(isCurrentUser)
+                if isCurrentUser {
+                    Toggle(String.localized("coachManagement.isAdmin"), isOn: Binding(
+                        get: { coach.isAdmin },
+                        set: { newValue in
+                            if !newValue {
+                                showingRemoveAdminConfirmation = true
+                            }
+                        }
+                    ))
 
-                Toggle(String.localized("coachManagement.isActive"), isOn: $coach.isActive)
-                    .disabled(isCurrentUser)
+                    Toggle(String.localized("coachManagement.isActive"), isOn: Binding(
+                        get: { coach.isActive },
+                        set: { newValue in
+                            if !newValue {
+                                showingDeactivateConfirmation = true
+                            }
+                        }
+                    ))
+                } else {
+                    Toggle(String.localized("coachManagement.isAdmin"), isOn: $coach.isAdmin)
+                    Toggle(String.localized("coachManagement.isActive"), isOn: $coach.isActive)
+                }
             }
 
             // Assigned Groups
@@ -55,15 +74,6 @@ struct CoachAccountDetailView: View {
                     }
                 }
             }
-
-            // Info Section
-            if isCurrentUser {
-                Section {
-                    Label(String.localized("coachManagement.cannotEditSelf"), systemImage: "info.circle")
-                        .foregroundStyle(.secondary)
-                        .font(.caption)
-                }
-            }
         }
         .navigationTitle(coach.fullName)
         .toolbar {
@@ -77,6 +87,29 @@ struct CoachAccountDetailView: View {
             NavigationStack {
                 CoachAccountFormView(coach: coach)
             }
+        }
+        .alert(
+            String.localized("coachManagement.removeAdmin.title"),
+            isPresented: $showingRemoveAdminConfirmation
+        ) {
+            Button(String.localized("cancel"), role: .cancel) {}
+            Button(String.localized("coachManagement.removeAdmin.confirm"), role: .destructive) {
+                coach.isAdmin = false
+            }
+        } message: {
+            Text(String.localized("coachManagement.removeAdmin.message"))
+        }
+        .alert(
+            String.localized("coachManagement.deactivate.title"),
+            isPresented: $showingDeactivateConfirmation
+        ) {
+            Button(String.localized("cancel"), role: .cancel) {}
+            Button(String.localized("coachManagement.deactivate.confirm"), role: .destructive) {
+                coach.isActive = false
+                authService.logout()
+            }
+        } message: {
+            Text(String.localized("coachManagement.deactivate.message"))
         }
     }
 }
