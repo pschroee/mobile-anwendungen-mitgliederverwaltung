@@ -211,7 +211,15 @@ struct SwimmersListView: View {
     }
 
     var body: some View {
-        List {
+        ZStack {
+            // Unsichtbarer Hintergrund für Tap außerhalb der List
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    isSearchFocused = false
+                }
+
+            List {
             Section {
                 HStack {
                     Image(systemName: "magnifyingglass")
@@ -256,12 +264,13 @@ struct SwimmersListView: View {
                     .onDelete(perform: deleteSwimmers)
                 }
             }
+            }
+            .scrollDismissesKeyboard(.immediately)
+            .simultaneousGesture(TapGesture().onEnded {
+                isSearchFocused = false
+            })
         }
         .navigationTitle(String.localized("swimmers.title"))
-        .scrollDismissesKeyboard(.immediately)
-        .simultaneousGesture(TapGesture().onEnded {
-            isSearchFocused = false
-        })
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 HStack(spacing: 16) {
