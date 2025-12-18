@@ -9,21 +9,20 @@ import SwiftData
 struct GroupsListView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(AppSettings.self) private var appSettings
+    @Environment(AuthenticationService.self) private var authService
     @Query(sort: \Group.displayOrder) private var groups: [Group]
-    @Query private var coaches: [Coach]
     @Query private var allMemberships: [GroupMembership]
 
     @State private var groupToDelete: Group?
     @State private var showingDeleteConfirmation = false
 
-    private var selectedCoach: Coach? {
-        guard let coachId = appSettings.selectedCoachId else { return nil }
-        return coaches.first { $0.id == coachId }
+    private var currentCoach: Coach? {
+        authService.currentCoach(in: modelContext)
     }
 
     private var filteredGroups: [Group] {
         guard appSettings.showOnlyMyGroups,
-              let coach = selectedCoach else {
+              let coach = currentCoach else {
             return groups
         }
         return groups.filter { group in
@@ -37,12 +36,12 @@ struct GroupsListView: View {
 
     var body: some View {
         List {
-            if appSettings.showOnlyMyGroups && selectedCoach != nil {
+            if appSettings.showOnlyMyGroups, let coach = currentCoach {
                 Section {
                     HStack {
                         Image(systemName: "person.fill")
                             .foregroundStyle(.blue)
-                        Text(String.localized("groups.filterActive %@", selectedCoach?.fullName ?? ""))
+                        Text(String.localized("groups.filterActive %@", coach.fullName))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -150,5 +149,6 @@ struct GroupRowView: View {
         GroupsListView()
     }
     .environment(AppSettings.shared)
+    .environment(AuthenticationService.shared)
     .modelContainer(for: [Group.self, Coach.self], inMemory: true)
 }

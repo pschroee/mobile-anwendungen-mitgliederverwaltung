@@ -59,9 +59,6 @@ struct CoachesListView: View {
                 coachToDelete = nil
             }
             Button(String.localized("delete"), role: .destructive) {
-                if AppSettings.shared.selectedCoachId == coach.id {
-                    AppSettings.shared.selectedCoachId = nil
-                }
                 modelContext.delete(coach)
                 coachToDelete = nil
             }

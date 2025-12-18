@@ -9,17 +9,8 @@ import SwiftUI
 final class AppSettings {
     static let shared = AppSettings()
 
-    private var _selectedCoachId: UUID?
     private var _showOnlyMyGroups: Bool = true
     private var _hasCompletedInitialSetup: Bool = false
-
-    var selectedCoachId: UUID? {
-        get { _selectedCoachId }
-        set {
-            _selectedCoachId = newValue
-            UserDefaults.standard.set(newValue?.uuidString, forKey: "selectedCoachId")
-        }
-    }
 
     var showOnlyMyGroups: Bool {
         get { _showOnlyMyGroups }
@@ -45,10 +36,6 @@ final class AppSettings {
         ])
 
         // Load initial values from UserDefaults
-        if let idString = UserDefaults.standard.string(forKey: "selectedCoachId"),
-           let uuid = UUID(uuidString: idString) {
-            _selectedCoachId = uuid
-        }
         _showOnlyMyGroups = UserDefaults.standard.bool(forKey: "showOnlyMyGroups")
         _hasCompletedInitialSetup = UserDefaults.standard.bool(forKey: "hasCompletedInitialSetup")
     }

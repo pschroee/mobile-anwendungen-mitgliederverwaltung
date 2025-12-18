@@ -62,8 +62,6 @@ final class AuthenticationService {
         currentCoachId = coach.id
         saveAuthState()
 
-        AppSettings.shared.selectedCoachId = coach.id
-
         return coach
     }
 
@@ -71,7 +69,6 @@ final class AuthenticationService {
         isAuthenticated = false
         currentCoachId = nil
         saveAuthState()
-        AppSettings.shared.selectedCoachId = nil
     }
 
     func currentCoach(in modelContext: ModelContext) -> Coach? {
