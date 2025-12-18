@@ -86,6 +86,9 @@ struct LoginView: View {
                 #endif
             }
             .navigationBarHidden(true)
+            .onTapGesture {
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            }
             .alert(String.localized("auth.error.title"), isPresented: $showError) {
                 Button(String.localized("ok"), role: .cancel) {}
             } message: {
