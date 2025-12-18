@@ -1329,6 +1329,57 @@
         }
       }
     },
+    "coachManagement.deactivate.confirm" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deaktivieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deactivate"
+          }
+        }
+      }
+    },
+    "coachManagement.deactivate.message" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du wirst ausgeloggt und kannst dich nicht mehr anmelden, bis ein Administrator deinen Account wieder aktiviert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You will be logged out and won't be able to sign in until an administrator reactivates your account."
+          }
+        }
+      }
+    },
+    "coachManagement.deactivate.title" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account deaktivieren?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deactivate Account?"
+          }
+        }
+      }
+    },
     "coachManagement.delete.message %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1465,39 +1516,8 @@
         }
       }
     },
-    "coachManagement.removeAdmin.title" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Admin-Rechte entziehen?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove Admin Rights?"
-          }
-        }
-      }
-    },
-    "coachManagement.removeAdmin.message" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du verlierst damit die Berechtigung, Accounts und Abzeichen zu verwalten."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You will lose the ability to manage accounts and badges."
-          }
-        }
-      }
-    },
     "coachManagement.removeAdmin.confirm" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1513,50 +1533,36 @@
         }
       }
     },
-    "coachManagement.deactivate.title" : {
+    "coachManagement.removeAdmin.message" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Account deaktivieren?"
+            "value" : "Du verlierst damit die Berechtigung, Accounts und Abzeichen zu verwalten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deactivate Account?"
+            "value" : "You will lose the ability to manage accounts and badges."
           }
         }
       }
     },
-    "coachManagement.deactivate.message" : {
+    "coachManagement.removeAdmin.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du wirst ausgeloggt und kannst dich nicht mehr anmelden, bis ein Administrator deinen Account wieder aktiviert."
+            "value" : "Admin-Rechte entziehen?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You will be logged out and won't be able to sign in until an administrator reactivates your account."
-          }
-        }
-      }
-    },
-    "coachManagement.deactivate.confirm" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deaktivieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deactivate"
+            "value" : "Remove Admin Rights?"
           }
         }
       }
@@ -2437,13 +2443,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mitglieder"
+            "value" : "Schwimmer"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Members"
+            "value" : "Swimmers"
           }
         }
       }
