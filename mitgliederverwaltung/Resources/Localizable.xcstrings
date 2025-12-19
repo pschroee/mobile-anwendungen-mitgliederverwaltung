@@ -1091,6 +1091,38 @@
         }
       }
     },
+    "coach.editGroups" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gruppen bearbeiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Groups"
+          }
+        }
+      }
+    },
+    "coach.noAssignedGroups" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Gruppen zugewiesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No groups assigned"
+          }
+        }
+      }
+    },
     "coach.edit" : {
       "extractionState" : "stale",
       "localizations" : {

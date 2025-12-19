@@ -9,11 +9,12 @@ import SwiftData
 struct CoachAccountDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(AuthenticationService.self) private var authService
+    @Query(sort: \Group.displayOrder) private var allGroups: [Group]
     @Bindable var coach: Coach
 
-    @State private var showingEditSheet = false
     @State private var showingRemoveAdminConfirmation = false
     @State private var showingDeactivateConfirmation = false
+    @State private var showingGroupPicker = false
 
     private var isCurrentUser: Bool {
         coach.id == authService.currentCoachId
@@ -28,20 +29,46 @@ struct CoachAccountDetailView: View {
     }
 
     var body: some View {
-        List {
+        Form {
             // Personal Info
             Section(String.localized("coach.info")) {
-                LabeledContent(String.localized("coach.firstName"), value: coach.firstName)
-                LabeledContent(String.localized("coach.lastName"), value: coach.lastName)
-                if let email = coach.email, !email.isEmpty {
-                    LabeledContent(String.localized("coach.email"), value: email)
-                }
-                if let phone = coach.phone, !phone.isEmpty {
-                    LabeledContent(String.localized("coach.phone"), value: phone)
+                if isCurrentUserAdmin {
+                    TextField(String.localized("coach.firstName"), text: $coach.firstName)
+                    TextField(String.localized("coach.lastName"), text: $coach.lastName)
+                } else {
+                    LabeledContent(String.localized("coach.firstName"), value: coach.firstName)
+                    LabeledContent(String.localized("coach.lastName"), value: coach.lastName)
                 }
             }
 
-            // Einstellungen - für alle Betreuer sichtbar wenn Admin
+            // Contact Info
+            Section(String.localized("coach.contactInfo")) {
+                if isCurrentUserAdmin {
+                    TextField(String.localized("coach.email"), text: Binding(
+                        get: { coach.email ?? "" },
+                        set: { coach.email = $0.isEmpty ? nil : $0 }
+                    ))
+                    .textContentType(.emailAddress)
+                    .keyboardType(.emailAddress)
+                    .autocapitalization(.none)
+
+                    TextField(String.localized("coach.phone"), text: Binding(
+                        get: { coach.phone ?? "" },
+                        set: { coach.phone = $0.isEmpty ? nil : $0 }
+                    ))
+                    .textContentType(.telephoneNumber)
+                    .keyboardType(.phonePad)
+                } else {
+                    if let email = coach.email, !email.isEmpty {
+                        LabeledContent(String.localized("coach.email"), value: email)
+                    }
+                    if let phone = coach.phone, !phone.isEmpty {
+                        LabeledContent(String.localized("coach.phone"), value: phone)
+                    }
+                }
+            }
+
+            // Account Settings - für Admins
             if isCurrentUserAdmin {
                 Section(String.localized("coachManagement.accountSettings")) {
                     // Admin Toggle nur für Betreuer mit Account (E-Mail)
@@ -77,8 +104,11 @@ struct CoachAccountDetailView: View {
             }
 
             // Assigned Groups
-            if !coach.assignedGroups.isEmpty {
-                Section(String.localized("coach.assignedGroups")) {
+            Section(String.localized("coach.assignedGroups")) {
+                if coach.assignedGroups.isEmpty {
+                    Text(String.localized("coach.noAssignedGroups"))
+                        .foregroundStyle(.secondary)
+                } else {
                     ForEach(coach.assignedGroups) { group in
                         HStack {
                             if let colorHex = group.colorHex {
@@ -88,6 +118,14 @@ struct CoachAccountDetailView: View {
                             }
                             Text(group.name)
                         }
+                    }
+                }
+
+                if isCurrentUserAdmin {
+                    Button {
+                        showingGroupPicker = true
+                    } label: {
+                        Label(String.localized("coach.editGroups"), systemImage: "pencil")
                     }
                 }
             }
@@ -110,18 +148,9 @@ struct CoachAccountDetailView: View {
                     }
                 }
             }
-            if isCurrentUserAdmin {
-                ToolbarItem(placement: .primaryAction) {
-                    Button(String.localized("edit")) {
-                        showingEditSheet = true
-                    }
-                }
-            }
         }
-        .sheet(isPresented: $showingEditSheet) {
-            NavigationStack {
-                CoachAccountFormView(coach: coach)
-            }
+        .sheet(isPresented: $showingGroupPicker) {
+            CoachGroupPickerSheet(coach: coach, allGroups: allGroups)
         }
         .alert(
             String.localized("coachManagement.removeAdmin.title"),
@@ -149,10 +178,69 @@ struct CoachAccountDetailView: View {
     }
 }
 
+// MARK: - Group Picker Sheet
+
+struct CoachGroupPickerSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Bindable var coach: Coach
+    let allGroups: [Group]
+
+    @State private var selectedGroupIds: Set<UUID> = []
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(allGroups) { group in
+                    Button {
+                        if selectedGroupIds.contains(group.id) {
+                            selectedGroupIds.remove(group.id)
+                        } else {
+                            selectedGroupIds.insert(group.id)
+                        }
+                    } label: {
+                        HStack {
+                            if let colorHex = group.colorHex {
+                                Circle()
+                                    .fill(Color(hex: colorHex))
+                                    .frame(width: 12, height: 12)
+                            }
+                            Text(group.name)
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            if selectedGroupIds.contains(group.id) {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(.blue)
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle(String.localized("coach.assignedGroups"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(String.localized("cancel")) {
+                        dismiss()
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String.localized("save")) {
+                        coach.assignedGroups = allGroups.filter { selectedGroupIds.contains($0.id) }
+                        dismiss()
+                    }
+                }
+            }
+            .onAppear {
+                selectedGroupIds = Set(coach.assignedGroups.map { $0.id })
+            }
+        }
+    }
+}
+
 #Preview {
     NavigationStack {
         CoachAccountDetailView(coach: Coach(firstName: "Max", lastName: "Trainer", email: "max@test.de", isAdmin: true))
     }
     .environment(AuthenticationService.shared)
-    .modelContainer(for: Coach.self, inMemory: true)
+    .modelContainer(for: [Coach.self, Group.self], inMemory: true)
 }
