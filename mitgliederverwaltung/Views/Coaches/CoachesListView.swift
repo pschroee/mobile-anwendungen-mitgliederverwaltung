@@ -94,9 +94,6 @@ struct CoachesListView: View {
     var body: some View {
         listContent
             .navigationTitle(String.localized("coaches.title"))
-            .navigationDestination(for: Coach.self) { coach in
-                CoachAccountDetailView(coach: coach)
-            }
             .toolbar { toolbarContent }
             .sheet(isPresented: $showingAddCoach) {
                 NavigationStack {
@@ -157,7 +154,9 @@ struct CoachesListView: View {
         Section {
             ForEach(filteredCoaches) { coach in
                 let isCurrent = coach.id == currentCoachId
-                NavigationLink(value: coach) {
+                NavigationLink {
+                    CoachAccountDetailView(coach: coach)
+                } label: {
                     CoachRowView(coach: coach, isCurrentUser: isCurrent)
                 }
             }
