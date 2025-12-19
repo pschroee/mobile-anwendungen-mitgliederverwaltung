@@ -243,7 +243,9 @@ struct SwimmersListView: View {
             } else {
                 Section(String.localized("swimmers.count %lld %lld", filteredAndSortedSwimmers.count, swimmers.count)) {
                     ForEach(filteredAndSortedSwimmers) { swimmer in
-                        NavigationLink(value: swimmer) {
+                        NavigationLink {
+                            SwimmerFormView(swimmer: swimmer)
+                        } label: {
                             SwimmerRowView(swimmer: swimmer)
                         }
                         .simultaneousGesture(TapGesture().onEnded {
@@ -296,9 +298,6 @@ struct SwimmersListView: View {
                     isSearchFocused = false
                 })
             }
-        }
-        .navigationDestination(for: Swimmer.self) { swimmer in
-            SwimmerFormView(swimmer: swimmer)
         }
         .sheet(isPresented: $showingFilterSheet) {
             SwimmersFilterSheet(
