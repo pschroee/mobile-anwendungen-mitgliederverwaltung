@@ -33,8 +33,14 @@ struct CoachAccountDetailView: View {
             // Personal Info
             Section(String.localized("coach.info")) {
                 if isCurrentUserAdmin {
-                    TextField(String.localized("coach.firstName"), text: $coach.firstName)
-                    TextField(String.localized("coach.lastName"), text: $coach.lastName)
+                    LabeledContent(String.localized("coach.firstName")) {
+                        TextField("", text: $coach.firstName)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    LabeledContent(String.localized("coach.lastName")) {
+                        TextField("", text: $coach.lastName)
+                            .multilineTextAlignment(.trailing)
+                    }
                 } else {
                     LabeledContent(String.localized("coach.firstName"), value: coach.firstName)
                     LabeledContent(String.localized("coach.lastName"), value: coach.lastName)
@@ -44,20 +50,26 @@ struct CoachAccountDetailView: View {
             // Contact Info
             Section(String.localized("coach.contactInfo")) {
                 if isCurrentUserAdmin {
-                    TextField(String.localized("coach.email"), text: Binding(
-                        get: { coach.email ?? "" },
-                        set: { coach.email = $0.isEmpty ? nil : $0 }
-                    ))
-                    .textContentType(.emailAddress)
-                    .keyboardType(.emailAddress)
-                    .autocapitalization(.none)
+                    LabeledContent(String.localized("coach.email")) {
+                        TextField("", text: Binding(
+                            get: { coach.email ?? "" },
+                            set: { coach.email = $0.isEmpty ? nil : $0 }
+                        ))
+                        .multilineTextAlignment(.trailing)
+                        .textContentType(.emailAddress)
+                        .keyboardType(.emailAddress)
+                        .autocapitalization(.none)
+                    }
 
-                    TextField(String.localized("coach.phone"), text: Binding(
-                        get: { coach.phone ?? "" },
-                        set: { coach.phone = $0.isEmpty ? nil : $0 }
-                    ))
-                    .textContentType(.telephoneNumber)
-                    .keyboardType(.phonePad)
+                    LabeledContent(String.localized("coach.phone")) {
+                        TextField("", text: Binding(
+                            get: { coach.phone ?? "" },
+                            set: { coach.phone = $0.isEmpty ? nil : $0 }
+                        ))
+                        .multilineTextAlignment(.trailing)
+                        .textContentType(.telephoneNumber)
+                        .keyboardType(.phonePad)
+                    }
                 } else {
                     if let email = coach.email, !email.isEmpty {
                         LabeledContent(String.localized("coach.email"), value: email)
