@@ -93,7 +93,23 @@ struct CoachAccountDetailView: View {
             }
         }
         .navigationTitle(coach.fullName)
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if isCurrentUser {
+                ToolbarItem(placement: .principal) {
+                    HStack(spacing: 8) {
+                        Text(coach.fullName)
+                            .font(.headline)
+                        Text(String.localized("coachManagement.you"))
+                            .font(.caption)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(.blue.opacity(0.2))
+                            .foregroundStyle(.blue)
+                            .clipShape(Capsule())
+                    }
+                }
+            }
             if isCurrentUserAdmin {
                 ToolbarItem(placement: .primaryAction) {
                     Button(String.localized("edit")) {
