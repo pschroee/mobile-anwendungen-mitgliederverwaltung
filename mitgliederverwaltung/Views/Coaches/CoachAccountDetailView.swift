@@ -16,34 +16,16 @@ struct CoachAccountDetailView: View {
     @State private var isLoading = true
     @State private var isSaving = false
 
-    @State private var showingRemoveAdminConfirmation = false
     @State private var showingDeactivateConfirmation = false
     @State private var showingGroupPicker = false
 
     // Editable fields
     @State private var firstName: String = ""
     @State private var lastName: String = ""
-    @State private var email: String = ""
-    @State private var phone: String = ""
-    @State private var isAdmin: Bool = false
     @State private var isActive: Bool = true
 
     private var isCurrentUser: Bool {
         coachId == authService.currentCoachId
-    }
-
-    private var isCurrentUserAdmin: Bool {
-        guard let currentCoachId = authService.currentCoachId else { return false }
-        // Check if coach is admin by checking the loaded coach or by looking up in allGroups context
-        // Since we don't have a coaches list here, we need to load the current user's admin status
-        // For now, we use a separate state that gets loaded
-        return currentUserIsAdmin
-    }
-
-    @State private var currentUserIsAdmin: Bool = false
-
-    private var hasAccount: Bool {
-        !email.isEmpty
     }
 
     var body: some View {
@@ -59,13 +41,13 @@ struct CoachAccountDetailView: View {
                 )
             }
         }
-        .navigationTitle(coach?.fullName ?? "")
+        .navigationTitle(coach?.displayName ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if isCurrentUser, let coach = coach {
                 ToolbarItem(placement: .principal) {
                     HStack(spacing: 8) {
-                        Text(coach.fullName)
+                        Text(coach.displayName)
                             .font(.headline)
                         Text(String.localized("coachManagement.you"))
                             .font(.caption)
@@ -95,22 +77,6 @@ struct CoachAccountDetailView: View {
             )
         }
         .alert(
-            String.localized("coachManagement.removeAdmin.title"),
-            isPresented: $showingRemoveAdminConfirmation
-        ) {
-            Button(String.localized("cancel"), role: .cancel) {}
-            Button(String.localized("coachManagement.removeAdmin.confirm"), role: .destructive) {
-                isAdmin = false
-                if var updatedCoach = coach {
-                    updatedCoach.isAdmin = false
-                    coach = updatedCoach
-                    saveCoach()
-                }
-            }
-        } message: {
-            Text(String.localized("coachManagement.removeAdmin.message"))
-        }
-        .alert(
             String.localized("coachManagement.deactivate.title"),
             isPresented: $showingDeactivateConfirmation
         ) {
@@ -135,9 +101,9 @@ struct CoachAccountDetailView: View {
     @ViewBuilder
     private func formContent(coach: Coach) -> some View {
         Form {
-            // Personal Info
+            // Personal Info - editable by current user only
             Section(String.localized("coach.info")) {
-                if isCurrentUserAdmin {
+                if isCurrentUser {
                     LabeledContent(String.localized("coach.firstName")) {
                         TextField("", text: $firstName)
                             .multilineTextAlignment(.trailing)
@@ -161,98 +127,26 @@ struct CoachAccountDetailView: View {
                             }
                     }
                 } else {
-                    LabeledContent(String.localized("coach.firstName"), value: coach.firstName)
-                    LabeledContent(String.localized("coach.lastName"), value: coach.lastName)
-                }
-            }
-
-            // Contact Info
-            Section(String.localized("coach.contactInfo")) {
-                if isCurrentUserAdmin {
-                    LabeledContent(String.localized("coach.email")) {
-                        TextField("", text: $email)
-                            .multilineTextAlignment(.trailing)
-                            .textContentType(.emailAddress)
-                            .keyboardType(.emailAddress)
-                            .autocapitalization(.none)
-                            .onChange(of: email) { _, newValue in
-                                if var updatedCoach = self.coach {
-                                    updatedCoach.email = newValue.isEmpty ? nil : newValue
-                                    self.coach = updatedCoach
-                                    saveCoachDebounced()
-                                }
-                            }
-                    }
-
-                    LabeledContent(String.localized("coach.phone")) {
-                        TextField("", text: $phone)
-                            .multilineTextAlignment(.trailing)
-                            .textContentType(.telephoneNumber)
-                            .keyboardType(.phonePad)
-                            .onChange(of: phone) { _, newValue in
-                                if var updatedCoach = self.coach {
-                                    updatedCoach.phone = newValue.isEmpty ? nil : newValue
-                                    self.coach = updatedCoach
-                                    saveCoachDebounced()
-                                }
-                            }
-                    }
-                } else {
-                    if let email = coach.email, !email.isEmpty {
-                        LabeledContent(String.localized("coach.email"), value: email)
-                    }
-                    if let phone = coach.phone, !phone.isEmpty {
-                        LabeledContent(String.localized("coach.phone"), value: phone)
+                    if coach.isOnboarded {
+                        LabeledContent(String.localized("coach.firstName"), value: coach.firstName)
+                        LabeledContent(String.localized("coach.lastName"), value: coach.lastName)
                     }
                 }
+
+                LabeledContent(String.localized("coach.email"), value: coach.email)
             }
 
-            // Account Settings - for Admins
-            if isCurrentUserAdmin {
+            // Account Settings - only for current user
+            if isCurrentUser {
                 Section(String.localized("coachManagement.accountSettings")) {
-                    // Admin Toggle only for coaches with account (Email)
-                    if hasAccount {
-                        if isCurrentUser {
-                            Toggle(String.localized("coachManagement.isAdmin"), isOn: Binding(
-                                get: { isAdmin },
-                                set: { newValue in
-                                    if !newValue {
-                                        showingRemoveAdminConfirmation = true
-                                    }
-                                }
-                            ))
-                        } else {
-                            Toggle(String.localized("coachManagement.isAdmin"), isOn: $isAdmin)
-                                .onChange(of: isAdmin) { _, newValue in
-                                    if var updatedCoach = self.coach {
-                                        updatedCoach.isAdmin = newValue
-                                        self.coach = updatedCoach
-                                        saveCoach()
-                                    }
-                                }
+                    Toggle(String.localized("coachManagement.isActive"), isOn: Binding(
+                        get: { isActive },
+                        set: { newValue in
+                            if !newValue {
+                                showingDeactivateConfirmation = true
+                            }
                         }
-                    }
-
-                    // Active Toggle for all coaches
-                    if isCurrentUser && hasAccount {
-                        Toggle(String.localized("coachManagement.isActive"), isOn: Binding(
-                            get: { isActive },
-                            set: { newValue in
-                                if !newValue {
-                                    showingDeactivateConfirmation = true
-                                }
-                            }
-                        ))
-                    } else {
-                        Toggle(String.localized("coachManagement.isActive"), isOn: $isActive)
-                            .onChange(of: isActive) { _, newValue in
-                                if var updatedCoach = self.coach {
-                                    updatedCoach.isActive = newValue
-                                    self.coach = updatedCoach
-                                    saveCoach()
-                                }
-                            }
-                    }
+                    ))
                 }
             }
 
@@ -274,12 +168,10 @@ struct CoachAccountDetailView: View {
                     }
                 }
 
-                if isCurrentUserAdmin {
-                    Button {
-                        showingGroupPicker = true
-                    } label: {
-                        Label(String.localized("coach.editGroups"), systemImage: "pencil")
-                    }
+                Button {
+                    showingGroupPicker = true
+                } label: {
+                    Label(String.localized("coach.editGroups"), systemImage: "pencil")
                 }
             }
         }
@@ -294,24 +186,10 @@ struct CoachAccountDetailView: View {
                 coach = loadedCoach
                 firstName = loadedCoach.firstName
                 lastName = loadedCoach.lastName
-                email = loadedCoach.email ?? ""
-                phone = loadedCoach.phone ?? ""
-                isAdmin = loadedCoach.isAdmin
                 isActive = loadedCoach.isActive
             }
         } catch {
             print("Error loading coach: \(error)")
-        }
-
-        // Load current user's admin status
-        if let currentCoachId = authService.currentCoachId {
-            do {
-                if let currentCoach = try await FirebaseService.shared.getCoach(byId: currentCoachId) {
-                    currentUserIsAdmin = currentCoach.isAdmin
-                }
-            } catch {
-                print("Error loading current coach: \(error)")
-            }
         }
 
         // Load groups
@@ -342,7 +220,7 @@ struct CoachAccountDetailView: View {
     private func saveCoachDebounced() {
         saveTask?.cancel()
         saveTask = Task {
-            try? await Task.sleep(nanoseconds: 500_000_000) // 0.5 seconds
+            try? await Task.sleep(nanoseconds: 500_000_000)
             guard !Task.isCancelled else { return }
             saveCoach()
         }
@@ -354,6 +232,12 @@ struct CoachAccountDetailView: View {
         Task {
             do {
                 try await FirebaseService.shared.saveCoach(coach)
+                // Update AuthService if this is current user
+                if isCurrentUser {
+                    await MainActor.run {
+                        authService.currentCoach = coach
+                    }
+                }
             } catch {
                 print("Error saving coach: \(error)")
             }
