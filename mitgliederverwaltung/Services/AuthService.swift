@@ -46,8 +46,9 @@ class AuthService {
             // Load or create coach document
             await loadOrCreateCoach()
         } catch let error as NSError {
+            print("Firebase Auth Error - Code: \(error.code), Domain: \(error.domain), Description: \(error.localizedDescription)")
             switch error.code {
-            case AuthErrorCode.wrongPassword.rawValue, AuthErrorCode.invalidEmail.rawValue:
+            case AuthErrorCode.wrongPassword.rawValue, AuthErrorCode.invalidEmail.rawValue, AuthErrorCode.invalidCredential.rawValue:
                 throw AuthError.invalidCredentials
             case AuthErrorCode.userNotFound.rawValue:
                 throw AuthError.userNotFound
