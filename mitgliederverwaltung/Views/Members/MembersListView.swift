@@ -94,16 +94,8 @@ struct MembersListView: View {
             }
         }
 
-        // Initial group filter (from navigation)
-        if let groupFilter = initialGroupFilter {
-            let memberIdsInGroup = memberships
-                .filter { $0.groupId == groupFilter && !$0.orsetRemoved && $0.endDate == nil }
-                .map { $0.memberId }
-            result = result.filter { memberIdsInGroup.contains($0.id ?? "") }
-        }
-
-        // Group filter (from filter sheet) - only if no initialGroupFilter
-        if let selectedGroup = selectedGroupFilter, initialGroupFilter == nil {
+        // Group filter (from filter sheet or initialGroupFilter via onAppear)
+        if let selectedGroup = selectedGroupFilter {
             if selectedGroup == Self.noGroupFilterValue {
                 // Filter for members without any active group membership
                 let memberIdsWithGroup = Set(memberships
@@ -223,6 +215,7 @@ struct MembersListView: View {
         .sheet(isPresented: $showingFilterSheet) {
             MembersFilterSheet(
                 groups: groups,
+                isGroupFilterDisabled: initialGroupFilter != nil,
                 selectedGroupFilter: $selectedGroupFilter,
                 selectedGenderFilter: $selectedGenderFilter,
                 birthdayFilterType: $birthdayFilterType,
@@ -253,6 +246,11 @@ struct MembersListView: View {
         }
         .task {
             await loadData()
+        }
+        .onAppear {
+            if let initial = initialGroupFilter {
+                selectedGroupFilter = initial
+            }
         }
         .onDisappear {
             observeTasks.forEach { $0.cancel() }

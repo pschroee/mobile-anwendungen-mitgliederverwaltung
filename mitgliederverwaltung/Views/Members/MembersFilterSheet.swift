@@ -9,6 +9,7 @@ struct MembersFilterSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     let groups: [TrainingGroup]
+    let isGroupFilterDisabled: Bool
 
     @Binding var selectedGroupFilter: String?
     @Binding var selectedGenderFilter: Gender?
@@ -21,22 +22,32 @@ struct MembersFilterSheet: View {
         NavigationStack {
             Form {
                 Section(String.localized("filter.group")) {
-                    Picker(String.localized("filter.group"), selection: $selectedGroupFilter) {
-                        Text(String.localized("filter.allGroups")).tag(nil as String?)
-                        Text(String.localized("filter.noGroup")).tag(MembersListView.noGroupFilterValue as String?)
-                        ForEach(groups) { group in
-                            HStack {
-                                if let colorHex = group.colorHex {
-                                    Circle()
-                                        .fill(Color(hex: colorHex))
-                                        .frame(width: 10, height: 10)
+                    HStack {
+                        Picker(String.localized("filter.group"), selection: $selectedGroupFilter) {
+                            Text(String.localized("filter.allGroups")).tag(nil as String?)
+                            Text(String.localized("filter.noGroup")).tag(MembersListView.noGroupFilterValue as String?)
+                            ForEach(groups) { group in
+                                HStack {
+                                    if let colorHex = group.colorHex {
+                                        Circle()
+                                            .fill(Color(hex: colorHex))
+                                            .frame(width: 10, height: 10)
+                                    }
+                                    Text(group.name)
                                 }
-                                Text(group.name)
+                                .tag(group.id as String?)
                             }
-                            .tag(group.id as String?)
+                        }
+                        .pickerStyle(.navigationLink)
+                        .disabled(isGroupFilterDisabled)
+
+                        if isGroupFilterDisabled {
+                            Image(systemName: "lock.fill")
+                                .foregroundStyle(.secondary)
+                                .font(.caption)
                         }
                     }
-                    .pickerStyle(.navigationLink)
+                    .opacity(isGroupFilterDisabled ? 0.6 : 1.0)
                 }
 
                 Section(String.localized("filter.gender")) {
@@ -105,7 +116,9 @@ struct MembersFilterSheet: View {
     }
 
     private func resetAllFilters() {
-        selectedGroupFilter = nil
+        if !isGroupFilterDisabled {
+            selectedGroupFilter = nil
+        }
         selectedGenderFilter = nil
         birthdayFilterType = .none
     }
