@@ -29,12 +29,6 @@ struct MemberRowView: View {
                             .background(Color.accentColor.opacity(0.2))
                             .clipShape(Capsule())
                     }
-
-                    if member.hasClubMembership {
-                        Image(systemName: "checkmark.seal.fill")
-                            .foregroundStyle(.green)
-                            .font(.caption)
-                    }
                 }
             }
 
@@ -46,7 +40,7 @@ struct MemberRowView: View {
 
 #Preview {
     List {
-        MemberRowView(member: Member(firstName: "Max", lastName: "Mustermann", gender: .male, hasClubMembership: true))
+        MemberRowView(member: Member(firstName: "Max", lastName: "Mustermann", gender: .male))
         MemberRowView(member: Member(firstName: "Anna", lastName: "Schmidt", gender: .female))
     }
 }

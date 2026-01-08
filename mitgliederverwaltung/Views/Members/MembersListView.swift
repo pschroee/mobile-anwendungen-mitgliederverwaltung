@@ -24,7 +24,6 @@ struct MembersListView: View {
 
     // Filter states
     @State private var selectedGroupFilter: UUID?
-    @State private var membershipFilter: MembershipFilter = .all
     @State private var selectedCoachFilter: UUID?
     @State private var selectedGenderFilter: Gender?
     @State private var birthdayFilterType: BirthdayFilterType = .none
@@ -37,22 +36,6 @@ struct MembersListView: View {
 
     // Focus state for keyboard dismissal
     @FocusState private var isSearchFocused: Bool
-
-    enum MembershipFilter: String, CaseIterable, Identifiable {
-        case all
-        case membersOnly
-        case nonMembersOnly
-
-        var id: String { rawValue }
-
-        var localizedName: String {
-            switch self {
-            case .all: return String.localized("filter.all")
-            case .membersOnly: return String.localized("filter.membersOnly")
-            case .nonMembersOnly: return String.localized("filter.nonMembersOnly")
-            }
-        }
-    }
 
     enum BirthdayFilterType: String, CaseIterable, Identifiable {
         case none
@@ -95,7 +78,6 @@ struct MembersListView: View {
     private var activeFilterCount: Int {
         var count = 0
         if selectedGroupFilter != nil { count += 1 }
-        if membershipFilter != .all { count += 1 }
         if selectedCoachFilter != nil { count += 1 }
         if selectedGenderFilter != nil { count += 1 }
         if birthdayFilterType != .none { count += 1 }
@@ -122,16 +104,6 @@ struct MembersListView: View {
             result = result.filter { member in
                 member.currentGroup?.id == selectedGroupFilter
             }
-        }
-
-        // Filter by membership
-        switch membershipFilter {
-        case .all:
-            break
-        case .membersOnly:
-            result = result.filter { $0.hasClubMembership }
-        case .nonMembersOnly:
-            result = result.filter { !$0.hasClubMembership }
         }
 
         // Filter by coach
@@ -294,7 +266,6 @@ struct MembersListView: View {
                 groups: groups,
                 coaches: coaches,
                 selectedGroupFilter: $selectedGroupFilter,
-                membershipFilter: $membershipFilter,
                 selectedCoachFilter: $selectedCoachFilter,
                 selectedGenderFilter: $selectedGenderFilter,
                 birthdayFilterType: $birthdayFilterType,
@@ -344,7 +315,6 @@ struct MembersFilterSheet: View {
     let coaches: [Coach]
 
     @Binding var selectedGroupFilter: UUID?
-    @Binding var membershipFilter: MembersListView.MembershipFilter
     @Binding var selectedCoachFilter: UUID?
     @Binding var selectedGenderFilter: Gender?
     @Binding var birthdayFilterType: MembersListView.BirthdayFilterType
@@ -368,15 +338,6 @@ struct MembersFilterSheet: View {
                                 Text(group.name)
                             }
                             .tag(group.id as UUID?)
-                        }
-                    }
-                    .pickerStyle(.navigationLink)
-                }
-
-                Section(String.localized("filter.membership")) {
-                    Picker(String.localized("filter.membership"), selection: $membershipFilter) {
-                        ForEach(MembersListView.MembershipFilter.allCases) { filter in
-                            Text(filter.localizedName).tag(filter)
                         }
                     }
                     .pickerStyle(.navigationLink)
@@ -454,7 +415,6 @@ struct MembersFilterSheet: View {
 
     private func resetAllFilters() {
         selectedGroupFilter = nil
-        membershipFilter = .all
         selectedCoachFilter = nil
         selectedGenderFilter = nil
         birthdayFilterType = .none

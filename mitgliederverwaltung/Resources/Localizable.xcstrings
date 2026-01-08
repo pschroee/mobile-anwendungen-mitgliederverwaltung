@@ -2395,57 +2395,6 @@
         }
       }
     },
-    "filter.membership": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mitgliedschaft"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Membership"
-          }
-        }
-      }
-    },
-    "filter.membersOnly": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nur Mitglieder"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Members Only"
-          }
-        }
-      }
-    },
-    "filter.nonMembersOnly": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nur Nicht-Mitglieder"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non-Members Only"
-          }
-        }
-      }
-    },
     "filter.reset": {
       "extractionState": "stale",
       "localizations": {
@@ -3877,23 +3826,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Birthday"
-          }
-        }
-      }
-    },
-    "member.membership": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vereinsmitglied"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Club Member"
           }
         }
       }

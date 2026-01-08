@@ -187,12 +187,6 @@ struct MemberSearchRow: View {
             }
 
             Spacer()
-
-            if member.hasClubMembership {
-                Image(systemName: "checkmark.seal.fill")
-                    .foregroundStyle(.green)
-                    .font(.caption)
-            }
         }
     }
 }

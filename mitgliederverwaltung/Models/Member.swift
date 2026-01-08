@@ -13,7 +13,6 @@ final class Member {
     var lastName: String
     var gender: Gender
     var birthDate: Date?
-    var hasClubMembership: Bool
     var createdAt: Date
     var updatedAt: Date
 
@@ -41,13 +40,12 @@ final class Member {
         return ageComponents.year
     }
 
-    init(firstName: String, lastName: String, gender: Gender, birthDate: Date? = nil, hasClubMembership: Bool = false) {
+    init(firstName: String, lastName: String, gender: Gender, birthDate: Date? = nil) {
         self.id = UUID()
         self.firstName = firstName
         self.lastName = lastName
         self.gender = gender
         self.birthDate = birthDate
-        self.hasClubMembership = hasClubMembership
         self.createdAt = Date()
         self.updatedAt = Date()
     }

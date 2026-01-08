@@ -18,7 +18,6 @@ struct MemberFormView: View {
     @State private var lastName = ""
     @State private var gender: Gender = .diverse
     @State private var birthDate = Calendar.current.date(byAdding: .year, value: -10, to: Date()) ?? Date()
-    @State private var hasClubMembership = false
     @State private var selectedGroupId: UUID?
     @State private var groupStartDate = Date()
     @State private var membershipToDelete: GroupMembership?
@@ -57,10 +56,6 @@ struct MemberFormView: View {
                     selection: $birthDate,
                     displayedComponents: .date
                 )
-            }
-
-            Section {
-                Toggle(String.localized("member.membership"), isOn: $hasClubMembership)
             }
 
             Section(String.localized("member.group")) {
@@ -190,7 +185,6 @@ struct MemberFormView: View {
                 if let memberBirthDate = member.birthDate {
                     birthDate = memberBirthDate
                 }
-                hasClubMembership = member.hasClubMembership
                 selectedGroupId = member.currentGroup?.id
                 if let currentMembership = member.groupMemberships.first(where: { $0.isActive }) {
                     groupStartDate = currentMembership.startDate
@@ -203,7 +197,6 @@ struct MemberFormView: View {
         .onChange(of: lastName) { saveIfEditing() }
         .onChange(of: gender) { saveIfEditing() }
         .onChange(of: birthDate) { saveIfEditing() }
-        .onChange(of: hasClubMembership) { saveIfEditing() }
         .sheet(isPresented: $showingGroupChangeSheet) {
             if let member {
                 GroupChangeSheet(member: member)
@@ -252,7 +245,6 @@ struct MemberFormView: View {
         member.lastName = lastName
         member.gender = gender
         member.birthDate = birthDate
-        member.hasClubMembership = hasClubMembership
         member.updatedAt = Date()
         try? modelContext.save()
     }
@@ -262,8 +254,7 @@ struct MemberFormView: View {
             firstName: firstName,
             lastName: lastName,
             gender: gender,
-            birthDate: birthDate,
-            hasClubMembership: hasClubMembership
+            birthDate: birthDate
         )
         modelContext.insert(newMember)
 
