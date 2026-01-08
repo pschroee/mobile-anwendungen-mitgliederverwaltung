@@ -137,8 +137,8 @@ struct GroupDetailView: View {
                 }
 
                 if !upcomingSessions.isEmpty {
-                    Section(String.localized("attendance.upcoming")) {
-                        ForEach(upcomingSessions.prefix(5)) { session in
+                    Section {
+                        ForEach(upcomingSessions.prefix(14)) { session in
                             NavigationLink {
                                 AttendanceCheckView(sessionId: session.id ?? "")
                             } label: {
@@ -164,6 +164,10 @@ struct GroupDetailView: View {
                                 }
                             }
                         }
+                    } header: {
+                        Text(String.localized("attendance.upcoming"))
+                    } footer: {
+                        Text(String.localized("attendance.upcoming.hint"))
                     }
                 }
             } else if isLoading {

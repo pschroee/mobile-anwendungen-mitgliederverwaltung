@@ -60,19 +60,6 @@ struct AttendanceCheckView: View {
     @ViewBuilder
     private func attendanceContent(session: TrainingSession) -> some View {
         List {
-            if session.isCancelled {
-                Section {
-                    HStack {
-                        Image(systemName: "xmark.circle.fill")
-                        Text(String.localized("attendance.sessionCancelled"))
-                            .fontWeight(.semibold)
-                    }
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .listRowBackground(Color.red)
-                }
-            }
-
             Section {
                 HStack {
                     VStack(alignment: .leading) {
@@ -87,50 +74,59 @@ struct AttendanceCheckView: View {
 
                     Spacer()
 
-                    VStack(alignment: .trailing) {
-                        Text("\(presentCount)/\(groupMembers.count)")
-                            .font(.title2)
-                            .fontWeight(.semibold)
-                        Text(String.localized("attendance.present"))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-
-            Section(String.localized("attendance.members")) {
-                if groupMembers.isEmpty {
-                    Text(String.localized("attendance.noMembers.description"))
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(groupMembers) { member in
-                        if let memberId = member.id {
-                            AttendanceRowView(
-                                member: member,
-                                status: attendanceStates[memberId] ?? .absent,
-                                onStatusChange: { newStatus in
-                                    attendanceStates[memberId] = newStatus
-                                    Task {
-                                        await saveAttendance(for: member, status: newStatus)
-                                    }
-                                }
-                            )
+                    if session.isCancelled {
+                        Text(String.localized("attendance.cancelled"))
+                            .font(.title3)
+                            .foregroundStyle(.red)
+                    } else {
+                        VStack(alignment: .trailing) {
+                            Text("\(presentCount)/\(groupMembers.count)")
+                                .font(.title2)
+                                .fontWeight(.semibold)
+                            Text(String.localized("attendance.present"))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }
             }
 
-            Section {
-                Button {
-                    markAllPresent()
-                } label: {
-                    Label(String.localized("attendance.markAllPresent"), systemImage: "checkmark.circle")
+            if !session.isCancelled {
+                Section(String.localized("attendance.members")) {
+                    if groupMembers.isEmpty {
+                        Text(String.localized("attendance.noMembers.description"))
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(groupMembers) { member in
+                            if let memberId = member.id {
+                                AttendanceRowView(
+                                    member: member,
+                                    status: attendanceStates[memberId] ?? .absent,
+                                    isDisabled: session.isCancelled,
+                                    onStatusChange: { newStatus in
+                                        attendanceStates[memberId] = newStatus
+                                        Task {
+                                            await saveAttendance(for: member, status: newStatus)
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
                 }
 
-                Button {
-                    markAllAbsent()
-                } label: {
-                    Label(String.localized("attendance.markAllAbsent"), systemImage: "xmark.circle")
+                Section {
+                    Button {
+                        markAllPresent()
+                    } label: {
+                        Label(String.localized("attendance.markAllPresent"), systemImage: "checkmark.circle")
+                    }
+
+                    Button {
+                        markAllAbsent()
+                    } label: {
+                        Label(String.localized("attendance.markAllAbsent"), systemImage: "xmark.circle")
+                    }
                 }
             }
 
@@ -328,11 +324,13 @@ struct AttendanceCheckView: View {
 struct AttendanceRowView: View {
     let member: Member
     let status: AttendanceStatus
+    let isDisabled: Bool
     let onStatusChange: (AttendanceStatus) -> Void
 
     var body: some View {
         HStack {
             Text(member.fullName)
+                .foregroundStyle(isDisabled ? .secondary : .primary)
 
             Spacer()
 
@@ -347,6 +345,7 @@ struct AttendanceRowView: View {
                             .opacity(status == statusOption ? 1.0 : 0.3)
                     }
                     .buttonStyle(.plain)
+                    .disabled(isDisabled)
                 }
             }
         }

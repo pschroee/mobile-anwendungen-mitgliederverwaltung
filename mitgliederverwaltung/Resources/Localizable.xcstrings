@@ -370,22 +370,6 @@
         }
       }
     },
-    "attendance.cancelled" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abgesagt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancelled"
-          }
-        }
-      }
-    },
     "attendance.notRecorded" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -535,6 +519,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Upcoming Sessions"
+          }
+        }
+      }
+    },
+    "attendance.upcoming.hint" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur die nächsten 14 Termine. Alle Termine findest du im Anwesenheits-Tab."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the next 14 sessions. Find all sessions in the Attendance tab."
           }
         }
       }
