@@ -4,11 +4,10 @@
 //
 
 import Foundation
-import SwiftData
+import FirebaseFirestore
 
-@Model
-final class Member {
-    var id: UUID
+struct Member: Codable, Identifiable, Hashable {
+    @DocumentID var id: String?
     var firstName: String
     var lastName: String
     var gender: Gender
@@ -16,37 +15,20 @@ final class Member {
     var createdAt: Date
     var updatedAt: Date
 
-    @Relationship(deleteRule: .cascade, inverse: \GroupMembership.member)
-    var groupMemberships: [GroupMembership] = []
-
-    @Relationship(deleteRule: .cascade, inverse: \Attendance.member)
-    var attendanceRecords: [Attendance] = []
-
-    var fullName: String {
-        "\(firstName) \(lastName)"
-    }
-
-    var currentGroup: Group? {
-        groupMemberships
-            .filter { $0.endDate == nil }
-            .sorted { $0.startDate > $1.startDate }
-            .first?.group
-    }
+    var fullName: String { "\(firstName) \(lastName)" }
 
     var age: Int? {
         guard let birthDate else { return nil }
-        let calendar = Calendar.current
-        let ageComponents = calendar.dateComponents([.year], from: birthDate, to: Date())
-        return ageComponents.year
+        return Calendar.current.dateComponents([.year], from: birthDate, to: Date()).year
     }
 
-    init(firstName: String, lastName: String, gender: Gender, birthDate: Date? = nil) {
-        self.id = UUID()
+    init(id: String? = nil, firstName: String, lastName: String, gender: Gender, birthDate: Date? = nil, createdAt: Date = Date(), updatedAt: Date = Date()) {
+        self.id = id
         self.firstName = firstName
         self.lastName = lastName
         self.gender = gender
         self.birthDate = birthDate
-        self.createdAt = Date()
-        self.updatedAt = Date()
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
     }
 }

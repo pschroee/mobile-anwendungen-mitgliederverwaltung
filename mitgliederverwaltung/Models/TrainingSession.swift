@@ -4,30 +4,44 @@
 //
 
 import Foundation
-import SwiftData
+import FirebaseFirestore
 
-@Model
-final class TrainingSession {
-    var id: UUID
+struct SessionNote: Codable, Hashable, Identifiable {
+    let id: String
+    let text: String
+    let coachId: String
+    let timestamp: Date
+
+    init(id: String = UUID().uuidString, text: String, coachId: String, timestamp: Date = Date()) {
+        self.id = id
+        self.text = text
+        self.coachId = coachId
+        self.timestamp = timestamp
+    }
+}
+
+struct TrainingSession: Codable, Identifiable, Hashable {
+    @DocumentID var id: String?
+    var scheduleId: String
     var date: Date
     var actualStartTime: Date?
     var actualEndTime: Date?
-    var notes: String?
     var isCancelled: Bool
+    var updatedAt: Date
+    var notes: [SessionNote]
 
-    var schedule: TrainingSchedule?
-
-    @Relationship(deleteRule: .cascade, inverse: \Attendance.session)
-    var attendanceRecords: [Attendance] = []
-
-    var group: Group? {
-        schedule?.group
+    init(id: String? = nil, scheduleId: String, date: Date, actualStartTime: Date? = nil, actualEndTime: Date? = nil, isCancelled: Bool = false, updatedAt: Date = Date(), notes: [SessionNote] = []) {
+        self.id = id
+        self.scheduleId = scheduleId
+        self.date = date
+        self.actualStartTime = actualStartTime
+        self.actualEndTime = actualEndTime
+        self.isCancelled = isCancelled
+        self.updatedAt = updatedAt
+        self.notes = notes
     }
 
-    init(schedule: TrainingSchedule, date: Date) {
-        self.id = UUID()
-        self.schedule = schedule
-        self.date = date
-        self.isCancelled = false
+    mutating func addNote(_ note: SessionNote) {
+        notes.append(note)
     }
 }

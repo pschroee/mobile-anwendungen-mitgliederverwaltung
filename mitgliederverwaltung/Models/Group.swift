@@ -4,42 +4,22 @@
 //
 
 import Foundation
-import SwiftData
+import FirebaseFirestore
 
-@Model
-final class Group {
-    var id: UUID
+struct Group: Codable, Identifiable, Hashable {
+    @DocumentID var id: String?
     var name: String
     var displayOrder: Int
     var colorHex: String?
     var isActive: Bool
     var createdAt: Date
 
-    @Relationship(deleteRule: .cascade, inverse: \GroupMembership.group)
-    var memberships: [GroupMembership] = []
-
-    @Relationship(inverse: \Coach.assignedGroups)
-    var coaches: [Coach] = []
-
-    @Relationship(deleteRule: .cascade, inverse: \TrainingSchedule.group)
-    var trainingSchedules: [TrainingSchedule] = []
-
-    var currentMembers: [Member] {
-        memberships
-            .filter { $0.endDate == nil }
-            .compactMap { $0.member }
-    }
-
-    var memberCount: Int {
-        currentMembers.count
-    }
-
-    init(name: String, displayOrder: Int = 0, colorHex: String? = nil) {
-        self.id = UUID()
+    init(id: String? = nil, name: String, displayOrder: Int = 0, colorHex: String? = nil, isActive: Bool = true, createdAt: Date = Date()) {
+        self.id = id
         self.name = name
         self.displayOrder = displayOrder
         self.colorHex = colorHex
-        self.isActive = true
-        self.createdAt = Date()
+        self.isActive = isActive
+        self.createdAt = createdAt
     }
 }
