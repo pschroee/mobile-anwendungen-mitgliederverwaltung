@@ -23,6 +23,7 @@ struct MembersFilterSheet: View {
                 Section(String.localized("filter.group")) {
                     Picker(String.localized("filter.group"), selection: $selectedGroupFilter) {
                         Text(String.localized("filter.allGroups")).tag(nil as String?)
+                        Text(String.localized("filter.noGroup")).tag(MembersListView.noGroupFilterValue as String?)
                         ForEach(groups) { group in
                             HStack {
                                 if let colorHex = group.colorHex {

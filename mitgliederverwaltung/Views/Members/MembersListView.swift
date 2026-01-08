@@ -6,6 +6,9 @@
 import SwiftUI
 
 struct MembersListView: View {
+    /// Special value for filtering members without a group
+    static let noGroupFilterValue = "__NO_GROUP__"
+
     @State private var members: [Member] = []
     @State private var groups: [TrainingGroup] = []
     @State private var memberships: [GroupMembership] = []
@@ -101,10 +104,19 @@ struct MembersListView: View {
 
         // Group filter (from filter sheet) - only if no initialGroupFilter
         if let selectedGroup = selectedGroupFilter, initialGroupFilter == nil {
-            let memberIdsInGroup = memberships
-                .filter { $0.groupId == selectedGroup && !$0.orsetRemoved && $0.endDate == nil }
-                .map { $0.memberId }
-            result = result.filter { memberIdsInGroup.contains($0.id ?? "") }
+            if selectedGroup == Self.noGroupFilterValue {
+                // Filter for members without any active group membership
+                let memberIdsWithGroup = Set(memberships
+                    .filter { !$0.orsetRemoved && $0.endDate == nil }
+                    .map { $0.memberId })
+                result = result.filter { !memberIdsWithGroup.contains($0.id ?? "") }
+            } else {
+                // Filter for members in specific group
+                let memberIdsInGroup = memberships
+                    .filter { $0.groupId == selectedGroup && !$0.orsetRemoved && $0.endDate == nil }
+                    .map { $0.memberId }
+                result = result.filter { memberIdsInGroup.contains($0.id ?? "") }
+            }
         }
 
         // Gender filter

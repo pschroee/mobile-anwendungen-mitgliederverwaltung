@@ -2569,6 +2569,23 @@
         }
       }
     },
+    "filter.noGroup" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Gruppe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Group"
+          }
+        }
+      }
+    },
     "filter.reset" : {
       "extractionState" : "stale",
       "localizations" : {
