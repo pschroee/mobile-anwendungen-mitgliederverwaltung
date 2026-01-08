@@ -13,12 +13,12 @@ final class Attendance {
     var notes: String?
     var recordedAt: Date
 
-    var swimmer: Swimmer?
+    var member: Member?
     var session: TrainingSession?
 
-    init(swimmer: Swimmer, session: TrainingSession, status: AttendanceStatus = .present) {
+    init(member: Member, session: TrainingSession, status: AttendanceStatus = .present) {
         self.id = UUID()
-        self.swimmer = swimmer
+        self.member = member
         self.session = session
         self.status = status
         self.recordedAt = Date()
