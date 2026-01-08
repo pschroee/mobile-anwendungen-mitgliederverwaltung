@@ -7,7 +7,7 @@ import SwiftUI
 import SwiftData
 
 struct GlobalSearchView: View {
-    @Query private var swimmers: [Swimmer]
+    @Query private var members: [Member]
     @Query private var groups: [Group]
     @Query private var coaches: [Coach]
 
@@ -16,14 +16,14 @@ struct GlobalSearchView: View {
 
     enum SearchCategory: String, CaseIterable {
         case all
-        case swimmers
+        case members
         case groups
         case coaches
 
         var localizedName: String {
             switch self {
             case .all: String.localized("search.category.all")
-            case .swimmers: String.localized("search.category.swimmers")
+            case .members: String.localized("search.category.members")
             case .groups: String.localized("search.category.groups")
             case .coaches: String.localized("search.category.coaches")
             }
@@ -32,17 +32,17 @@ struct GlobalSearchView: View {
         var icon: String {
             switch self {
             case .all: "magnifyingglass"
-            case .swimmers: "person.3"
+            case .members: "person.3"
             case .groups: "rectangle.3.group"
             case .coaches: "person.badge.shield.checkmark"
             }
         }
     }
 
-    private var filteredSwimmers: [Swimmer] {
+    private var filteredMembers: [Member] {
         guard !searchText.isEmpty else { return [] }
         let lowercased = searchText.lowercased()
-        return swimmers.filter {
+        return members.filter {
             $0.firstName.lowercased().contains(lowercased) ||
             $0.lastName.lowercased().contains(lowercased) ||
             $0.fullName.lowercased().contains(lowercased)

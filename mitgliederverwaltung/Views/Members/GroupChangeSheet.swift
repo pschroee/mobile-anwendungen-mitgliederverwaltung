@@ -11,7 +11,7 @@ struct GroupChangeSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Group.displayOrder) private var groups: [Group]
 
-    let swimmer: Swimmer
+    let member: Member
 
     @State private var selectedGroupId: UUID?
     @State private var startDate = Date()

@@ -18,7 +18,7 @@ struct AttendanceCheckView: View {
         session.group
     }
 
-    private var members: [Swimmer] {
+    private var groupMembers: [Member] {
         group?.currentMembers.sorted { $0.lastName < $1.lastName } ?? []
     }
 
@@ -56,7 +56,7 @@ struct AttendanceCheckView: View {
                     Spacer()
 
                     VStack(alignment: .trailing) {
-                        Text("\(presentCount)/\(members.count)")
+                        Text("\(presentCount)/\(groupMembers.count)")
                             .font(.title2)
                             .fontWeight(.semibold)
                         Text(String.localized("attendance.present"))

@@ -1,27 +1,27 @@
 //
-//  SwimmerRowView.swift
+//  MemberRowView.swift
 //  mitgliederverwaltung
 //
 
 import SwiftUI
 
-struct SwimmerRowView: View {
-    let swimmer: Swimmer
+struct MemberRowView: View {
+    let member: Member
 
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
-                Text(swimmer.fullName)
+                Text(member.fullName)
                     .font(.headline)
 
                 HStack(spacing: 8) {
-                    if let birthDate = swimmer.birthDate {
+                    if let birthDate = member.birthDate {
                         Text(birthDate.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year()))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
 
-                    if let group = swimmer.currentGroup {
+                    if let group = member.currentGroup {
                         Text(group.name)
                             .font(.caption)
                             .padding(.horizontal, 6)
@@ -30,7 +30,7 @@ struct SwimmerRowView: View {
                             .clipShape(Capsule())
                     }
 
-                    if swimmer.hasClubMembership {
+                    if member.hasClubMembership {
                         Image(systemName: "checkmark.seal.fill")
                             .foregroundStyle(.green)
                             .font(.caption)
@@ -39,15 +39,6 @@ struct SwimmerRowView: View {
             }
 
             Spacer()
-
-            if !swimmer.earnedBadges.isEmpty {
-                Text("\(swimmer.earnedBadges.count)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Image(systemName: "medal.fill")
-                    .foregroundStyle(.orange)
-                    .font(.caption)
-            }
         }
         .padding(.vertical, 4)
     }
@@ -55,7 +46,7 @@ struct SwimmerRowView: View {
 
 #Preview {
     List {
-        SwimmerRowView(swimmer: Swimmer(firstName: "Max", lastName: "Mustermann", gender: .male, hasClubMembership: true))
-        SwimmerRowView(swimmer: Swimmer(firstName: "Anna", lastName: "Schmidt", gender: .female))
+        MemberRowView(member: Member(firstName: "Max", lastName: "Mustermann", gender: .male, hasClubMembership: true))
+        MemberRowView(member: Member(firstName: "Anna", lastName: "Schmidt", gender: .female))
     }
 }

@@ -11,9 +11,9 @@ struct MainTabView: View {
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            Tab(String.localized("tab.swimmers"), systemImage: "person.3.fill", value: 0) {
+            Tab(String.localized("tab.members"), systemImage: "person.3.fill", value: 0) {
                 NavigationStack {
-                    SwimmersListView()
+                    MembersListView()
                         .id(localizationManager.refreshTrigger)
                 }
             }

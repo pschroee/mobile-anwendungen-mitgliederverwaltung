@@ -16,10 +16,10 @@ struct GroupDetailView: View {
     @Query private var allMemberships: [GroupMembership]
     @Query private var allSessions: [TrainingSession]
 
-    private var currentMembers: [Swimmer] {
+    private var currentMembers: [Member] {
         allMemberships
             .filter { $0.group?.id == group.id && $0.endDate == nil }
-            .compactMap { $0.swimmer }
+            .compactMap { $0.member }
             .sorted { $0.lastName < $1.lastName }
     }
 
