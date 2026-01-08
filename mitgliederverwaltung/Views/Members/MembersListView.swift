@@ -1,24 +1,23 @@
 //
-//  SwimmersListView.swift
+//  MembersListView.swift
 //  mitgliederverwaltung
 //
 
 import SwiftUI
 import SwiftData
 
-struct SwimmersListView: View {
+struct MembersListView: View {
     @Environment(\.modelContext) private var modelContext
-    @Query(sort: \Swimmer.lastName) private var swimmers: [Swimmer]
+    @Query(sort: \Member.lastName) private var members: [Member]
     @Query(sort: \Group.displayOrder) private var groups: [Group]
     @Query private var coaches: [Coach]
-    @Query private var badges: [Badge]
     @Query private var memberships: [GroupMembership]
 
     // Optional initial group filter
     var initialGroupFilter: UUID?
 
     @State private var searchText = ""
-    @State private var swimmerToDelete: Swimmer?
+    @State private var memberToDelete: Member?
     @State private var showingDeleteConfirmation = false
     @State private var showingFilterSheet = false
     @State private var showingSortSheet = false
@@ -27,7 +26,6 @@ struct SwimmersListView: View {
     @State private var selectedGroupFilter: UUID?
     @State private var membershipFilter: MembershipFilter = .all
     @State private var selectedCoachFilter: UUID?
-    @State private var selectedBadgeFilter: UUID?
     @State private var selectedGenderFilter: Gender?
     @State private var birthdayFilterType: BirthdayFilterType = .none
     @State private var birthdayFilterDate: Date = Date()
@@ -99,7 +97,6 @@ struct SwimmersListView: View {
         if selectedGroupFilter != nil { count += 1 }
         if membershipFilter != .all { count += 1 }
         if selectedCoachFilter != nil { count += 1 }
-        if selectedBadgeFilter != nil { count += 1 }
         if selectedGenderFilter != nil { count += 1 }
         if birthdayFilterType != .none { count += 1 }
         return count
@@ -109,21 +106,21 @@ struct SwimmersListView: View {
         activeFilterCount > 0
     }
 
-    private var filteredAndSortedSwimmers: [Swimmer] {
-        var result = swimmers
+    private var filteredAndSortedMembers: [Member] {
+        var result = members
 
         // Filter by search text
         if !searchText.isEmpty {
-            result = result.filter { swimmer in
-                swimmer.firstName.localizedCaseInsensitiveContains(searchText) ||
-                swimmer.lastName.localizedCaseInsensitiveContains(searchText)
+            result = result.filter { member in
+                member.firstName.localizedCaseInsensitiveContains(searchText) ||
+                member.lastName.localizedCaseInsensitiveContains(searchText)
             }
         }
 
         // Filter by group
         if let selectedGroupFilter {
-            result = result.filter { swimmer in
-                swimmer.currentGroup?.id == selectedGroupFilter
+            result = result.filter { member in
+                member.currentGroup?.id == selectedGroupFilter
             }
         }
 
@@ -141,16 +138,9 @@ struct SwimmersListView: View {
         if let selectedCoachFilter {
             let coach = coaches.first { $0.id == selectedCoachFilter }
             let coachGroupIds = coach?.assignedGroups.map { $0.id } ?? []
-            result = result.filter { swimmer in
-                guard let groupId = swimmer.currentGroup?.id else { return false }
+            result = result.filter { member in
+                guard let groupId = member.currentGroup?.id else { return false }
                 return coachGroupIds.contains(groupId)
-            }
-        }
-
-        // Filter by badge
-        if let selectedBadgeFilter {
-            result = result.filter { swimmer in
-                swimmer.badgeAwards.contains { $0.badge?.id == selectedBadgeFilter }
             }
         }
 
@@ -165,13 +155,13 @@ struct SwimmersListView: View {
             break
         case .exactDate:
             let calendar = Calendar.current
-            result = result.filter { swimmer in
-                guard let birthDate = swimmer.birthDate else { return false }
+            result = result.filter { member in
+                guard let birthDate = member.birthDate else { return false }
                 return calendar.isDate(birthDate, inSameDayAs: birthdayFilterDate)
             }
         case .dateRange:
-            result = result.filter { swimmer in
-                guard let birthDate = swimmer.birthDate else { return false }
+            result = result.filter { member in
+                guard let birthDate = member.birthDate else { return false }
                 return birthDate >= birthdayFilterStartDate && birthDate <= birthdayFilterEndDate
             }
         }
@@ -187,15 +177,15 @@ struct SwimmersListView: View {
         case .firstNameDesc:
             result.sort { $0.firstName.localizedCompare($1.firstName) == .orderedDescending }
         case .groupStartDateAsc:
-            result.sort { swimmer1, swimmer2 in
-                let date1 = getGroupStartDate(for: swimmer1)
-                let date2 = getGroupStartDate(for: swimmer2)
+            result.sort { member1, member2 in
+                let date1 = getGroupStartDate(for: member1)
+                let date2 = getGroupStartDate(for: member2)
                 return date1 < date2
             }
         case .groupStartDateDesc:
-            result.sort { swimmer1, swimmer2 in
-                let date1 = getGroupStartDate(for: swimmer1)
-                let date2 = getGroupStartDate(for: swimmer2)
+            result.sort { member1, member2 in
+                let date1 = getGroupStartDate(for: member1)
+                let date2 = getGroupStartDate(for: member2)
                 return date1 > date2
             }
         }
@@ -203,9 +193,9 @@ struct SwimmersListView: View {
         return result
     }
 
-    private func getGroupStartDate(for swimmer: Swimmer) -> Date {
+    private func getGroupStartDate(for member: Member) -> Date {
         memberships
-            .filter { $0.swimmer?.id == swimmer.id && $0.endDate == nil }
+            .filter { $0.member?.id == member.id && $0.endDate == nil }
             .map { $0.startDate }
             .max() ?? Date.distantPast
     }
@@ -234,25 +224,25 @@ struct SwimmersListView: View {
                 }
             }
 
-            if filteredAndSortedSwimmers.isEmpty {
+            if filteredAndSortedMembers.isEmpty {
                 ContentUnavailableView {
                     Label(String.localized("swimmers.empty.title"), systemImage: "person.3")
                 } description: {
                     Text(String.localized("swimmers.empty.description"))
                 }
             } else {
-                Section(String.localized("swimmers.count %lld %lld", filteredAndSortedSwimmers.count, swimmers.count)) {
-                    ForEach(filteredAndSortedSwimmers) { swimmer in
+                Section(String.localized("swimmers.count %lld %lld", filteredAndSortedMembers.count, members.count)) {
+                    ForEach(filteredAndSortedMembers) { member in
                         NavigationLink {
-                            SwimmerFormView(swimmer: swimmer)
+                            MemberFormView(member: member)
                         } label: {
-                            SwimmerRowView(swimmer: swimmer)
+                            MemberRowView(member: member)
                         }
                         .simultaneousGesture(TapGesture().onEnded {
                             isSearchFocused = false
                         })
                     }
-                    .onDelete(perform: deleteSwimmers)
+                    .onDelete(perform: deleteMembers)
                 }
             }
         }
@@ -290,7 +280,7 @@ struct SwimmersListView: View {
             }
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink {
-                    SwimmerFormView(initialGroupId: selectedGroupFilter)
+                    MemberFormView(initialGroupId: selectedGroupFilter)
                 } label: {
                     Image(systemName: "plus")
                 }
@@ -300,14 +290,12 @@ struct SwimmersListView: View {
             }
         }
         .sheet(isPresented: $showingFilterSheet) {
-            SwimmersFilterSheet(
+            MembersFilterSheet(
                 groups: groups,
                 coaches: coaches,
-                badges: badges,
                 selectedGroupFilter: $selectedGroupFilter,
                 membershipFilter: $membershipFilter,
                 selectedCoachFilter: $selectedCoachFilter,
-                selectedBadgeFilter: $selectedBadgeFilter,
                 selectedGenderFilter: $selectedGenderFilter,
                 birthdayFilterType: $birthdayFilterType,
                 birthdayFilterDate: $birthdayFilterDate,
@@ -316,22 +304,22 @@ struct SwimmersListView: View {
             )
         }
         .sheet(isPresented: $showingSortSheet) {
-            SwimmersSortSheet(sortOption: $sortOption)
+            MembersSortSheet(sortOption: $sortOption)
         }
         .alert(
             String.localized("delete.swimmer.title"),
             isPresented: $showingDeleteConfirmation,
-            presenting: swimmerToDelete
-        ) { swimmer in
+            presenting: memberToDelete
+        ) { member in
             Button(String.localized("cancel"), role: .cancel) {
-                swimmerToDelete = nil
+                memberToDelete = nil
             }
             Button(String.localized("delete"), role: .destructive) {
-                modelContext.delete(swimmer)
-                swimmerToDelete = nil
+                modelContext.delete(member)
+                memberToDelete = nil
             }
-        } message: { swimmer in
-            Text(String.localized("delete.swimmer.message %@", swimmer.fullName))
+        } message: { member in
+            Text(String.localized("delete.swimmer.message %@", member.fullName))
         }
         .onAppear {
             if let initialGroupFilter, selectedGroupFilter == nil {
@@ -340,28 +328,26 @@ struct SwimmersListView: View {
         }
     }
 
-    private func deleteSwimmers(at offsets: IndexSet) {
+    private func deleteMembers(at offsets: IndexSet) {
         guard let index = offsets.first else { return }
-        swimmerToDelete = filteredAndSortedSwimmers[index]
+        memberToDelete = filteredAndSortedMembers[index]
         showingDeleteConfirmation = true
     }
 }
 
 // MARK: - Filter Sheet
 
-struct SwimmersFilterSheet: View {
+struct MembersFilterSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     let groups: [Group]
     let coaches: [Coach]
-    let badges: [Badge]
 
     @Binding var selectedGroupFilter: UUID?
-    @Binding var membershipFilter: SwimmersListView.MembershipFilter
+    @Binding var membershipFilter: MembersListView.MembershipFilter
     @Binding var selectedCoachFilter: UUID?
-    @Binding var selectedBadgeFilter: UUID?
     @Binding var selectedGenderFilter: Gender?
-    @Binding var birthdayFilterType: SwimmersListView.BirthdayFilterType
+    @Binding var birthdayFilterType: MembersListView.BirthdayFilterType
     @Binding var birthdayFilterDate: Date
     @Binding var birthdayFilterStartDate: Date
     @Binding var birthdayFilterEndDate: Date
@@ -389,7 +375,7 @@ struct SwimmersFilterSheet: View {
 
                 Section(String.localized("filter.membership")) {
                     Picker(String.localized("filter.membership"), selection: $membershipFilter) {
-                        ForEach(SwimmersListView.MembershipFilter.allCases) { filter in
+                        ForEach(MembersListView.MembershipFilter.allCases) { filter in
                             Text(filter.localizedName).tag(filter)
                         }
                     }
@@ -416,26 +402,9 @@ struct SwimmersFilterSheet: View {
                     .pickerStyle(.navigationLink)
                 }
 
-                Section(String.localized("filter.badge")) {
-                    Picker(String.localized("filter.badge"), selection: $selectedBadgeFilter) {
-                        Text(String.localized("filter.allBadges")).tag(nil as UUID?)
-                        ForEach(badges) { badge in
-                            HStack {
-                                if let iconName = badge.iconName {
-                                    Image(systemName: iconName)
-                                        .foregroundStyle(.orange)
-                                }
-                                Text(badge.name)
-                            }
-                            .tag(badge.id as UUID?)
-                        }
-                    }
-                    .pickerStyle(.navigationLink)
-                }
-
                 Section(String.localized("filter.birthday")) {
                     Picker(String.localized("filter.birthday.type"), selection: $birthdayFilterType) {
-                        ForEach(SwimmersListView.BirthdayFilterType.allCases) { type in
+                        ForEach(MembersListView.BirthdayFilterType.allCases) { type in
                             Text(type.localizedName).tag(type)
                         }
                     }
@@ -487,7 +456,6 @@ struct SwimmersFilterSheet: View {
         selectedGroupFilter = nil
         membershipFilter = .all
         selectedCoachFilter = nil
-        selectedBadgeFilter = nil
         selectedGenderFilter = nil
         birthdayFilterType = .none
     }
@@ -495,15 +463,15 @@ struct SwimmersFilterSheet: View {
 
 // MARK: - Sort Sheet
 
-struct SwimmersSortSheet: View {
+struct MembersSortSheet: View {
     @Environment(\.dismiss) private var dismiss
 
-    @Binding var sortOption: SwimmersListView.SortOption
+    @Binding var sortOption: MembersListView.SortOption
 
     var body: some View {
         NavigationStack {
             List {
-                ForEach(SwimmersListView.SortOption.allCases) { option in
+                ForEach(MembersListView.SortOption.allCases) { option in
                     Button {
                         sortOption = option
                         dismiss()
@@ -536,7 +504,7 @@ struct SwimmersSortSheet: View {
 
 #Preview {
     NavigationStack {
-        SwimmersListView()
+        MembersListView()
     }
-    .modelContainer(for: [Swimmer.self, Group.self], inMemory: true)
+    .modelContainer(for: [Member.self, Group.self], inMemory: true)
 }
