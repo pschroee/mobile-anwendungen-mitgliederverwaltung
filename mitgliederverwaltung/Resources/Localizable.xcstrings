@@ -7,15 +7,8 @@
     "- %@" : {
 
     },
-    "%@ (%@)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ (%2$@)"
-          }
-        }
-      }
+    "(%@)" : {
+
     },
     "%lld" : {
 
@@ -414,22 +407,6 @@
         }
       }
     },
-    "attendance.unknown" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unbekannt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unknown"
-          }
-        }
-      }
-    },
     "attendance.quickAccess" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -528,6 +505,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attendance"
+          }
+        }
+      }
+    },
+    "attendance.unknown" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown"
           }
         }
       }

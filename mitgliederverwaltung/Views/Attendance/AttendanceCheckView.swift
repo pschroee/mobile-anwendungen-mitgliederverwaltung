@@ -15,6 +15,7 @@ struct AttendanceCheckView: View {
     @State private var schedule: TrainingSchedule?
     @State private var group: TrainingGroup?
     @State private var groupMembers: [Member] = []
+    @State private var groupMemberships: [GroupMembership] = []
     @State private var attendanceRecords: [Attendance] = []
     @State private var attendanceStates: [String: AttendanceStatus] = [:]
     @State private var isLoading = true
@@ -25,14 +26,62 @@ struct AttendanceCheckView: View {
     private let syncService = SyncService.shared
     private let authService = AuthService.shared
 
+    /// Count of active members who were in the group at the session date
     private var activeMemberCount: Int {
-        groupMembers.filter { !$0.isDeleted }.count
+        guard let sessionDate = session?.date else { return 0 }
+        return groupMembers.filter { member in
+            guard let memberId = member.id else { return false }
+            return !member.isDeleted && wasMemberInGroupAtDate(memberId: memberId, date: sessionDate)
+        }.count
+    }
+
+    /// Members to display: members who were in the group at session date + deleted members with existing attendance records
+    private var displayableMembers: [Member] {
+        guard let sessionDate = session?.date else { return [] }
+        let memberIdsWithAttendance = Set(attendanceRecords.map { $0.memberId })
+
+        return groupMembers.filter { member in
+            guard let memberId = member.id else { return false }
+
+            if member.isDeleted {
+                // Deleted members: only show if they have attendance records for this session
+                return memberIdsWithAttendance.contains(memberId)
+            } else {
+                // Active members: only show if their membership was valid at session date
+                return wasMemberInGroupAtDate(memberId: memberId, date: sessionDate)
+            }
+        }
+    }
+
+    /// Check if a member was in the group at a specific date based on membership period
+    private func wasMemberInGroupAtDate(memberId: String, date: Date) -> Bool {
+        let memberMemberships = groupMemberships.filter { $0.memberId == memberId }
+
+        return memberMemberships.contains { membership in
+            let startOfSessionDay = Calendar.current.startOfDay(for: date)
+            let startOfMembershipDay = Calendar.current.startOfDay(for: membership.startDate)
+
+            // Member had joined by session date
+            guard startOfMembershipDay <= startOfSessionDay else { return false }
+
+            // Member hadn't left yet (endDate is nil or >= session date)
+            if let endDate = membership.endDate {
+                let startOfEndDay = Calendar.current.startOfDay(for: endDate)
+                return startOfEndDay >= startOfSessionDay
+            }
+
+            return true
+        }
     }
 
     private var presentCount: Int {
-        // Only count attendance for active (non-deleted) members
-        groupMembers
-            .filter { !$0.isDeleted }
+        guard let sessionDate = session?.date else { return 0 }
+        // Only count attendance for active (non-deleted) members who were in group at session date
+        return groupMembers
+            .filter { member in
+                guard let memberId = member.id else { return false }
+                return !member.isDeleted && wasMemberInGroupAtDate(memberId: memberId, date: sessionDate)
+            }
             .compactMap { $0.id }
             .filter { memberId in
                 let status = attendanceStates[memberId]
@@ -105,11 +154,11 @@ struct AttendanceCheckView: View {
 
             if !session.isCancelled {
                 Section(String.localized("attendance.members")) {
-                    if groupMembers.isEmpty {
+                    if displayableMembers.isEmpty {
                         Text(String.localized("attendance.noMembers.description"))
                             .foregroundStyle(.secondary)
                     } else {
-                        ForEach(groupMembers) { member in
+                        ForEach(displayableMembers) { member in
                             if let memberId = member.id {
                                 AttendanceRowView(
                                     member: member,
@@ -188,8 +237,10 @@ struct AttendanceCheckView: View {
         if let groupId = group?.id {
             membersTask = Task {
                 for await memberships in firebaseService.observeGroupMemberships(groupId: groupId) {
-                    let activeMemberships = memberships.filter { $0.isActive }
-                    await loadMembers(for: activeMemberships)
+                    // Store all non-removed memberships for date filtering
+                    let validMemberships = memberships.filter { !$0.orsetRemoved }
+                    self.groupMemberships = validMemberships
+                    await loadMembers(for: validMemberships)
                 }
             }
         }
@@ -240,7 +291,9 @@ struct AttendanceCheckView: View {
     }
 
     private func initializeMissingAttendanceStates() {
-        for member in groupMembers {
+        // Only initialize states for displayable, non-deleted members
+        // This prevents states from being set for members outside their membership period
+        for member in displayableMembers where !member.isDeleted {
             if let memberId = member.id, attendanceStates[memberId] == nil {
                 attendanceStates[memberId] = .unknown
             }
@@ -248,7 +301,8 @@ struct AttendanceCheckView: View {
     }
 
     private func markAllPresent() {
-        for member in groupMembers {
+        // Only mark active (non-deleted) members who are valid at session date
+        for member in displayableMembers where !member.isDeleted {
             if let memberId = member.id {
                 attendanceStates[memberId] = .present
             }
@@ -259,7 +313,8 @@ struct AttendanceCheckView: View {
     }
 
     private func markAllAbsent() {
-        for member in groupMembers {
+        // Only mark active (non-deleted) members who are valid at session date
+        for member in displayableMembers where !member.isDeleted {
             if let memberId = member.id {
                 attendanceStates[memberId] = .absent
             }
@@ -312,7 +367,8 @@ struct AttendanceCheckView: View {
     }
 
     private func saveAllAttendance() async {
-        for member in groupMembers {
+        // Only save attendance for displayable, non-deleted members
+        for member in displayableMembers where !member.isDeleted {
             if let memberId = member.id, let status = attendanceStates[memberId] {
                 await saveAttendance(for: member, status: status)
             }
@@ -346,9 +402,11 @@ struct AttendanceRowView: View {
     var body: some View {
         HStack {
             if member.isDeleted {
-                Text("\(member.fullName) (\(String.localized("member.deleted")))")
-                    .foregroundStyle(.secondary)
-                    .strikethrough()
+                HStack(spacing: 4) {
+                    Text(member.fullName)
+                    Text("(\(String.localized("member.deleted")))")
+                        .foregroundStyle(.secondary)
+                }
             } else {
                 Text(member.fullName)
                     .foregroundStyle(isDisabled ? .secondary : .primary)
@@ -358,16 +416,27 @@ struct AttendanceRowView: View {
 
             HStack(spacing: 12) {
                 ForEach(AttendanceStatus.selectableStatuses, id: \.self) { statusOption in
-                    Button {
-                        onStatusChange(statusOption)
-                    } label: {
+                    if member.isDeleted {
+                        // For deleted members: show status clearly without interaction
                         Image(systemName: statusOption.iconName)
                             .font(.title3)
                             .foregroundStyle(statusColor(for: statusOption))
                             .opacity(status == statusOption ? 1.0 : 0.3)
+                    } else {
+                        // For active members: interactive buttons
+                        Button {
+                            if !isDisabled {
+                                onStatusChange(statusOption)
+                            }
+                        } label: {
+                            Image(systemName: statusOption.iconName)
+                                .font(.title3)
+                                .foregroundStyle(statusColor(for: statusOption))
+                                .opacity(status == statusOption ? 1.0 : 0.3)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(isDisabled)
                     }
-                    .buttonStyle(.plain)
-                    .disabled(isEffectivelyDisabled)
                 }
             }
         }
