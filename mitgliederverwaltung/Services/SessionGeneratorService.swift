@@ -12,7 +12,7 @@ final class SessionGeneratorService {
     private init() {}
 
     /// Generate training sessions for the next N weeks for all active schedules
-    func generateUpcomingSessions(weeksAhead: Int = 4) async {
+    func generateUpcomingSessions(weeksAhead: Int = 52) async {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
         let endDate = calendar.date(byAdding: .weekOfYear, value: weeksAhead, to: today) ?? today

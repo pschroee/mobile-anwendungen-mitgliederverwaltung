@@ -125,6 +125,21 @@ Diese App ist Teil der Forschungsarbeit:
 | Operational Transform | Nein | Nicht geeignet - keine Echtzeit-Textkollaboration |
 | Last-Write-Wins | Ja | Für selten parallel bearbeitete Stammdaten |
 
+## Trainingseinheiten-Generierung
+
+Der `SessionGeneratorService` erstellt automatisch `TrainingSession`-Dokumente aus den definierten `TrainingSchedule`-Einträgen.
+
+| Parameter | Wert | Beschreibung |
+|-----------|------|--------------|
+| **Vorausplanung** | 1 Jahr (52 Wochen) | Sessions werden ein Jahr im Voraus generiert |
+| **Trigger** | App-Start (Anwesenheits-Tab) | Generierung bei jedem Öffnen der Anwesenheits-Übersicht |
+| **Duplikat-Prüfung** | Ja | Existierende Sessions werden übersprungen |
+
+**Funktionsweise:**
+- Beim Öffnen der Anwesenheits-Übersicht wird `generateUpcomingSessions()` aufgerufen
+- Der Service prüft alle aktiven Schedules und erstellt fehlende Sessions
+- Rollendes Fenster: Immer 1 Jahr ab dem aktuellen Datum
+
 ## Dokumentation
 
 - [Firebase Sync Design](docs/plans/2026-01-08-firebase-sync-design.md) - Technische Spezifikation der Sync-Architektur

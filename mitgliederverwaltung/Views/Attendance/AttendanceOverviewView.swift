@@ -75,6 +75,9 @@ struct AttendanceOverviewView: View {
         }
         .navigationTitle(String.localized("attendance.title"))
         .task {
+            await SessionGeneratorService.shared.generateUpcomingSessions()
+        }
+        .task {
             await observeGroups()
         }
         .task {
