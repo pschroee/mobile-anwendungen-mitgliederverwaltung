@@ -5,19 +5,19 @@
 
 import SwiftUI
 
-enum CoachEmailFilter: String, CaseIterable {
+enum CoachOnboardingFilter: String, CaseIterable {
     case all
-    case withEmail
-    case withoutEmail
+    case onboarded
+    case pending
 
     var displayName: String {
         switch self {
         case .all:
-            return String.localized("coaches.filter.all")
-        case .withEmail:
-            return String.localized("coaches.filter.withEmail")
-        case .withoutEmail:
-            return String.localized("coaches.filter.withoutEmail")
+            return String.localized("coaches.filter.allStatus")
+        case .onboarded:
+            return String.localized("coaches.filter.onboarded")
+        case .pending:
+            return String.localized("coaches.filter.pending")
         }
     }
 }
@@ -46,16 +46,11 @@ struct CoachesListView: View {
     @State private var observeTask: Task<Void, Never>?
     @State private var groupsTask: Task<Void, Never>?
 
-    @State private var showingAddCoach = false
     @State private var coachToDelete: Coach?
     @State private var showingDeleteConfirmation = false
     @State private var showingFilterSheet = false
-    @State private var emailFilter: CoachEmailFilter = .all
+    @State private var onboardingFilter: CoachOnboardingFilter = .all
     @State private var activeFilter: CoachActiveFilter = .activeOnly
-
-    private var isCurrentUserAdmin: Bool {
-        coaches.first { $0.id == authService.currentCoachId }?.isAdmin ?? false
-    }
 
     private var currentCoachId: String? {
         authService.currentCoachId
@@ -63,7 +58,7 @@ struct CoachesListView: View {
 
     private var activeFilterCount: Int {
         var count = 0
-        if emailFilter != .all { count += 1 }
+        if onboardingFilter != .all { count += 1 }
         if activeFilter != .activeOnly { count += 1 }
         return count
     }
@@ -71,13 +66,13 @@ struct CoachesListView: View {
     private var filteredCoaches: [Coach] {
         var result = coaches
 
-        switch emailFilter {
+        switch onboardingFilter {
         case .all:
             break
-        case .withEmail:
-            result = result.filter { $0.email != nil && !$0.email!.isEmpty }
-        case .withoutEmail:
-            result = result.filter { $0.email == nil || $0.email!.isEmpty }
+        case .onboarded:
+            result = result.filter { $0.isOnboarded }
+        case .pending:
+            result = result.filter { !$0.isOnboarded }
         }
 
         switch activeFilter {
@@ -96,14 +91,9 @@ struct CoachesListView: View {
         listContent
             .navigationTitle(String.localized("coaches.title"))
             .toolbar { toolbarContent }
-            .sheet(isPresented: $showingAddCoach) {
-                NavigationStack {
-                    CoachAccountFormView()
-                }
-            }
             .sheet(isPresented: $showingFilterSheet) {
                 CoachesFilterSheet(
-                    emailFilter: $emailFilter,
+                    onboardingFilter: $onboardingFilter,
                     activeFilter: $activeFilter
                 )
             }
@@ -122,7 +112,7 @@ struct CoachesListView: View {
                     coachToDelete = nil
                 }
             } message: { coach in
-                Text(String.localized("delete.coach.message %@", coach.fullName))
+                Text(String.localized("delete.coach.message %@", coach.displayName))
             }
             .task {
                 observeTask = Task {
@@ -183,7 +173,6 @@ struct CoachesListView: View {
         } header: {
             Text(String.localized("coaches.count %lld %lld", Int64(filteredCoaches.count), Int64(coaches.count)))
         }
-        .deleteDisabled(!isCurrentUserAdmin)
     }
 
     @ToolbarContentBuilder
@@ -191,16 +180,6 @@ struct CoachesListView: View {
         ToolbarItem(placement: .topBarTrailing) {
             FilterButton(count: activeFilterCount) {
                 showingFilterSheet = true
-            }
-        }
-
-        if isCurrentUserAdmin {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    showingAddCoach = true
-                } label: {
-                    Image(systemName: "plus")
-                }
             }
         }
     }
@@ -219,15 +198,15 @@ struct CoachesListView: View {
 struct CoachesFilterSheet: View {
     @Environment(\.dismiss) private var dismiss
 
-    @Binding var emailFilter: CoachEmailFilter
+    @Binding var onboardingFilter: CoachOnboardingFilter
     @Binding var activeFilter: CoachActiveFilter
 
     var body: some View {
         NavigationStack {
             Form {
-                Section(String.localized("coaches.filter.email")) {
-                    Picker(String.localized("coaches.filter.email"), selection: $emailFilter) {
-                        ForEach(CoachEmailFilter.allCases, id: \.self) { filter in
+                Section(String.localized("coaches.filter.onboarding")) {
+                    Picker(String.localized("coaches.filter.onboarding"), selection: $onboardingFilter) {
+                        ForEach(CoachOnboardingFilter.allCases, id: \.self) { filter in
                             Text(filter.displayName).tag(filter)
                         }
                     }
@@ -248,7 +227,7 @@ struct CoachesFilterSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(String.localized("filter.reset"), role: .destructive) {
-                        emailFilter = .all
+                        onboardingFilter = .all
                         activeFilter = .activeOnly
                     }
                     .foregroundStyle(.red)
@@ -271,10 +250,6 @@ struct CoachRowView: View {
     let isCurrentUser: Bool
     let groups: [TrainingGroup]
 
-    private var hasAccount: Bool {
-        coach.email != nil && !coach.email!.isEmpty
-    }
-
     private var assignedGroupNames: String {
         coach.assignedGroupIds
             .compactMap { groupId in
@@ -285,13 +260,13 @@ struct CoachRowView: View {
 
     var body: some View {
         HStack {
-            Image(systemName: hasAccount ? "person.crop.circle.fill" : "person.crop.circle.dashed")
+            Image(systemName: coach.isOnboarded ? "person.crop.circle.fill" : "person.crop.circle.badge.clock")
                 .font(.title2)
-                .foregroundStyle(coach.isActive ? (hasAccount ? .blue : .secondary) : .red.opacity(0.5))
+                .foregroundStyle(coach.isActive ? (coach.isOnboarded ? .blue : .orange) : .red.opacity(0.5))
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text(coach.fullName)
+                    Text(coach.displayName)
                         .font(.headline)
                         .foregroundStyle(coach.isActive ? .primary : .secondary)
 
@@ -299,24 +274,29 @@ struct CoachRowView: View {
                         BadgeCapsule(text: String.localized("coachManagement.you"), color: .blue)
                     }
 
+                    if !coach.isOnboarded {
+                        BadgeCapsule(text: String.localized("coaches.pending"), color: .orange)
+                    }
+
                     if !coach.isActive {
                         BadgeCapsule(text: String.localized("coaches.inactive"), color: .red)
                     }
                 }
 
-                if !assignedGroupNames.isEmpty {
+                if coach.isOnboarded, !assignedGroupNames.isEmpty {
                     Text(assignedGroupNames)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                if !coach.isOnboarded {
+                    Text(coach.email)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
 
             Spacer()
-
-            if coach.isAdmin {
-                Image(systemName: "shield.fill")
-                    .foregroundStyle(coach.isActive ? .blue : .secondary)
-            }
         }
     }
 }
