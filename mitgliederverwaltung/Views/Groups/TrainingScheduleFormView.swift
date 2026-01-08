@@ -143,6 +143,14 @@ struct TrainingScheduleFormView: View {
             .onChange(of: validFrom) { saveChanges() }
             .onChange(of: hasEndDate) { saveChanges() }
             .onChange(of: validUntil) { saveChanges() }
+            .onDisappear {
+                // Regenerate sessions when leaving the form (for edits)
+                if schedule != nil {
+                    Task {
+                        await SessionGeneratorService.shared.generateUpcomingSessions()
+                    }
+                }
+            }
         }
     }
 
@@ -170,6 +178,8 @@ struct TrainingScheduleFormView: View {
         )
         Task {
             try? await FirebaseService.shared.saveSchedule(newSchedule)
+            // Generate sessions for the new schedule
+            await SessionGeneratorService.shared.generateUpcomingSessions()
             await MainActor.run {
                 dismiss()
             }
