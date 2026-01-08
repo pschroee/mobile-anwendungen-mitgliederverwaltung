@@ -108,16 +108,23 @@ struct GroupDetailView: View {
                 }
 
                 Section {
-                    if filteredSchedules.isEmpty {
+                    let allGroupSchedules = schedules.filter { $0.groupId == groupId }
+
+                    if allGroupSchedules.isEmpty {
                         Text(String.localized("schedule.empty"))
                             .foregroundStyle(.secondary)
                     } else {
                         Toggle(String.localized("schedule.showAll"), isOn: $showAllSchedules)
 
-                        ForEach(filteredSchedules) { schedule in
-                            ScheduleRowView(schedule: schedule, groupId: groupId)
+                        if filteredSchedules.isEmpty {
+                            Text(String.localized("schedule.allExpired"))
+                                .foregroundStyle(.secondary)
+                        } else {
+                            ForEach(filteredSchedules) { schedule in
+                                ScheduleRowView(schedule: schedule, groupId: groupId)
+                            }
+                            .onDelete(perform: deleteSchedules)
                         }
-                        .onDelete(perform: deleteSchedules)
                     }
 
                     Button {

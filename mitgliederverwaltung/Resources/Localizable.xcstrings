@@ -3542,6 +3542,23 @@
         }
       }
     },
+    "schedule.allExpired" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Trainingszeiten sind abgelaufen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All training times have expired"
+          }
+        }
+      }
+    },
     "schedule.dayOfWeek" : {
       "extractionState" : "stale",
       "localizations" : {
