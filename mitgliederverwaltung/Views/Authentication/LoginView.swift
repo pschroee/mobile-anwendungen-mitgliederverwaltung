@@ -23,7 +23,7 @@ struct LoginView: View {
             VStack(spacing: 32) {
                 // Logo / Header
                 VStack(spacing: 16) {
-                    Image(systemName: "figure.pool.swim")
+                    Image(systemName: "person.3.fill")
                         .font(.system(size: 80))
                         .foregroundStyle(.blue)
 

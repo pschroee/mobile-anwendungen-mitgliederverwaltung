@@ -32,41 +32,41 @@ struct MemberFormView: View {
 
     var body: some View {
         Form {
-            Section(String.localized("swimmer.personalInfo")) {
+            Section(String.localized("member.personalInfo")) {
                 HStack {
-                    Text(String.localized("swimmer.firstName"))
+                    Text(String.localized("member.firstName"))
                     Spacer()
                     TextField("", text: $firstName)
                         .multilineTextAlignment(.trailing)
                 }
                 HStack {
-                    Text(String.localized("swimmer.lastName"))
+                    Text(String.localized("member.lastName"))
                     Spacer()
                     TextField("", text: $lastName)
                         .multilineTextAlignment(.trailing)
                 }
 
-                Picker(String.localized("swimmer.gender"), selection: $gender) {
+                Picker(String.localized("member.gender"), selection: $gender) {
                     ForEach(Gender.allCases) { gender in
                         Text(gender.localizedName).tag(gender)
                     }
                 }
 
                 DatePicker(
-                    String.localized("swimmer.birthDate"),
+                    String.localized("member.birthDate"),
                     selection: $birthDate,
                     displayedComponents: .date
                 )
             }
 
             Section {
-                Toggle(String.localized("swimmer.membership"), isOn: $hasClubMembership)
+                Toggle(String.localized("member.membership"), isOn: $hasClubMembership)
             }
 
-            Section(String.localized("swimmer.group")) {
+            Section(String.localized("member.group")) {
                 if isEditing {
                     // Readonly display for editing mode
-                    LabeledContent(String.localized("swimmer.group.label")) {
+                    LabeledContent(String.localized("member.group.label")) {
                         if let group = member?.currentGroup {
                             HStack {
                                 if let colorHex = group.colorHex {
@@ -77,13 +77,13 @@ struct MemberFormView: View {
                                 Text(group.name)
                             }
                         } else {
-                            Text(String.localized("swimmer.noGroup"))
+                            Text(String.localized("member.noGroup"))
                                 .foregroundStyle(.secondary)
                         }
                     }
 
                     if let currentMembership = member?.groupMemberships.first(where: { $0.isActive }) {
-                        LabeledContent(String.localized("swimmer.groupStartDate")) {
+                        LabeledContent(String.localized("member.groupStartDate")) {
                             Text(currentMembership.startDate, style: .date)
                         }
                     }
@@ -91,12 +91,12 @@ struct MemberFormView: View {
                     Button {
                         showingGroupChangeSheet = true
                     } label: {
-                        Label(String.localized("swimmer.changeGroup"), systemImage: "arrow.triangle.2.circlepath")
+                        Label(String.localized("member.changeGroup"), systemImage: "arrow.triangle.2.circlepath")
                     }
                 } else {
                     // Editable picker for new member
-                    Picker(String.localized("swimmer.selectGroup"), selection: $selectedGroupId) {
-                        Text(String.localized("swimmer.noGroup")).tag(nil as UUID?)
+                    Picker(String.localized("member.selectGroup"), selection: $selectedGroupId) {
+                        Text(String.localized("member.noGroup")).tag(nil as UUID?)
                         ForEach(groups) { group in
                             HStack {
                                 if let colorHex = group.colorHex {
@@ -112,7 +112,7 @@ struct MemberFormView: View {
 
                     if selectedGroupId != nil {
                         DatePicker(
-                            String.localized("swimmer.groupStartDate"),
+                            String.localized("member.groupStartDate"),
                             selection: $groupStartDate,
                             displayedComponents: .date
                         )
@@ -122,7 +122,7 @@ struct MemberFormView: View {
 
             if isEditing, let member {
                 if !member.groupMemberships.isEmpty {
-                    Section(String.localized("swimmer.groupHistory")) {
+                    Section(String.localized("member.groupHistory")) {
                         ForEach(member.groupMemberships.sorted(by: { $0.startDate > $1.startDate })) { membership in
                             if let group = membership.group {
                                 HStack {
@@ -138,7 +138,7 @@ struct MemberFormView: View {
                                         if let endDate = membership.endDate {
                                             Text("- \(endDate, style: .date)")
                                         } else {
-                                            Text(String.localized("swimmer.groupHistory.current"))
+                                            Text(String.localized("member.groupHistory.current"))
                                                 .foregroundStyle(.green)
                                         }
                                     }
@@ -160,7 +160,7 @@ struct MemberFormView: View {
                 }
             }
         }
-        .navigationTitle(isEditing ? member?.fullName ?? "" : String.localized("swimmer.add"))
+        .navigationTitle(isEditing ? member?.fullName ?? "" : String.localized("member.add"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if !isEditing {
@@ -228,7 +228,7 @@ struct MemberFormView: View {
             }
         }
         .alert(
-            String.localized("delete.swimmer.title"),
+            String.localized("delete.member.title"),
             isPresented: $showingDeleteMemberConfirmation
         ) {
             Button(String.localized("cancel"), role: .cancel) {}
@@ -241,7 +241,7 @@ struct MemberFormView: View {
             }
         } message: {
             if let member {
-                Text(String.localized("delete.swimmer.message %@", member.fullName))
+                Text(String.localized("delete.member.message %@", member.fullName))
             }
         }
     }

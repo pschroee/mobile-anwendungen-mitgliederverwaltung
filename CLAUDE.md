@@ -17,7 +17,7 @@ xcodebuild -project mitgliederverwaltung.xcodeproj -scheme mitgliederverwaltungU
 
 ## Architecture Overview
 
-SwiftUI iOS app for managing swimming club members (Schwimmverein). Uses SwiftData for local persistence with no CloudKit sync.
+SwiftUI iOS app for managing sports club members (Sportverein). Uses SwiftData for local persistence with no CloudKit sync.
 
 ### Data Flow
 
@@ -27,7 +27,7 @@ mitgliederverwaltungApp.swift
     └── RootView (auth gate)
             ├── LoginView (if !authenticated)
             └── MainTabView (if authenticated)
-                    ├── SwimmersListView
+                    ├── MembersListView
                     ├── GroupsListView
                     ├── AttendanceOverviewView
                     └── SettingsView
@@ -35,14 +35,13 @@ mitgliederverwaltungApp.swift
 
 ### Core Domain Models (SwiftData @Model)
 
-- **Swimmer**: Members with badge awards, group memberships, attendance records
+- **Member**: Club members with group memberships and attendance records
 - **Group**: Training groups with coaches and schedules
 - **Coach**: Staff with auth credentials (email/password), can be admin
-- **GroupMembership**: Links swimmers to groups with start/end dates (supports group history)
+- **GroupMembership**: Links members to groups with start/end dates (supports group history)
 - **TrainingSchedule**: Recurring training times per group (weekday + time)
 - **TrainingSession**: Actual training instances
-- **Attendance**: Per-swimmer attendance for sessions
-- **Badge/BadgeAward**: Swimming badges earned by members
+- **Attendance**: Per-member attendance for sessions
 
 ### Key Services (Singletons via `@Observable`)
 
@@ -62,7 +61,7 @@ mitgliederverwaltung/
 ├── Models/           # SwiftData models
 │   └── Enums/        # Gender, AttendanceStatus, AppLanguage
 ├── Views/            # SwiftUI views organized by feature
-│   ├── Swimmers/     # Swimmer list, form, row, badge/group sheets
+│   ├── Members/      # Member list, form, row, group sheets
 │   ├── Groups/       # Group management, training schedules
 │   ├── Coaches/      # Coach accounts
 │   ├── Attendance/   # Check-in and history views

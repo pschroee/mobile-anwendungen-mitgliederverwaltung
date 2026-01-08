@@ -206,7 +206,7 @@ struct MembersListView: View {
                 HStack {
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(.secondary)
-                    TextField(String.localized("swimmers.search.prompt"), text: $searchText)
+                    TextField(String.localized("members.search.prompt"), text: $searchText)
                         .focused($isSearchFocused)
                         .submitLabel(.done)
                         .onSubmit {
@@ -226,12 +226,12 @@ struct MembersListView: View {
 
             if filteredAndSortedMembers.isEmpty {
                 ContentUnavailableView {
-                    Label(String.localized("swimmers.empty.title"), systemImage: "person.3")
+                    Label(String.localized("members.empty.title"), systemImage: "person.3")
                 } description: {
-                    Text(String.localized("swimmers.empty.description"))
+                    Text(String.localized("members.empty.description"))
                 }
             } else {
-                Section(String.localized("swimmers.count %lld %lld", filteredAndSortedMembers.count, members.count)) {
+                Section(String.localized("members.count %lld %lld", filteredAndSortedMembers.count, members.count)) {
                     ForEach(filteredAndSortedMembers) { member in
                         NavigationLink {
                             MemberFormView(member: member)
@@ -248,7 +248,7 @@ struct MembersListView: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .dismissKeyboardOnTap()
-        .navigationTitle(String.localized("swimmers.title"))
+        .navigationTitle(String.localized("members.title"))
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 HStack(spacing: 16) {
@@ -307,7 +307,7 @@ struct MembersListView: View {
             MembersSortSheet(sortOption: $sortOption)
         }
         .alert(
-            String.localized("delete.swimmer.title"),
+            String.localized("delete.member.title"),
             isPresented: $showingDeleteConfirmation,
             presenting: memberToDelete
         ) { member in
@@ -319,7 +319,7 @@ struct MembersListView: View {
                 memberToDelete = nil
             }
         } message: { member in
-            Text(String.localized("delete.swimmer.message %@", member.fullName))
+            Text(String.localized("delete.member.message %@", member.fullName))
         }
         .onAppear {
             if let initialGroupFilter, selectedGroupFilter == nil {
