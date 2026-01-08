@@ -14,9 +14,9 @@ enum AttendanceStatus: String, Codable, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    /// Selectable statuses (excludes unknown which is only a default)
+    /// All selectable statuses including unknown for resetting
     static var selectableStatuses: [AttendanceStatus] {
-        [.present, .absent, .excused, .late]
+        [.unknown, .present, .absent, .excused, .late]
     }
 
     var localizedName: String {
