@@ -4,10 +4,9 @@
 //
 
 import SwiftUI
-import SwiftData
 
 struct RootView: View {
-    @Environment(AuthenticationService.self) private var authService
+    @State private var authService = AuthService.shared
     @Environment(LocalizationManager.self) private var localizationManager
 
     var body: some View {
@@ -16,9 +15,7 @@ struct RootView: View {
                 MainTabView()
                     .id(localizationManager.refreshTrigger)
             } else {
-                LoginView {
-                    // Login erfolgreich - View wird automatisch aktualisiert
-                }
+                LoginView()
             }
         }
         .animation(.easeInOut, value: authService.isAuthenticated)
@@ -28,6 +25,4 @@ struct RootView: View {
 #Preview {
     RootView()
         .environment(LocalizationManager.shared)
-        .environment(AuthenticationService.shared)
-        .modelContainer(for: Coach.self, inMemory: true)
 }

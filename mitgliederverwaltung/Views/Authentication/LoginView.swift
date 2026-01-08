@@ -4,10 +4,8 @@
 //
 
 import SwiftUI
-import SwiftData
 
 struct LoginView: View {
-    @Environment(\.modelContext) private var modelContext
     @Environment(LocalizationManager.self) private var localizationManager
 
     @State private var email = ""
@@ -15,8 +13,6 @@ struct LoginView: View {
     @State private var showError = false
     @State private var errorMessage = ""
     @State private var isLoading = false
-
-    var onLoginSuccess: () -> Void
 
     var body: some View {
         NavigationStack {
@@ -78,7 +74,7 @@ struct LoginView: View {
                 // Hint für Test-Credentials (nur für Entwicklung)
                 #if DEBUG
                 VStack(spacing: 4) {
-                    Text("Debug: test@test.de / test")
+                    Text("Debug: Nutze Firebase Auth Credentials")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -101,24 +97,31 @@ struct LoginView: View {
     private func performLogin() {
         isLoading = true
 
-        do {
-            _ = try AuthenticationService.shared.login(
-                email: email,
-                password: password,
-                modelContext: modelContext
-            )
-            onLoginSuccess()
-        } catch {
-            errorMessage = error.localizedDescription
-            showError = true
-        }
+        Task {
+            do {
+                try await AuthService.shared.login(email: email, password: password)
 
-        isLoading = false
+                // Fetch coach data and set coachId
+                if let coach = try await FirebaseService.shared.getCoach(byEmail: email) {
+                    await MainActor.run {
+                        AuthService.shared.currentCoachId = coach.id
+                    }
+                }
+            } catch {
+                await MainActor.run {
+                    errorMessage = error.localizedDescription
+                    showError = true
+                }
+            }
+
+            await MainActor.run {
+                isLoading = false
+            }
+        }
     }
 }
 
 #Preview {
-    LoginView(onLoginSuccess: {})
+    LoginView()
         .environment(LocalizationManager.shared)
-        .modelContainer(for: Coach.self, inMemory: true)
 }

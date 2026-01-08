@@ -6,49 +6,25 @@
 //
 
 import SwiftUI
-import SwiftData
+import FirebaseCore
 
 @main
 struct mitgliederverwaltungApp: App {
     @State private var localizationManager = LocalizationManager.shared
     @State private var appSettings = AppSettings.shared
-    @State private var authService = AuthenticationService.shared
 
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Member.self,
-            Group.self,
-            GroupMembership.self,
-            Coach.self,
-            TrainingSchedule.self,
-            TrainingSession.self,
-            Attendance.self
-        ])
-        let modelConfiguration = ModelConfiguration(
-            schema: schema,
-            isStoredInMemoryOnly: false,
-            cloudKitDatabase: .none
-        )
-
-        do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
-    }()
+    init() {
+        FirebaseApp.configure()
+        FirebaseService.shared.configure()
+        AuthService.shared.setupAuthStateListener()
+    }
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(localizationManager)
                 .environment(appSettings)
-                .environment(authService)
                 .environment(\.locale, localizationManager.currentLocale)
-                .onAppear {
-                    let seedService = SeedDataService(modelContext: sharedModelContainer.mainContext)
-                    seedService.seedInitialDataIfNeeded()
-                }
         }
-        .modelContainer(sharedModelContainer)
     }
 }
