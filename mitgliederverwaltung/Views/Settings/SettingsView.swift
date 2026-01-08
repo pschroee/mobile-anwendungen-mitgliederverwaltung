@@ -53,12 +53,6 @@ struct SettingsView: View {
                 } label: {
                     Label(String.localized("coaches.title"), systemImage: "person.2.fill")
                 }
-
-                NavigationLink {
-                    BadgesListView()
-                } label: {
-                    Label(String.localized("settings.manageBadges"), systemImage: "medal.fill")
-                }
             }
 
             Section(String.localized("settings.language")) {
