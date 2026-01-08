@@ -95,15 +95,15 @@ struct GlobalSearchView: View {
                     Text(String.localized("search.noResults.description %@", searchText))
                 }
             } else {
-                if (selectedCategory == .all || selectedCategory == .swimmers) && !filteredSwimmers.isEmpty {
-                    Section(String.localized("swimmers.title")) {
-                        ForEach(filteredSwimmers.prefix(10)) { swimmer in
-                            NavigationLink(value: swimmer) {
-                                SwimmerSearchRow(swimmer: swimmer)
+                if (selectedCategory == .all || selectedCategory == .members) && !filteredMembers.isEmpty {
+                    Section(String.localized("members.title")) {
+                        ForEach(filteredMembers.prefix(10)) { member in
+                            NavigationLink(value: member) {
+                                MemberSearchRow(member: member)
                             }
                         }
-                        if filteredSwimmers.count > 10 {
-                            Text(String.localized("search.moreResults %lld", filteredSwimmers.count - 10))
+                        if filteredMembers.count > 10 {
+                            Text(String.localized("search.moreResults %lld", filteredMembers.count - 10))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -158,8 +158,8 @@ struct GlobalSearchView: View {
                 }
             }
         }
-        .navigationDestination(for: Swimmer.self) { swimmer in
-            SwimmerFormView(swimmer: swimmer)
+        .navigationDestination(for: Member.self) { member in
+            MemberFormView(member: member)
         }
         .navigationDestination(for: Group.self) { group in
             GroupDetailView(group: group)
@@ -170,16 +170,16 @@ struct GlobalSearchView: View {
     }
 }
 
-struct SwimmerSearchRow: View {
-    let swimmer: Swimmer
+struct MemberSearchRow: View {
+    let member: Member
 
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(swimmer.fullName)
+                Text(member.fullName)
                     .font(.headline)
 
-                if let group = swimmer.currentGroup {
+                if let group = member.currentGroup {
                     Text(group.name)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -188,7 +188,7 @@ struct SwimmerSearchRow: View {
 
             Spacer()
 
-            if swimmer.hasClubMembership {
+            if member.hasClubMembership {
                 Image(systemName: "checkmark.seal.fill")
                     .foregroundStyle(.green)
                     .font(.caption)
@@ -252,5 +252,5 @@ struct CoachSearchRow: View {
     NavigationStack {
         GlobalSearchView()
     }
-    .modelContainer(for: [Swimmer.self, Group.self, Coach.self], inMemory: true)
+    .modelContainer(for: [Member.self, Group.self, Coach.self], inMemory: true)
 }

@@ -1,18 +1,17 @@
 //
-//  SwimmerFormView.swift
+//  MemberFormView.swift
 //  mitgliederverwaltung
 //
 
 import SwiftUI
 import SwiftData
 
-struct SwimmerFormView: View {
+struct MemberFormView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Group.displayOrder) private var groups: [Group]
-    @Query private var allBadgeAwards: [BadgeAward]
 
-    var swimmer: Swimmer?
+    var member: Member?
     var initialGroupId: UUID?
 
     @State private var firstName = ""
@@ -22,23 +21,13 @@ struct SwimmerFormView: View {
     @State private var hasClubMembership = false
     @State private var selectedGroupId: UUID?
     @State private var groupStartDate = Date()
-    @State private var showingBadgeAwardSheet = false
-    @State private var badgeAwardToDelete: BadgeAward?
-    @State private var showingDeleteBadgeConfirmation = false
     @State private var membershipToDelete: GroupMembership?
     @State private var showingDeleteMembershipConfirmation = false
     @State private var showingGroupChangeSheet = false
-    @State private var showingDeleteSwimmerConfirmation = false
+    @State private var showingDeleteMemberConfirmation = false
 
     private var isEditing: Bool {
-        swimmer != nil
-    }
-
-    private var swimmerBadgeAwards: [BadgeAward] {
-        guard let swimmer else { return [] }
-        return allBadgeAwards
-            .filter { $0.swimmer?.id == swimmer.id }
-            .sorted { $0.awardDate > $1.awardDate }
+        member != nil
     }
 
     var body: some View {
@@ -78,7 +67,7 @@ struct SwimmerFormView: View {
                 if isEditing {
                     // Readonly display for editing mode
                     LabeledContent(String.localized("swimmer.group.label")) {
-                        if let group = swimmer?.currentGroup {
+                        if let group = member?.currentGroup {
                             HStack {
                                 if let colorHex = group.colorHex {
                                     Circle()
@@ -93,7 +82,7 @@ struct SwimmerFormView: View {
                         }
                     }
 
-                    if let currentMembership = swimmer?.groupMemberships.first(where: { $0.isActive }) {
+                    if let currentMembership = member?.groupMemberships.first(where: { $0.isActive }) {
                         LabeledContent(String.localized("swimmer.groupStartDate")) {
                             Text(currentMembership.startDate, style: .date)
                         }
@@ -105,7 +94,7 @@ struct SwimmerFormView: View {
                         Label(String.localized("swimmer.changeGroup"), systemImage: "arrow.triangle.2.circlepath")
                     }
                 } else {
-                    // Editable picker for new swimmer
+                    // Editable picker for new member
                     Picker(String.localized("swimmer.selectGroup"), selection: $selectedGroupId) {
                         Text(String.localized("swimmer.noGroup")).tag(nil as UUID?)
                         ForEach(groups) { group in
@@ -131,10 +120,10 @@ struct SwimmerFormView: View {
                 }
             }
 
-            if isEditing, let swimmer {
-                if !swimmer.groupMemberships.isEmpty {
+            if isEditing, let member {
+                if !member.groupMemberships.isEmpty {
                     Section(String.localized("swimmer.groupHistory")) {
-                        ForEach(swimmer.groupMemberships.sorted(by: { $0.startDate > $1.startDate })) { membership in
+                        ForEach(member.groupMemberships.sorted(by: { $0.startDate > $1.startDate })) { membership in
                             if let group = membership.group {
                                 HStack {
                                     if let colorHex = group.colorHex {
@@ -169,55 +158,15 @@ struct SwimmerFormView: View {
                         }
                     }
                 }
-
-                Section {
-                    if swimmerBadgeAwards.isEmpty {
-                        Text(String.localized("swimmer.noBadges"))
-                            .foregroundStyle(.secondary)
-                    } else {
-                        ForEach(swimmerBadgeAwards) { award in
-                            if let badge = award.badge {
-                                HStack {
-                                    if let iconName = badge.iconName {
-                                        Image(systemName: iconName)
-                                            .foregroundStyle(.orange)
-                                    }
-                                    Text(badge.name)
-                                    Spacer()
-                                    Text(award.awardDate, style: .date)
-                                        .foregroundStyle(.secondary)
-                                        .font(.caption)
-                                    Button {
-                                        badgeAwardToDelete = award
-                                        showingDeleteBadgeConfirmation = true
-                                    } label: {
-                                        Image(systemName: "trash")
-                                            .foregroundStyle(.red)
-                                            .font(.caption)
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                        }
-                    }
-
-                    Button {
-                        showingBadgeAwardSheet = true
-                    } label: {
-                        Label(String.localized("swimmer.awardBadge"), systemImage: "plus.circle")
-                    }
-                } header: {
-                    Text(String.localized("swimmer.badges"))
-                }
             }
         }
-        .navigationTitle(isEditing ? swimmer?.fullName ?? "" : String.localized("swimmer.add"))
+        .navigationTitle(isEditing ? member?.fullName ?? "" : String.localized("swimmer.add"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if !isEditing {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(String.localized("save")) {
-                        saveNewSwimmer()
+                        saveNewMember()
                     }
                     .disabled(firstName.isEmpty || lastName.isEmpty)
                 }
@@ -225,7 +174,7 @@ struct SwimmerFormView: View {
             if isEditing {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        showingDeleteSwimmerConfirmation = true
+                        showingDeleteMemberConfirmation = true
                     } label: {
                         Image(systemName: "trash")
                             .foregroundStyle(.red)
@@ -234,16 +183,16 @@ struct SwimmerFormView: View {
             }
         }
         .onAppear {
-            if let swimmer {
-                firstName = swimmer.firstName
-                lastName = swimmer.lastName
-                gender = swimmer.gender
-                if let swimmerBirthDate = swimmer.birthDate {
-                    birthDate = swimmerBirthDate
+            if let member {
+                firstName = member.firstName
+                lastName = member.lastName
+                gender = member.gender
+                if let memberBirthDate = member.birthDate {
+                    birthDate = memberBirthDate
                 }
-                hasClubMembership = swimmer.hasClubMembership
-                selectedGroupId = swimmer.currentGroup?.id
-                if let currentMembership = swimmer.groupMemberships.first(where: { $0.isActive }) {
+                hasClubMembership = member.hasClubMembership
+                selectedGroupId = member.currentGroup?.id
+                if let currentMembership = member.groupMemberships.first(where: { $0.isActive }) {
                     groupStartDate = currentMembership.startDate
                 }
             } else if let initialGroupId {
@@ -255,32 +204,9 @@ struct SwimmerFormView: View {
         .onChange(of: gender) { saveIfEditing() }
         .onChange(of: birthDate) { saveIfEditing() }
         .onChange(of: hasClubMembership) { saveIfEditing() }
-        .sheet(isPresented: $showingBadgeAwardSheet) {
-            if let swimmer {
-                BadgeAwardSheet(swimmer: swimmer)
-            }
-        }
         .sheet(isPresented: $showingGroupChangeSheet) {
-            if let swimmer {
-                GroupChangeSheet(swimmer: swimmer)
-            }
-        }
-        .alert(
-            String.localized("delete.badge.title"),
-            isPresented: $showingDeleteBadgeConfirmation,
-            presenting: badgeAwardToDelete
-        ) { award in
-            Button(String.localized("cancel"), role: .cancel) {
-                badgeAwardToDelete = nil
-            }
-            Button(String.localized("delete"), role: .destructive) {
-                modelContext.delete(award)
-                try? modelContext.save()
-                badgeAwardToDelete = nil
-            }
-        } message: { award in
-            if let badgeName = award.badge?.name {
-                Text(String.localized("delete.badge.message %@", badgeName))
+            if let member {
+                GroupChangeSheet(member: member)
             }
         }
         .alert(
@@ -303,48 +229,48 @@ struct SwimmerFormView: View {
         }
         .alert(
             String.localized("delete.swimmer.title"),
-            isPresented: $showingDeleteSwimmerConfirmation
+            isPresented: $showingDeleteMemberConfirmation
         ) {
             Button(String.localized("cancel"), role: .cancel) {}
             Button(String.localized("delete"), role: .destructive) {
-                if let swimmer {
-                    modelContext.delete(swimmer)
+                if let member {
+                    modelContext.delete(member)
                     try? modelContext.save()
                     dismiss()
                 }
             }
         } message: {
-            if let swimmer {
-                Text(String.localized("delete.swimmer.message %@", swimmer.fullName))
+            if let member {
+                Text(String.localized("delete.swimmer.message %@", member.fullName))
             }
         }
     }
 
     private func saveIfEditing() {
-        guard let swimmer else { return }
-        swimmer.firstName = firstName
-        swimmer.lastName = lastName
-        swimmer.gender = gender
-        swimmer.birthDate = birthDate
-        swimmer.hasClubMembership = hasClubMembership
-        swimmer.updatedAt = Date()
+        guard let member else { return }
+        member.firstName = firstName
+        member.lastName = lastName
+        member.gender = gender
+        member.birthDate = birthDate
+        member.hasClubMembership = hasClubMembership
+        member.updatedAt = Date()
         try? modelContext.save()
     }
 
-    private func saveNewSwimmer() {
-        let newSwimmer = Swimmer(
+    private func saveNewMember() {
+        let newMember = Member(
             firstName: firstName,
             lastName: lastName,
             gender: gender,
             birthDate: birthDate,
             hasClubMembership: hasClubMembership
         )
-        modelContext.insert(newSwimmer)
+        modelContext.insert(newMember)
 
         // Add to group if selected
         if let selectedGroupId,
            let group = groups.first(where: { $0.id == selectedGroupId }) {
-            let membership = GroupMembership(swimmer: newSwimmer, group: group, startDate: groupStartDate)
+            let membership = GroupMembership(member: newMember, group: group, startDate: groupStartDate)
             modelContext.insert(membership)
         }
 
@@ -355,7 +281,7 @@ struct SwimmerFormView: View {
 
 #Preview {
     NavigationStack {
-        SwimmerFormView()
+        MemberFormView()
     }
-    .modelContainer(for: [Swimmer.self, Group.self, GroupMembership.self], inMemory: true)
+    .modelContainer(for: [Member.self, Group.self, GroupMembership.self], inMemory: true)
 }
