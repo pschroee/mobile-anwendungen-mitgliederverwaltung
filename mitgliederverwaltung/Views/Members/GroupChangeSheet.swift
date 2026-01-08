@@ -101,13 +101,13 @@ struct GroupChangeSheet: View {
         }
 
         // End current membership if exists
-        if let currentMembership = swimmer.groupMemberships.first(where: { $0.isActive }) {
+        if let currentMembership = member.groupMemberships.first(where: { $0.isActive }) {
             currentMembership.endDate = startDate
         }
 
         // Create new membership
         let newMembership = GroupMembership(
-            swimmer: swimmer,
+            member: member,
             group: newGroup,
             startDate: startDate
         )

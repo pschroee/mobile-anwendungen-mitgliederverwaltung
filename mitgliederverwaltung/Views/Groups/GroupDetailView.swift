@@ -64,7 +64,7 @@ struct GroupDetailView: View {
                     }
                 }
                 NavigationLink {
-                    SwimmersListView(initialGroupFilter: group.id)
+                    MembersListView(initialGroupFilter: group.id)
                 } label: {
                     LabeledContent(String.localized("group.memberCount"), value: "\(currentMembers.count)")
                 }

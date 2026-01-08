@@ -67,17 +67,17 @@ struct AttendanceCheckView: View {
             }
 
             Section(String.localized("attendance.members")) {
-                if members.isEmpty {
+                if groupMembers.isEmpty {
                     Text(String.localized("attendance.noMembers.description"))
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(members) { swimmer in
+                    ForEach(groupMembers) { member in
                         AttendanceRowView(
-                            swimmer: swimmer,
-                            status: attendanceStates[swimmer.id] ?? .absent,
+                            member: member,
+                            status: attendanceStates[member.id] ?? .absent,
                             onStatusChange: { newStatus in
-                                attendanceStates[swimmer.id] = newStatus
-                                saveAttendance(for: swimmer, status: newStatus)
+                                attendanceStates[member.id] = newStatus
+                                saveAttendance(for: member, status: newStatus)
                             }
                         )
                     }
