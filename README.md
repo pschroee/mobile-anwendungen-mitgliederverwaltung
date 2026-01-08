@@ -2,6 +2,18 @@
 
 iOS App für Sportvereins-Mitgliederverwaltung mit Offline-First Synchronisation und domänenbewusster Konfliktauflösung.
 
+## Status
+
+✅ **Firebase Migration abgeschlossen** - SwiftData wurde vollständig durch Firebase/Firestore ersetzt.
+
+| Komponente | Status |
+|------------|--------|
+| Firebase Auth | ✅ Implementiert |
+| Firestore Persistence | ✅ Implementiert |
+| CRDT Konfliktauflösung | ✅ Implementiert |
+| Cloud Functions | ⏳ Bereit (Deploy erfordert Blaze Plan) |
+| Offline-First Sync | ✅ Implementiert |
+
 ## Verwendete Services & Technologien
 
 ### Firebase Services
@@ -16,10 +28,10 @@ iOS App für Sportvereins-Mitgliederverwaltung mit Offline-First Synchronisation
 
 | Strategie | Datentyp | Beschreibung |
 |-----------|----------|--------------|
-| **LWW-Register CRDT** | Attendance.status | Last-Write-Wins mit Vektor-Timestamps |
+| **LWW-Register CRDT** | Attendance.status | Last-Write-Wins mit Timestamp + deviceId Tiebreaker |
 | **G-Set CRDT** | Attendance.history, TrainingSession.notes | Append-Only, konfliktfrei |
-| **OR-Set CRDT** | GroupMembership, Coach.assignedGroups | Add/Remove mit Add-wins Semantik |
-| **Simple LWW** | Member, Group, Coach, TrainingSchedule | Firestore-Timestamps |
+| **OR-Set CRDT** | GroupMembership | Add/Remove mit Add-wins Semantik |
+| **Simple LWW** | Member, Coach, TrainingGroup, TrainingSchedule | Firestore-Timestamps |
 
 ### iOS Technologien
 
@@ -27,19 +39,36 @@ iOS App für Sportvereins-Mitgliederverwaltung mit Offline-First Synchronisation
 |-------------|------------|
 | **SwiftUI** | UI Framework |
 | **Firebase iOS SDK** | Firestore, Auth Integration |
-| **Swift Concurrency** | async/await für Firebase-Operationen |
+| **Swift Concurrency** | async/await, AsyncStream für Firebase-Operationen |
 
 ## Architektur
 
 ```
-┌─────────────────┐     ┌─────────────────┐
-│    iOS App      │ ←→  │    Firebase     │
-├─────────────────┤     ├─────────────────┤
-│ SwiftUI Views   │     │ Authentication  │
-│ FirebaseService │     │ Firestore       │
-│ SyncService     │     │ Cloud Functions │
-│ AuthService     │     │                 │
-└─────────────────┘     └─────────────────┘
+┌─────────────────────┐     ┌─────────────────┐
+│      iOS App        │ ←→  │    Firebase     │
+├─────────────────────┤     ├─────────────────┤
+│ SwiftUI Views       │     │ Authentication  │
+│ FirebaseService     │     │ Firestore       │
+│ SyncService (CRDT)  │     │ Cloud Functions │
+│ AuthService         │     │                 │
+└─────────────────────┘     └─────────────────┘
+```
+
+### Projektstruktur
+
+```
+mitgliederverwaltung/
+├── Models/           # Codable structs mit CRDT-Feldern
+├── Views/            # SwiftUI Views mit Firebase Observers
+├── Services/         # FirebaseService, AuthService, SyncService
+├── CRDT/             # LWWRegister, GSet, ORSet
+├── Extensions/       # String+Localization, Error+Logging
+functions/            # Cloud Functions (TypeScript)
+├── src/
+│   ├── attendance.ts     # LWW Merge
+│   ├── groupMembership.ts # OR-Set Validation
+│   ├── sessionNotes.ts   # G-Set Merge
+│   └── auditLog.ts       # Audit Trail
 ```
 
 ## Setup
@@ -47,25 +76,27 @@ iOS App für Sportvereins-Mitgliederverwaltung mit Offline-First Synchronisation
 ### Voraussetzungen
 
 - Xcode 15+
-- Firebase CLI
+- Firebase CLI (`npm install -g firebase-tools`)
 - Node.js 18+ (für Cloud Functions)
 
 ### Installation
 
-1. Firebase Projekt erstellen
-2. `GoogleService-Info.plist` herunterladen und ins Projekt einfügen
-3. Cloud Functions deployen:
+1. **Firebase Projekt erstellen** auf [console.firebase.google.com](https://console.firebase.google.com)
+2. **Authentication aktivieren** (Email/Password Provider)
+3. **Firestore Database erstellen**
+4. **`GoogleService-Info.plist`** herunterladen und ins Xcode-Projekt einfügen
+5. **Cloud Functions deployen** (erfordert Blaze Plan):
    ```bash
-   cd functions && firebase deploy
+   cd functions && npm install && firebase deploy --only functions
    ```
-4. App bauen:
+6. **App bauen**:
    ```bash
    xcodebuild -project mitgliederverwaltung.xcodeproj \
      -scheme mitgliederverwaltung \
      -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build
    ```
 
-### Tests ausführen
+### Lokale Entwicklung mit Emulator
 
 ```bash
 # Firebase Emulator starten
@@ -76,8 +107,8 @@ xcodebuild test -project mitgliederverwaltung.xcodeproj \
   -scheme mitgliederverwaltung \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 
-# Cloud Functions Tests
-cd functions && npm test
+# Cloud Functions linter
+cd functions && npm run lint
 ```
 
 ## Forschungskontext
@@ -96,4 +127,4 @@ Diese App ist Teil der Forschungsarbeit:
 
 ## Dokumentation
 
-- [Design-Dokument](docs/plans/2026-01-08-firebase-sync-design.md) - Vollständige technische Spezifikation
+- [Firebase Sync Design](docs/plans/2026-01-08-firebase-sync-design.md) - Technische Spezifikation der Sync-Architektur
