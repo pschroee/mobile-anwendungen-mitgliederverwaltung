@@ -96,10 +96,13 @@ struct AttendanceOverviewView: View {
         return sessions
             .filter { session in
                 return session.date >= startOfDay &&
-                       session.date < endOfDay &&
-                       !session.isCancelled
+                       session.date < endOfDay
             }
             .sorted { session1, session2 in
+                // Cancelled sessions at the end
+                if session1.isCancelled != session2.isCancelled {
+                    return !session1.isCancelled
+                }
                 let schedule1 = getSchedule(for: session1)
                 let schedule2 = getSchedule(for: session2)
                 return (schedule1?.startTime ?? Date()) < (schedule2?.startTime ?? Date())
@@ -143,12 +146,15 @@ struct SessionRowView: View {
             if let colorHex = group.colorHex {
                 Circle()
                     .fill(Color(hex: colorHex))
+                    .opacity(session.isCancelled ? 0.4 : 1.0)
                     .frame(width: 12, height: 12)
             }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(group.name)
                     .font(.headline)
+                    .strikethrough(session.isCancelled)
+                    .foregroundStyle(session.isCancelled ? .secondary : .primary)
 
                 Text(schedule.timeRangeFormatted)
                     .font(.caption)
@@ -157,9 +163,15 @@ struct SessionRowView: View {
 
             Spacer()
 
-            Text(String.localized("attendance.notRecorded"))
-                .font(.caption)
-                .foregroundStyle(.orange)
+            if session.isCancelled {
+                Text(String.localized("attendance.cancelled"))
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            } else {
+                Text(String.localized("attendance.notRecorded"))
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
         }
     }
 }
