@@ -9,14 +9,9 @@ import SwiftData
 struct GroupsListView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Group.displayOrder) private var groups: [Group]
-    @Query private var allMemberships: [GroupMembership]
 
     @State private var groupToDelete: Group?
     @State private var showingDeleteConfirmation = false
-
-    private func memberCount(for group: Group) -> Int {
-        allMemberships.filter { $0.group?.id == group.id && $0.endDate == nil }.count
-    }
 
     var body: some View {
         List {
@@ -29,7 +24,7 @@ struct GroupsListView: View {
             } else {
                 ForEach(groups) { group in
                     NavigationLink(value: group) {
-                        GroupRowView(group: group, memberCount: memberCount(for: group))
+                        GroupRowView(group: group, memberCount: group.memberCount)
                     }
                 }
                 .onDelete(perform: deleteGroups)
