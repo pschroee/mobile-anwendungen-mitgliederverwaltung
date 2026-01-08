@@ -98,7 +98,10 @@ struct GroupAttendanceHistoryView: View {
 
     private func attendancesForSession(_ session: TrainingSession) -> [Attendance] {
         guard let sessionId = session.id else { return [] }
-        return attendances.filter { $0.sessionId == sessionId }
+        let deletedMemberIds = Set(members.filter { $0.isDeleted }.compactMap { $0.id })
+        return attendances.filter {
+            $0.sessionId == sessionId && !deletedMemberIds.contains($0.memberId)
+        }
     }
 
     private func scheduleForSession(_ session: TrainingSession) -> TrainingSchedule? {
