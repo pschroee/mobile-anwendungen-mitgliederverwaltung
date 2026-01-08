@@ -1,5 +1,7 @@
-import * as functions from 'firebase-functions';
+import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import * as admin from 'firebase-admin';
+
+const REGION = 'europe-west1';
 
 export interface AuditEntry {
   collection: string;
@@ -40,20 +42,23 @@ export function createAuditEntry(
 
 // Generic audit logger factory
 function createAuditTrigger(collectionName: string) {
-  return functions.firestore
-    .document(`${collectionName}/{docId}`)
-    .onWrite(async (change, context) => {
+  return onDocumentWritten(
+    {
+      document: `${collectionName}/{docId}`,
+      region: REGION,
+    },
+    async (event) => {
       const db = admin.firestore();
 
-      const before = change.before.data();
-      const after = change.after.data();
+      const before = event.data?.before.data();
+      const after = event.data?.after.data();
 
       // Extract coachId from the document if available
       const coachId = after?.lwwCoachId || after?.coachId || before?.lwwCoachId || null;
 
       const entry: AuditEntry = {
         collection: collectionName,
-        documentId: context.params.docId,
+        documentId: event.params.docId,
         before: before || null,
         after: after || null,
         coachId,
@@ -64,7 +69,8 @@ function createAuditTrigger(collectionName: string) {
       await db.collection('audit_logs').add(entry);
 
       return null;
-    });
+    }
+  );
 }
 
 // Export audit triggers for each collection

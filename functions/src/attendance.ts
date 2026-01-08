@@ -1,5 +1,7 @@
-import * as functions from 'firebase-functions';
+import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import * as admin from 'firebase-admin';
+
+const REGION = 'europe-west1';
 
 interface LWWValue {
   status: string;
@@ -54,11 +56,14 @@ export function detectConflict(
   return timeDiff < fiveMinutes;
 }
 
-export const onAttendanceWrite = functions.firestore
-  .document('attendances/{attendanceId}')
-  .onWrite(async (change, context) => {
-    const before = change.before.data() as AttendanceData | undefined;
-    const after = change.after.data() as AttendanceData | undefined;
+export const onAttendanceWrite = onDocumentWritten(
+  {
+    document: 'attendances/{attendanceId}',
+    region: REGION,
+  },
+  async (event) => {
+    const before = event.data?.before.data() as AttendanceData | undefined;
+    const after = event.data?.after.data() as AttendanceData | undefined;
 
     if (!after) {
       // Document was deleted
@@ -87,7 +92,7 @@ export const onAttendanceWrite = functions.firestore
       const db = admin.firestore();
       await db.collection('audit_logs').add({
         type: 'attendance_conflict',
-        documentId: context.params.attendanceId,
+        documentId: event.params.attendanceId,
         before: {
           status: before.status,
           coachId: before.lwwCoachId,
@@ -103,4 +108,5 @@ export const onAttendanceWrite = functions.firestore
     }
 
     return null;
-  });
+  }
+);

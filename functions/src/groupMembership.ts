@@ -1,5 +1,7 @@
-import * as functions from 'firebase-functions';
+import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import * as admin from 'firebase-admin';
+
+const REGION = 'europe-west1';
 
 export interface ORSetElement {
   value: string;
@@ -34,10 +36,13 @@ export function mergeORSet(local: ORSetElement[], remote: ORSetElement[]): ORSet
   return Array.from(merged.values());
 }
 
-export const validateGroupMembership = functions.firestore
-  .document('groupMemberships/{membershipId}')
-  .onWrite(async (change) => {
-    const after = change.after.data();
+export const validateGroupMembership = onDocumentWritten(
+  {
+    document: 'groupMemberships/{membershipId}',
+    region: REGION,
+  },
+  async (event) => {
+    const after = event.data?.after.data();
 
     if (!after) {
       return null; // Deleted
@@ -85,4 +90,5 @@ export const validateGroupMembership = functions.firestore
     }
 
     return null;
-  });
+  }
+);

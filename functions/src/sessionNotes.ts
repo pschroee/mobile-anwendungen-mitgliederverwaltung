@@ -1,4 +1,6 @@
-import * as functions from 'firebase-functions';
+import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
+
+const REGION = 'europe-west1';
 
 export interface SessionNote {
   id: string;
@@ -23,11 +25,18 @@ export function mergeNotes(local: SessionNote[], remote: SessionNote[]): Session
   return Array.from(merged.values());
 }
 
-export const mergeSessionNotes = functions.firestore
-  .document('trainingSessions/{sessionId}')
-  .onUpdate(async (change) => {
-    const before = change.before.data();
-    const after = change.after.data();
+export const mergeSessionNotes = onDocumentUpdated(
+  {
+    document: 'trainingSessions/{sessionId}',
+    region: REGION,
+  },
+  async (event) => {
+    const before = event.data?.before.data();
+    const after = event.data?.after.data();
+
+    if (!before || !after) {
+      return null;
+    }
 
     const beforeNotes: SessionNote[] = before.notes || [];
     const afterNotes: SessionNote[] = after.notes || [];
@@ -42,8 +51,9 @@ export const mergeSessionNotes = functions.firestore
 
     // Only update if merge produced different result
     if (mergedNotes.length !== afterNotes.length) {
-      await change.after.ref.update({ notes: mergedNotes });
+      await event.data?.after.ref.update({ notes: mergedNotes });
     }
 
     return null;
-  });
+  }
+);
