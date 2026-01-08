@@ -42,7 +42,9 @@ enum CoachActiveFilter: String, CaseIterable {
 struct CoachesListView: View {
     @State private var authService = AuthService.shared
     @State private var coaches: [Coach] = []
+    @State private var groups: [TrainingGroup] = []
     @State private var observeTask: Task<Void, Never>?
+    @State private var groupsTask: Task<Void, Never>?
 
     @State private var showingAddCoach = false
     @State private var coachToDelete: Coach?
@@ -128,9 +130,15 @@ struct CoachesListView: View {
                         coaches = updatedCoaches
                     }
                 }
+                groupsTask = Task {
+                    for await updatedGroups in FirebaseService.shared.observeGroups() {
+                        groups = updatedGroups
+                    }
+                }
             }
             .onDisappear {
                 observeTask?.cancel()
+                groupsTask?.cancel()
             }
     }
 
@@ -168,7 +176,7 @@ struct CoachesListView: View {
                 NavigationLink {
                     CoachAccountDetailView(coachId: coach.id ?? "")
                 } label: {
-                    CoachRowView(coach: coach, isCurrentUser: isCurrent)
+                    CoachRowView(coach: coach, isCurrentUser: isCurrent, groups: groups)
                 }
             }
             .onDelete(perform: deleteCoaches)
@@ -261,9 +269,18 @@ struct CoachesFilterSheet: View {
 struct CoachRowView: View {
     let coach: Coach
     let isCurrentUser: Bool
+    let groups: [TrainingGroup]
 
     private var hasAccount: Bool {
         coach.email != nil && !coach.email!.isEmpty
+    }
+
+    private var assignedGroupNames: String {
+        coach.assignedGroupIds
+            .compactMap { groupId in
+                groups.first { $0.id == groupId }?.name
+            }
+            .joined(separator: ", ")
     }
 
     var body: some View {
@@ -287,8 +304,8 @@ struct CoachRowView: View {
                     }
                 }
 
-                if !coach.assignedGroupIds.isEmpty {
-                    Text(coach.assignedGroupIds.joined(separator: ", "))
+                if !assignedGroupNames.isEmpty {
+                    Text(assignedGroupNames)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
