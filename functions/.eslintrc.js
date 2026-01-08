@@ -17,6 +17,7 @@ module.exports = {
     "/lib/**/*",
     "/node_modules/**/*",
     "jest.config.js",
+    ".eslintrc.js",
   ],
   plugins: [
     "@typescript-eslint",

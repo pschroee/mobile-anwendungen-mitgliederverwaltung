@@ -36,7 +36,7 @@ export function mergeORSet(local: ORSetElement[], remote: ORSetElement[]): ORSet
 
 export const validateGroupMembership = functions.firestore
   .document('groupMemberships/{membershipId}')
-  .onWrite(async (change, context) => {
+  .onWrite(async (change) => {
     const after = change.after.data();
 
     if (!after) {
