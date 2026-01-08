@@ -184,13 +184,13 @@ struct AttendanceCheckView: View {
 }
 
 struct AttendanceRowView: View {
-    let swimmer: Swimmer
+    let member: Member
     let status: AttendanceStatus
     let onStatusChange: (AttendanceStatus) -> Void
 
     var body: some View {
         HStack {
-            Text(swimmer.fullName)
+            Text(member.fullName)
 
             Spacer()
 
