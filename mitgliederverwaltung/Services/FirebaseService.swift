@@ -171,6 +171,7 @@ class FirebaseService {
     // MARK: - Coaches (additional)
     func getCoach(byId id: String) async throws -> Coach? {
         let doc = try await db.collection("coaches").document(id).getDocument()
+        guard doc.exists else { return nil }
         return try doc.data(as: Coach.self)
     }
 
