@@ -25,18 +25,25 @@ class AuthService {
     static let shared = AuthService()
 
     var isAuthenticated: Bool = false
-    var currentCoachId: String?
     var currentUser: User?
+    var currentCoach: Coach?
 
     private var authStateListener: AuthStateDidChangeListenerHandle?
 
     private init() {}
+
+    var currentCoachId: String? {
+        currentUser?.uid
+    }
 
     func login(email: String, password: String) async throws {
         do {
             let result = try await Auth.auth().signIn(withEmail: email, password: password)
             currentUser = result.user
             isAuthenticated = true
+
+            // Load or create coach document
+            await loadOrCreateCoach()
         } catch let error as NSError {
             switch error.code {
             case AuthErrorCode.wrongPassword.rawValue, AuthErrorCode.invalidEmail.rawValue:
@@ -56,7 +63,7 @@ class AuthService {
     func logout() throws {
         try Auth.auth().signOut()
         currentUser = nil
-        currentCoachId = nil
+        currentCoach = nil
         isAuthenticated = false
     }
 
@@ -65,7 +72,44 @@ class AuthService {
             Task { @MainActor in
                 self?.currentUser = user
                 self?.isAuthenticated = user != nil
+                if user != nil {
+                    await self?.loadOrCreateCoach()
+                } else {
+                    self?.currentCoach = nil
+                }
             }
         }
+    }
+
+    private func loadOrCreateCoach() async {
+        guard let uid = currentUser?.uid, let email = currentUser?.email else { return }
+
+        do {
+            if let coach = try await FirebaseService.shared.getCoach(byId: uid) {
+                currentCoach = coach
+            } else {
+                // Create new coach with isOnboarded = false
+                let newCoach = Coach(
+                    id: uid,
+                    email: email,
+                    isOnboarded: false
+                )
+                try await FirebaseService.shared.saveCoach(newCoach)
+                currentCoach = newCoach
+            }
+        } catch {
+            print("Error loading/creating coach: \(error)")
+        }
+    }
+
+    func completeOnboarding(firstName: String, lastName: String) async throws {
+        guard var coach = currentCoach else {
+            throw AuthError.unknown(NSError(domain: "AuthService", code: -1, userInfo: [NSLocalizedDescriptionKey: "No coach loaded"]))
+        }
+        coach.firstName = firstName
+        coach.lastName = lastName
+        coach.isOnboarded = true
+        try await FirebaseService.shared.saveCoach(coach)
+        currentCoach = coach
     }
 }
