@@ -4,17 +4,24 @@
 //
 
 import SwiftUI
-import SwiftData
 
 struct GroupAttendanceHistoryView: View {
-    let group: Group
+    let group: TrainingGroup
+
+    @State private var sessions: [TrainingSession] = []
+    @State private var schedules: [TrainingSchedule] = []
+    @State private var attendances: [Attendance] = []
+    @State private var memberCount: Int = 0
+    @State private var observeTasks: [Task<Void, Never>] = []
+
+    private let firebaseService = FirebaseService.shared
 
     private var allSessions: [TrainingSession] {
-        var sessions: [TrainingSession] = []
-        for schedule in group.trainingSchedules {
-            sessions.append(contentsOf: schedule.sessions)
-        }
-        return sessions.sorted { $0.date > $1.date }
+        // Filter sessions by schedules that belong to this group
+        let groupScheduleIds = schedules.filter { $0.groupId == group.id }.compactMap { $0.id }
+        return sessions
+            .filter { groupScheduleIds.contains($0.scheduleId) }
+            .sorted { $0.date > $1.date }
     }
 
     private var pastSessions: [TrainingSession] {
@@ -31,11 +38,16 @@ struct GroupAttendanceHistoryView: View {
         List {
             if !upcomingSessions.isEmpty {
                 Section(String.localized("attendance.upcoming")) {
-                    ForEach(upcomingSessions.prefix(5)) { session in
+                    ForEach(upcomingSessions.prefix(5), id: \.id) { session in
                         NavigationLink {
-                            AttendanceCheckView(session: session)
+                            AttendanceCheckView(sessionId: session.id ?? "")
                         } label: {
-                            HistorySessionRow(session: session, memberCount: group.memberCount)
+                            HistorySessionRow(
+                                session: session,
+                                memberCount: memberCount,
+                                attendances: attendancesForSession(session),
+                                schedule: scheduleForSession(session)
+                            )
                         }
                     }
                 }
@@ -43,11 +55,16 @@ struct GroupAttendanceHistoryView: View {
 
             if !pastSessions.isEmpty {
                 Section(String.localized("attendance.history")) {
-                    ForEach(pastSessions) { session in
+                    ForEach(pastSessions, id: \.id) { session in
                         NavigationLink {
-                            AttendanceCheckView(session: session)
+                            AttendanceCheckView(sessionId: session.id ?? "")
                         } label: {
-                            HistorySessionRow(session: session, memberCount: group.memberCount)
+                            HistorySessionRow(
+                                session: session,
+                                memberCount: memberCount,
+                                attendances: attendancesForSession(session),
+                                schedule: scheduleForSession(session)
+                            )
                         }
                     }
                 }
@@ -62,19 +79,84 @@ struct GroupAttendanceHistoryView: View {
             }
         }
         .navigationTitle(group.name)
+        .task {
+            await observeData()
+        }
+        .onDisappear {
+            observeTasks.forEach { $0.cancel() }
+        }
+    }
+
+    private func attendancesForSession(_ session: TrainingSession) -> [Attendance] {
+        guard let sessionId = session.id else { return [] }
+        return attendances.filter { $0.sessionId == sessionId }
+    }
+
+    private func scheduleForSession(_ session: TrainingSession) -> TrainingSchedule? {
+        schedules.first { $0.id == session.scheduleId }
+    }
+
+    private func observeData() async {
+        // Cancel and clear existing tasks before starting new ones
+        observeTasks.forEach { $0.cancel() }
+        observeTasks.removeAll()
+
+        // Observe sessions
+        let sessionsTask = Task {
+            for await sessionList in firebaseService.observeTrainingSessions() {
+                await MainActor.run {
+                    sessions = sessionList
+                }
+            }
+        }
+        observeTasks.append(sessionsTask)
+
+        // Observe schedules
+        let schedulesTask = Task {
+            for await scheduleList in firebaseService.observeSchedules() {
+                await MainActor.run {
+                    schedules = scheduleList
+                }
+            }
+        }
+        observeTasks.append(schedulesTask)
+
+        // Observe all attendances
+        let attendancesTask = Task {
+            for await attendanceList in firebaseService.observeAllAttendances() {
+                await MainActor.run {
+                    attendances = attendanceList
+                }
+            }
+        }
+        observeTasks.append(attendancesTask)
+
+        // Observe group memberships to get member count
+        if let groupId = group.id {
+            let membershipsTask = Task {
+                for await memberships in firebaseService.observeGroupMemberships(groupId: groupId) {
+                    await MainActor.run {
+                        memberCount = memberships.filter { $0.isActive }.count
+                    }
+                }
+            }
+            observeTasks.append(membershipsTask)
+        }
     }
 }
 
 struct HistorySessionRow: View {
     let session: TrainingSession
     let memberCount: Int
+    let attendances: [Attendance]
+    let schedule: TrainingSchedule?
 
     private var presentCount: Int {
-        session.attendanceRecords.filter { $0.status == .present || $0.status == .late }.count
+        attendances.filter { $0.status == .present || $0.status == .late }.count
     }
 
     private var hasAttendance: Bool {
-        !session.attendanceRecords.isEmpty
+        !attendances.isEmpty
     }
 
     var body: some View {
@@ -83,7 +165,7 @@ struct HistorySessionRow: View {
                 Text(session.date, style: .date)
                     .font(.subheadline)
 
-                if let schedule = session.schedule {
+                if let schedule = schedule {
                     Text(schedule.dayOfWeekName)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -115,6 +197,6 @@ struct HistorySessionRow: View {
 
 #Preview {
     NavigationStack {
-        GroupAttendanceHistoryView(group: Group(name: "Gold"))
+        GroupAttendanceHistoryView(group: TrainingGroup(name: "Gold"))
     }
 }

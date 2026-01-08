@@ -7,6 +7,7 @@ import SwiftUI
 
 struct MemberRowView: View {
     let member: Member
+    var groupName: String?
 
     var body: some View {
         HStack {
@@ -21,8 +22,8 @@ struct MemberRowView: View {
                             .foregroundStyle(.secondary)
                     }
 
-                    if let group = member.currentGroup {
-                        Text(group.name)
+                    if let groupName {
+                        Text(groupName)
                             .font(.caption)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
@@ -40,7 +41,7 @@ struct MemberRowView: View {
 
 #Preview {
     List {
-        MemberRowView(member: Member(firstName: "Max", lastName: "Mustermann", gender: .male))
-        MemberRowView(member: Member(firstName: "Anna", lastName: "Schmidt", gender: .female))
+        MemberRowView(member: Member(firstName: "Max", lastName: "Mustermann", gender: .male, birthDate: Date()))
+        MemberRowView(member: Member(firstName: "Anna", lastName: "Schmidt", gender: .female, birthDate: Date()), groupName: "Gold")
     }
 }

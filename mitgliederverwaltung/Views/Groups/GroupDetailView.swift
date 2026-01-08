@@ -4,28 +4,46 @@
 //
 
 import SwiftUI
-import SwiftData
 
 struct GroupDetailView: View {
-    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    let group: Group
+    let groupId: String
+
+    @State private var group: TrainingGroup?
+    @State private var memberships: [GroupMembership] = []
+    @State private var members: [Member] = []
+    @State private var schedules: [TrainingSchedule] = []
+    @State private var sessions: [TrainingSession] = []
+    @State private var coaches: [Coach] = []
+    @State private var attendances: [Attendance] = []
+
     @State private var showingAddSchedule = false
     @State private var showAllSchedules = false
     @State private var showingDeleteConfirmation = false
-    @Query private var allMemberships: [GroupMembership]
-    @Query private var allSessions: [TrainingSession]
+    @State private var isLoading = true
+    @State private var observeTasks: [Task<Void, Never>] = []
 
     private var currentMembers: [Member] {
-        allMemberships
-            .filter { $0.group?.id == group.id && $0.endDate == nil }
-            .compactMap { $0.member }
+        let activeMemberIds = memberships
+            .filter { $0.groupId == groupId && !$0.orsetRemoved && $0.endDate == nil }
+            .map { $0.memberId }
+        return members
+            .filter { activeMemberIds.contains($0.id ?? "") }
             .sorted { $0.lastName < $1.lastName }
+    }
+
+    private var groupCoaches: [Coach] {
+        coaches.filter { coach in
+            guard let coachId = coach.id else { return false }
+            return coach.assignedGroupIds.contains(groupId) &&
+                   !coach.assignedGroupsTombstones.contains(groupId)
+        }
     }
 
     private var filteredSchedules: [TrainingSchedule] {
         let today = Calendar.current.startOfDay(for: Date())
-        return group.trainingSchedules
+        return schedules
+            .filter { $0.groupId == groupId }
             .filter { schedule in
                 if showAllSchedules {
                     return true
@@ -40,99 +58,118 @@ struct GroupDetailView: View {
 
     private var upcomingSessions: [TrainingSession] {
         let today = Calendar.current.startOfDay(for: Date())
-        return allSessions
-            .filter { $0.group?.id == group.id && $0.date >= today && !$0.isCancelled }
+        let groupScheduleIds = schedules.filter { $0.groupId == groupId }.compactMap { $0.id }
+        return sessions
+            .filter { groupScheduleIds.contains($0.scheduleId) && $0.date >= today && !$0.isCancelled }
             .sorted { $0.date < $1.date }
+    }
+
+    private func getSchedule(for session: TrainingSession) -> TrainingSchedule? {
+        schedules.first { $0.id == session.scheduleId }
+    }
+
+    private func hasAttendanceRecords(for session: TrainingSession) -> Bool {
+        guard let sessionId = session.id else { return false }
+        return attendances.contains { $0.sessionId == sessionId }
     }
 
     var body: some View {
         List {
-            Section(String.localized("group.info")) {
-                NavigationLink {
-                    GroupFormView(group: group)
-                } label: {
-                    HStack {
-                        Text(String.localized("group.name"))
-                        Spacer()
-                        if let colorHex = group.colorHex {
-                            Circle()
-                                .fill(Color(hex: colorHex))
-                                .frame(width: 16, height: 16)
+            if let group {
+                Section(String.localized("group.info")) {
+                    NavigationLink {
+                        GroupFormView(groupId: groupId)
+                    } label: {
+                        HStack {
+                            Text(String.localized("group.name"))
+                            Spacer()
+                            if let colorHex = group.colorHex {
+                                Circle()
+                                    .fill(Color(hex: colorHex))
+                                    .frame(width: 16, height: 16)
+                            }
+                            Text(group.name)
+                                .foregroundStyle(.secondary)
                         }
-                        Text(group.name)
+                    }
+                    NavigationLink {
+                        MembersListView(initialGroupFilter: groupId)
+                    } label: {
+                        LabeledContent(String.localized("group.members"), value: "\(currentMembers.count)")
+                    }
+                }
+
+                if !groupCoaches.isEmpty {
+                    Section(String.localized("group.coaches")) {
+                        ForEach(groupCoaches) { coach in
+                            Text(coach.fullName)
+                        }
+                    }
+                }
+
+                Section {
+                    if filteredSchedules.isEmpty {
+                        Text(String.localized("schedule.empty"))
                             .foregroundStyle(.secondary)
+                    } else {
+                        Toggle(String.localized("schedule.showAll"), isOn: $showAllSchedules)
+
+                        ForEach(filteredSchedules) { schedule in
+                            ScheduleRowView(schedule: schedule, groupId: groupId)
+                        }
+                        .onDelete(perform: deleteSchedules)
                     }
-                }
-                NavigationLink {
-                    MembersListView(initialGroupFilter: group.id)
-                } label: {
-                    LabeledContent(String.localized("group.members"), value: "\(currentMembers.count)")
-                }
-            }
 
-            if !group.coaches.isEmpty {
-                Section(String.localized("group.coaches")) {
-                    ForEach(group.coaches) { coach in
-                        Text(coach.fullName)
+                    Button {
+                        showingAddSchedule = true
+                    } label: {
+                        Label(String.localized("schedule.add"), systemImage: "plus.circle")
                     }
-                }
-            }
-
-            Section {
-                if group.trainingSchedules.isEmpty {
-                    Text(String.localized("schedule.empty"))
-                        .foregroundStyle(.secondary)
-                } else {
-                    Toggle(String.localized("schedule.showAll"), isOn: $showAllSchedules)
-
-                    ForEach(filteredSchedules) { schedule in
-                        ScheduleRowView(schedule: schedule, group: group)
-                    }
-                    .onDelete(perform: deleteSchedules)
+                } header: {
+                    Text(String.localized("group.schedule"))
                 }
 
-                Button {
-                    showingAddSchedule = true
-                } label: {
-                    Label(String.localized("schedule.add"), systemImage: "plus.circle")
-                }
-            } header: {
-                Text(String.localized("group.schedule"))
-            }
-
-            if !upcomingSessions.isEmpty {
-                Section(String.localized("attendance.upcoming")) {
-                    ForEach(upcomingSessions.prefix(5)) { session in
-                        NavigationLink {
-                            AttendanceCheckView(session: session)
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(session.date, style: .date)
-                                        .font(.subheadline)
-                                    if let schedule = session.schedule {
-                                        Text(schedule.timeRangeFormatted)
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
+                if !upcomingSessions.isEmpty {
+                    Section(String.localized("attendance.upcoming")) {
+                        ForEach(upcomingSessions.prefix(5)) { session in
+                            NavigationLink {
+                                AttendanceCheckView(sessionId: session.id ?? "")
+                            } label: {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(session.date, style: .date)
+                                            .font(.subheadline)
+                                        if let schedule = getSchedule(for: session) {
+                                            Text(schedule.timeRangeFormatted)
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
                                     }
-                                }
-                                Spacer()
-                                if !session.attendanceRecords.isEmpty {
-                                    Image(systemName: "checkmark.circle.fill")
-                                        .foregroundStyle(.green)
-                                } else {
-                                    Text(String.localized("attendance.notRecorded"))
-                                        .font(.caption)
-                                        .foregroundStyle(.orange)
+                                    Spacer()
+                                    if hasAttendanceRecords(for: session) {
+                                        Image(systemName: "checkmark.circle.fill")
+                                            .foregroundStyle(.green)
+                                    } else {
+                                        Text(String.localized("attendance.notRecorded"))
+                                            .font(.caption)
+                                            .foregroundStyle(.orange)
+                                    }
                                 }
                             }
                         }
                     }
                 }
+            } else if isLoading {
+                Section {
+                    HStack {
+                        Spacer()
+                        ProgressView()
+                        Spacer()
+                    }
+                }
             }
-
         }
-        .navigationTitle(group.name)
+        .navigationTitle(group?.name ?? "")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -149,32 +186,119 @@ struct GroupDetailView: View {
         ) {
             Button(String.localized("cancel"), role: .cancel) {}
             Button(String.localized("delete"), role: .destructive) {
-                modelContext.delete(group)
-                try? modelContext.save()
-                dismiss()
+                if let group {
+                    Task {
+                        try? await FirebaseService.shared.deleteGroup(group)
+                        dismiss()
+                    }
+                }
             }
         } message: {
-            Text(String.localized("delete.group.message %@", group.name))
-        }
-        .navigationDestination(for: Member.self) { member in
-            MemberFormView(member: member)
+            Text(String.localized("delete.group.message %@", group?.name ?? ""))
         }
         .sheet(isPresented: $showingAddSchedule) {
-            TrainingScheduleFormView(group: group)
+            TrainingScheduleFormView(groupId: groupId)
         }
+        .task {
+            await loadData()
+        }
+        .onDisappear {
+            observeTasks.forEach { $0.cancel() }
+        }
+    }
+
+    private func loadData() async {
+        // Cancel and clear existing tasks before starting new ones
+        observeTasks.forEach { $0.cancel() }
+        observeTasks.removeAll()
+
+        isLoading = true
+
+        // Load group
+        let groupTask = Task {
+            if let loadedGroup = try? await FirebaseService.shared.getGroup(byId: groupId) {
+                await MainActor.run {
+                    group = loadedGroup
+                    isLoading = false
+                }
+            }
+        }
+        observeTasks.append(groupTask)
+
+        // Observe memberships for this group
+        let membershipsTask = Task {
+            for await updatedMemberships in FirebaseService.shared.observeGroupMemberships(groupId: groupId) {
+                await MainActor.run {
+                    memberships = updatedMemberships
+                }
+            }
+        }
+        observeTasks.append(membershipsTask)
+
+        // Observe all members
+        let membersTask = Task {
+            for await updatedMembers in FirebaseService.shared.observeMembers() {
+                await MainActor.run {
+                    members = updatedMembers
+                }
+            }
+        }
+        observeTasks.append(membersTask)
+
+        // Observe schedules
+        let schedulesTask = Task {
+            for await updatedSchedules in FirebaseService.shared.observeSchedules() {
+                await MainActor.run {
+                    schedules = updatedSchedules.filter { $0.groupId == groupId }
+                }
+            }
+        }
+        observeTasks.append(schedulesTask)
+
+        // Observe sessions
+        let sessionsTask = Task {
+            for await updatedSessions in FirebaseService.shared.observeTrainingSessions() {
+                await MainActor.run {
+                    sessions = updatedSessions
+                }
+            }
+        }
+        observeTasks.append(sessionsTask)
+
+        // Observe coaches
+        let coachesTask = Task {
+            for await updatedCoaches in FirebaseService.shared.observeCoaches() {
+                await MainActor.run {
+                    coaches = updatedCoaches
+                }
+            }
+        }
+        observeTasks.append(coachesTask)
+
+        // Observe all attendances (for checking if sessions have records)
+        let attendancesTask = Task {
+            for await updatedAttendances in FirebaseService.shared.observeAllAttendances() {
+                await MainActor.run {
+                    attendances = updatedAttendances
+                }
+            }
+        }
+        observeTasks.append(attendancesTask)
     }
 
     private func deleteSchedules(at offsets: IndexSet) {
         for index in offsets {
             let schedule = filteredSchedules[index]
-            modelContext.delete(schedule)
+            Task {
+                try? await FirebaseService.shared.deleteSchedule(schedule)
+            }
         }
     }
 }
 
 struct ScheduleRowView: View {
     let schedule: TrainingSchedule
-    let group: Group
+    let groupId: String
     @State private var showingEditSheet = false
 
     var body: some View {
@@ -204,14 +328,13 @@ struct ScheduleRowView: View {
             }
         }
         .sheet(isPresented: $showingEditSheet) {
-            TrainingScheduleFormView(group: group, schedule: schedule)
+            TrainingScheduleFormView(groupId: groupId, schedule: schedule)
         }
     }
 }
 
 #Preview {
     NavigationStack {
-        GroupDetailView(group: Group(name: "Gold", displayOrder: 1, colorHex: "#FFD700"))
+        GroupDetailView(groupId: "preview-group-id")
     }
-    .modelContainer(for: [Group.self, TrainingSchedule.self], inMemory: true)
 }

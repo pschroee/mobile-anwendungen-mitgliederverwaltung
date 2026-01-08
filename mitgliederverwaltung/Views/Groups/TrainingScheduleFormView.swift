@@ -4,13 +4,11 @@
 //
 
 import SwiftUI
-import SwiftData
 
 struct TrainingScheduleFormView: View {
-    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
-    let group: Group
+    let groupId: String
     var schedule: TrainingSchedule?
 
     @State private var currentSchedule: TrainingSchedule?
@@ -115,9 +113,12 @@ struct TrainingScheduleFormView: View {
                 Button(String.localized("cancel"), role: .cancel) {}
                 Button(String.localized("delete"), role: .destructive) {
                     if let currentSchedule {
-                        modelContext.delete(currentSchedule)
-                        try? modelContext.save()
-                        dismiss()
+                        Task {
+                            try? await FirebaseService.shared.deleteSchedule(currentSchedule)
+                            await MainActor.run {
+                                dismiss()
+                            }
+                        }
                     }
                 }
             } message: {
@@ -146,36 +147,36 @@ struct TrainingScheduleFormView: View {
     }
 
     private func saveChanges() {
-        guard let currentSchedule else { return }
-        currentSchedule.dayOfWeek = selectedDayOfWeek
-        currentSchedule.startTime = startTime
-        currentSchedule.endTime = endTime
-        currentSchedule.validFrom = validFrom
-        currentSchedule.validUntil = hasEndDate ? validUntil : nil
-        try? modelContext.save()
+        guard var updatedSchedule = currentSchedule else { return }
+        updatedSchedule.dayOfWeek = selectedDayOfWeek
+        updatedSchedule.startTime = startTime
+        updatedSchedule.endTime = endTime
+        updatedSchedule.validFrom = validFrom
+        updatedSchedule.validUntil = hasEndDate ? validUntil : nil
+        currentSchedule = updatedSchedule
+        Task {
+            try? await FirebaseService.shared.saveSchedule(updatedSchedule)
+        }
     }
 
     private func createNewSchedule() {
         let newSchedule = TrainingSchedule(
-            group: group,
+            groupId: groupId,
             dayOfWeek: selectedDayOfWeek,
             startTime: startTime,
             endTime: endTime,
             validFrom: validFrom,
             validUntil: hasEndDate ? validUntil : nil
         )
-        modelContext.insert(newSchedule)
-        try? modelContext.save()
-
-        // Generate sessions for the new schedule
-        let service = SessionGeneratorService(modelContext: modelContext)
-        service.generateUpcomingSessions(weeksAhead: 8)
-
-        dismiss()
+        Task {
+            try? await FirebaseService.shared.saveSchedule(newSchedule)
+            await MainActor.run {
+                dismiss()
+            }
+        }
     }
 }
 
 #Preview {
-    TrainingScheduleFormView(group: Group(name: "Gold"))
-        .modelContainer(for: [Group.self, TrainingSchedule.self], inMemory: true)
+    TrainingScheduleFormView(groupId: "preview-group-id")
 }

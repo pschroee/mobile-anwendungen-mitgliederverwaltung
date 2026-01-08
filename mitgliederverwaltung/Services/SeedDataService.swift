@@ -4,15 +4,12 @@
 //
 
 import Foundation
-import SwiftData
 
 @MainActor
 final class SeedDataService {
-    private let modelContext: ModelContext
+    static let shared = SeedDataService()
 
-    init(modelContext: ModelContext) {
-        self.modelContext = modelContext
-    }
+    private init() {}
 
     func seedInitialDataIfNeeded() {
         // App startet ohne Seed-Daten

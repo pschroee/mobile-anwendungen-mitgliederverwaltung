@@ -4,14 +4,15 @@
 //
 
 import SwiftUI
-import SwiftData
 
 struct CoachAccountFormView: View {
-    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    @Query(sort: \Group.displayOrder) private var groups: [Group]
 
-    var coach: Coach?
+    var coachId: String?
+
+    @State private var coach: Coach?
+    @State private var groups: [TrainingGroup] = []
+    @State private var isLoading = true
 
     @State private var firstName = ""
     @State private var lastName = ""
@@ -19,12 +20,12 @@ struct CoachAccountFormView: View {
     @State private var phone = ""
     @State private var isAdmin = false
     @State private var isActive = true
-    @State private var selectedGroupIds: Set<UUID> = []
+    @State private var selectedGroupIds: Set<String> = []
 
     @State private var showEmailError = false
 
     private var isEditing: Bool {
-        coach != nil
+        coachId != nil
     }
 
     private var hasEmail: Bool {
@@ -38,63 +39,74 @@ struct CoachAccountFormView: View {
 
     var body: some View {
         Form {
-            Section(String.localized("coach.personalInfo")) {
-                TextField(String.localized("coach.firstName"), text: $firstName)
-                TextField(String.localized("coach.lastName"), text: $lastName)
-            }
-
-            Section(String.localized("coach.contactInfo")) {
-                TextField(String.localized("coach.email"), text: $email)
-                    .textContentType(.emailAddress)
-                    .keyboardType(.emailAddress)
-                    .autocapitalization(.none)
-
-                if showEmailError && hasEmail && !isValidEmail {
-                    Text(String.localized("coachManagement.invalidEmail"))
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                }
-
-                TextField(String.localized("coach.phone"), text: $phone)
-                    .textContentType(.telephoneNumber)
-                    .keyboardType(.phonePad)
-            }
-
-            // Account Settings nur anzeigen wenn E-Mail eingegeben wurde
-            if hasEmail {
-                Section(String.localized("coachManagement.accountSettings")) {
-                    Toggle(String.localized("coachManagement.isAdmin"), isOn: $isAdmin)
-                    Toggle(String.localized("coachManagement.isActive"), isOn: $isActive)
-                }
-
+            if isLoading && isEditing {
                 Section {
-                    Text(String.localized("coachManagement.emailHint"))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    HStack {
+                        Spacer()
+                        ProgressView()
+                        Spacer()
+                    }
                 }
-            }
+            } else {
+                Section(String.localized("coach.personalInfo")) {
+                    TextField(String.localized("coach.firstName"), text: $firstName)
+                    TextField(String.localized("coach.lastName"), text: $lastName)
+                }
 
-            Section(String.localized("coach.assignedGroups")) {
-                ForEach(groups) { group in
-                    Button {
-                        if selectedGroupIds.contains(group.id) {
-                            selectedGroupIds.remove(group.id)
-                        } else {
-                            selectedGroupIds.insert(group.id)
-                        }
-                    } label: {
-                        HStack {
-                            if let colorHex = group.colorHex {
-                                Circle()
-                                    .fill(Color(hex: colorHex))
-                                    .frame(width: 12, height: 12)
-                            }
-                            Text(group.name)
-                                .foregroundStyle(.primary)
-                            Spacer()
-                            if selectedGroupIds.contains(group.id) {
-                                Image(systemName: "checkmark")
-                                    .foregroundStyle(.blue)
+                Section(String.localized("coach.contactInfo")) {
+                    TextField(String.localized("coach.email"), text: $email)
+                        .textContentType(.emailAddress)
+                        .keyboardType(.emailAddress)
+                        .autocapitalization(.none)
+
+                    if showEmailError && hasEmail && !isValidEmail {
+                        Text(String.localized("coachManagement.invalidEmail"))
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                    }
+
+                    TextField(String.localized("coach.phone"), text: $phone)
+                        .textContentType(.telephoneNumber)
+                        .keyboardType(.phonePad)
+                }
+
+                if hasEmail {
+                    Section(String.localized("coachManagement.accountSettings")) {
+                        Toggle(String.localized("coachManagement.isAdmin"), isOn: $isAdmin)
+                        Toggle(String.localized("coachManagement.isActive"), isOn: $isActive)
+                    }
+
+                    Section {
+                        Text(String.localized("coachManagement.emailHint"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                Section(String.localized("coach.assignedGroups")) {
+                    ForEach(groups) { group in
+                        if let groupId = group.id {
+                            Button {
+                                if selectedGroupIds.contains(groupId) {
+                                    selectedGroupIds.remove(groupId)
+                                } else {
+                                    selectedGroupIds.insert(groupId)
+                                }
+                            } label: {
+                                HStack {
+                                    if let colorHex = group.colorHex {
+                                        Circle()
+                                            .fill(Color(hex: colorHex))
+                                            .frame(width: 12, height: 12)
+                                    }
+                                    Text(group.name)
+                                        .foregroundStyle(.primary)
+                                    Spacer()
+                                    if selectedGroupIds.contains(groupId) {
+                                        Image(systemName: "checkmark")
+                                            .foregroundStyle(.blue)
+                                    }
+                                }
                             }
                         }
                     }
@@ -117,53 +129,79 @@ struct CoachAccountFormView: View {
                 .disabled(firstName.isEmpty || lastName.isEmpty || (hasEmail && !isValidEmail))
             }
         }
-        .onAppear {
-            if let coach {
-                firstName = coach.firstName
-                lastName = coach.lastName
-                email = coach.email ?? ""
-                phone = coach.phone ?? ""
-                isAdmin = coach.isAdmin
-                isActive = coach.isActive
-                selectedGroupIds = Set(coach.assignedGroups.map { $0.id })
-            }
+        .task {
+            await loadData()
         }
         .onChange(of: email) { _, _ in
             showEmailError = true
         }
     }
 
-    private func save() {
-        let selectedGroups = groups.filter { selectedGroupIds.contains($0.id) }
+    private func loadData() async {
+        isLoading = true
 
-        if let coach {
-            coach.firstName = firstName
-            coach.lastName = lastName
-            coach.email = email.isEmpty ? nil : email
-            coach.phone = phone.isEmpty ? nil : phone
-            // Account settings nur setzen wenn E-Mail vorhanden
-            if hasEmail {
-                coach.isAdmin = isAdmin
-                coach.isActive = isActive
-            } else {
-                coach.isAdmin = false
-                coach.isActive = true
+        // Load groups
+        Task {
+            for await updatedGroups in FirebaseService.shared.observeGroups() {
+                await MainActor.run {
+                    groups = updatedGroups
+                    isLoading = false
+                }
             }
-            coach.assignedGroups = selectedGroups
-        } else {
-            let newCoach = Coach(
-                firstName: firstName,
-                lastName: lastName,
-                email: email.isEmpty ? nil : email,
-                phone: phone.isEmpty ? nil : phone,
-                isAdmin: hasEmail ? isAdmin : false
-            )
-            newCoach.isActive = hasEmail ? isActive : true
-            newCoach.assignedGroups = selectedGroups
-            modelContext.insert(newCoach)
         }
 
-        dismiss()
+        // Load coach if editing
+        if let coachId {
+            do {
+                if let loadedCoach = try await FirebaseService.shared.getCoach(byId: coachId) {
+                    await MainActor.run {
+                        coach = loadedCoach
+                        firstName = loadedCoach.firstName
+                        lastName = loadedCoach.lastName
+                        email = loadedCoach.email ?? ""
+                        phone = loadedCoach.phone ?? ""
+                        isAdmin = loadedCoach.isAdmin
+                        isActive = loadedCoach.isActive
+                        selectedGroupIds = Set(loadedCoach.assignedGroupIds)
+                    }
+                }
+            } catch {
+                print("Error loading coach: \(error)")
+            }
+        } else {
+            await MainActor.run {
+                isLoading = false
+            }
+        }
+    }
+
+    private func save() {
+        let newCoach = Coach(
+            firstName: firstName,
+            lastName: lastName,
+            email: email.isEmpty ? nil : email,
+            phone: phone.isEmpty ? nil : phone,
+            isAdmin: hasEmail ? isAdmin : false,
+            isActive: hasEmail ? isActive : true,
+            assignedGroupIds: Array(selectedGroupIds)
+        )
+
+        Task {
+            do {
+                if let existingCoach = coach {
+                    var updated = newCoach
+                    updated.id = existingCoach.id
+                    try await FirebaseService.shared.saveCoach(updated)
+                } else {
+                    try await FirebaseService.shared.saveCoach(newCoach)
+                }
+                await MainActor.run {
+                    dismiss()
+                }
+            } catch {
+                print("Error saving coach: \(error)")
+            }
+        }
     }
 }
 
@@ -171,5 +209,4 @@ struct CoachAccountFormView: View {
     NavigationStack {
         CoachAccountFormView()
     }
-    .modelContainer(for: [Coach.self, Group.self], inMemory: true)
 }

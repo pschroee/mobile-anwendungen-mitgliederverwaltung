@@ -4,15 +4,15 @@
 //
 
 import SwiftUI
-import SwiftData
 
 struct GlobalSearchView: View {
-    @Query private var members: [Member]
-    @Query private var groups: [Group]
-    @Query private var coaches: [Coach]
+    @State private var members: [Member] = []
+    @State private var groups: [TrainingGroup] = []
+    @State private var coaches: [Coach] = []
 
     @State private var searchText = ""
     @State private var selectedCategory: SearchCategory = .all
+    @State private var observeTasks: [Task<Void, Never>] = []
 
     enum SearchCategory: String, CaseIterable {
         case all
@@ -49,7 +49,7 @@ struct GlobalSearchView: View {
         }
     }
 
-    private var filteredGroups: [Group] {
+    private var filteredGroups: [TrainingGroup] {
         guard !searchText.isEmpty else { return [] }
         let lowercased = searchText.lowercased()
         return groups.filter {
@@ -98,12 +98,14 @@ struct GlobalSearchView: View {
                 if (selectedCategory == .all || selectedCategory == .members) && !filteredMembers.isEmpty {
                     Section(String.localized("members.title")) {
                         ForEach(filteredMembers.prefix(10)) { member in
-                            NavigationLink(value: member) {
+                            NavigationLink {
+                                MemberFormView(memberId: member.id)
+                            } label: {
                                 MemberSearchRow(member: member)
                             }
                         }
                         if filteredMembers.count > 10 {
-                            Text(String.localized("search.moreResults %lld", filteredMembers.count - 10))
+                            Text(String.localized("search.moreResults %lld", Int64(filteredMembers.count - 10)))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -113,12 +115,14 @@ struct GlobalSearchView: View {
                 if (selectedCategory == .all || selectedCategory == .groups) && !filteredGroups.isEmpty {
                     Section(String.localized("groups.title")) {
                         ForEach(filteredGroups.prefix(10)) { group in
-                            NavigationLink(value: group) {
+                            NavigationLink {
+                                GroupDetailView(groupId: group.id ?? "")
+                            } label: {
                                 GroupSearchRow(group: group)
                             }
                         }
                         if filteredGroups.count > 10 {
-                            Text(String.localized("search.moreResults %lld", filteredGroups.count - 10))
+                            Text(String.localized("search.moreResults %lld", Int64(filteredGroups.count - 10)))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -128,12 +132,14 @@ struct GlobalSearchView: View {
                 if (selectedCategory == .all || selectedCategory == .coaches) && !filteredCoaches.isEmpty {
                     Section(String.localized("coaches.title")) {
                         ForEach(filteredCoaches.prefix(10)) { coach in
-                            NavigationLink(value: coach) {
+                            NavigationLink {
+                                CoachAccountDetailView(coachId: coach.id ?? "")
+                            } label: {
                                 CoachSearchRow(coach: coach)
                             }
                         }
                         if filteredCoaches.count > 10 {
-                            Text(String.localized("search.moreResults %lld", filteredCoaches.count - 10))
+                            Text(String.localized("search.moreResults %lld", Int64(filteredCoaches.count - 10)))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -158,15 +164,45 @@ struct GlobalSearchView: View {
                 }
             }
         }
-        .navigationDestination(for: Member.self) { member in
-            MemberFormView(member: member)
+        .task {
+            await loadData()
         }
-        .navigationDestination(for: Group.self) { group in
-            GroupDetailView(group: group)
+        .onDisappear {
+            observeTasks.forEach { $0.cancel() }
         }
-        .navigationDestination(for: Coach.self) { coach in
-            CoachAccountDetailView(coach: coach)
+    }
+
+    private func loadData() async {
+        // Cancel and clear existing tasks before starting new ones
+        observeTasks.forEach { $0.cancel() }
+        observeTasks.removeAll()
+
+        let membersTask = Task {
+            for await updatedMembers in FirebaseService.shared.observeMembers() {
+                await MainActor.run {
+                    members = updatedMembers
+                }
+            }
         }
+        observeTasks.append(membersTask)
+
+        let groupsTask = Task {
+            for await updatedGroups in FirebaseService.shared.observeGroups() {
+                await MainActor.run {
+                    groups = updatedGroups
+                }
+            }
+        }
+        observeTasks.append(groupsTask)
+
+        let coachesTask = Task {
+            for await updatedCoaches in FirebaseService.shared.observeCoaches() {
+                await MainActor.run {
+                    coaches = updatedCoaches
+                }
+            }
+        }
+        observeTasks.append(coachesTask)
     }
 }
 
@@ -178,12 +214,6 @@ struct MemberSearchRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(member.fullName)
                     .font(.headline)
-
-                if let group = member.currentGroup {
-                    Text(group.name)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
             }
 
             Spacer()
@@ -192,7 +222,7 @@ struct MemberSearchRow: View {
 }
 
 struct GroupSearchRow: View {
-    let group: Group
+    let group: TrainingGroup
 
     var body: some View {
         HStack {
@@ -206,10 +236,6 @@ struct GroupSearchRow: View {
                 .font(.headline)
 
             Spacer()
-
-            Text(String.localized("groups.memberCount %lld", group.memberCount))
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
     }
 }
@@ -223,21 +249,14 @@ struct CoachSearchRow: View {
                 Text(coach.fullName)
                     .font(.headline)
 
-                if !coach.assignedGroups.isEmpty {
-                    Text(coach.assignedGroups.map(\.name).joined(separator: ", "))
+                if !coach.assignedGroupIds.isEmpty {
+                    Text("\(coach.assignedGroupIds.count) \(String.localized("coach.groups"))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
                 }
             }
 
             Spacer()
-
-            if !coach.assignedGroups.isEmpty {
-                Text("\(coach.assignedGroups.count)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
         }
     }
 }
@@ -246,5 +265,4 @@ struct CoachSearchRow: View {
     NavigationStack {
         GlobalSearchView()
     }
-    .modelContainer(for: [Member.self, Group.self, Coach.self], inMemory: true)
 }

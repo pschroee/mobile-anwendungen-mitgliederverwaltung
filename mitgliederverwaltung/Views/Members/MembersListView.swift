@@ -4,94 +4,25 @@
 //
 
 import SwiftUI
-import SwiftData
 
 struct MembersListView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query(sort: \Member.lastName) private var members: [Member]
-    @Query(sort: \Group.displayOrder) private var groups: [Group]
-    @Query private var coaches: [Coach]
-    @Query private var memberships: [GroupMembership]
+    @State private var members: [Member] = []
+    @State private var groups: [TrainingGroup] = []
+    @State private var memberships: [GroupMembership] = []
 
-    // Optional initial group filter
-    var initialGroupFilter: UUID?
+    var initialGroupFilter: String?
 
     @State private var searchText = ""
     @State private var memberToDelete: Member?
     @State private var showingDeleteConfirmation = false
-    @State private var showingFilterSheet = false
-    @State private var showingSortSheet = false
+    @State private var isLoading = true
+    @State private var observeTasks: [Task<Void, Never>] = []
 
-    // Filter states
-    @State private var selectedGroupFilter: UUID?
-    @State private var selectedCoachFilter: UUID?
-    @State private var selectedGenderFilter: Gender?
-    @State private var birthdayFilterType: BirthdayFilterType = .none
-    @State private var birthdayFilterDate: Date = Date()
-    @State private var birthdayFilterStartDate: Date = Calendar.current.date(byAdding: .year, value: -10, to: Date()) ?? Date()
-    @State private var birthdayFilterEndDate: Date = Date()
-
-    // Sort state
-    @State private var sortOption: SortOption = .lastNameAsc
-
-    // Focus state for keyboard dismissal
     @FocusState private var isSearchFocused: Bool
 
-    enum BirthdayFilterType: String, CaseIterable, Identifiable {
-        case none
-        case exactDate
-        case dateRange
-
-        var id: String { rawValue }
-
-        var localizedName: String {
-            switch self {
-            case .none: return String.localized("filter.birthday.none")
-            case .exactDate: return String.localized("filter.birthday.exactDate")
-            case .dateRange: return String.localized("filter.birthday.dateRange")
-            }
-        }
-    }
-
-    enum SortOption: String, CaseIterable, Identifiable {
-        case lastNameAsc
-        case lastNameDesc
-        case firstNameAsc
-        case firstNameDesc
-        case groupStartDateAsc
-        case groupStartDateDesc
-
-        var id: String { rawValue }
-
-        var localizedName: String {
-            switch self {
-            case .lastNameAsc: return String.localized("sort.lastName.asc")
-            case .lastNameDesc: return String.localized("sort.lastName.desc")
-            case .firstNameAsc: return String.localized("sort.firstName.asc")
-            case .firstNameDesc: return String.localized("sort.firstName.desc")
-            case .groupStartDateAsc: return String.localized("sort.groupStartDate.asc")
-            case .groupStartDateDesc: return String.localized("sort.groupStartDate.desc")
-            }
-        }
-    }
-
-    private var activeFilterCount: Int {
-        var count = 0
-        if selectedGroupFilter != nil { count += 1 }
-        if selectedCoachFilter != nil { count += 1 }
-        if selectedGenderFilter != nil { count += 1 }
-        if birthdayFilterType != .none { count += 1 }
-        return count
-    }
-
-    private var hasActiveFilters: Bool {
-        activeFilterCount > 0
-    }
-
-    private var filteredAndSortedMembers: [Member] {
+    private var filteredMembers: [Member] {
         var result = members
 
-        // Filter by search text
         if !searchText.isEmpty {
             result = result.filter { member in
                 member.firstName.localizedCaseInsensitiveContains(searchText) ||
@@ -99,77 +30,23 @@ struct MembersListView: View {
             }
         }
 
-        // Filter by group
-        if let selectedGroupFilter {
-            result = result.filter { member in
-                member.currentGroup?.id == selectedGroupFilter
-            }
+        if let groupFilter = initialGroupFilter {
+            let memberIdsInGroup = memberships
+                .filter { $0.groupId == groupFilter && !$0.orsetRemoved && $0.endDate == nil }
+                .map { $0.memberId }
+            result = result.filter { memberIdsInGroup.contains($0.id ?? "") }
         }
 
-        // Filter by coach
-        if let selectedCoachFilter {
-            let coach = coaches.first { $0.id == selectedCoachFilter }
-            let coachGroupIds = coach?.assignedGroups.map { $0.id } ?? []
-            result = result.filter { member in
-                guard let groupId = member.currentGroup?.id else { return false }
-                return coachGroupIds.contains(groupId)
-            }
-        }
-
-        // Filter by gender
-        if let selectedGenderFilter {
-            result = result.filter { $0.gender == selectedGenderFilter }
-        }
-
-        // Filter by birthday
-        switch birthdayFilterType {
-        case .none:
-            break
-        case .exactDate:
-            let calendar = Calendar.current
-            result = result.filter { member in
-                guard let birthDate = member.birthDate else { return false }
-                return calendar.isDate(birthDate, inSameDayAs: birthdayFilterDate)
-            }
-        case .dateRange:
-            result = result.filter { member in
-                guard let birthDate = member.birthDate else { return false }
-                return birthDate >= birthdayFilterStartDate && birthDate <= birthdayFilterEndDate
-            }
-        }
-
-        // Sort
-        switch sortOption {
-        case .lastNameAsc:
-            result.sort { $0.lastName.localizedCompare($1.lastName) == .orderedAscending }
-        case .lastNameDesc:
-            result.sort { $0.lastName.localizedCompare($1.lastName) == .orderedDescending }
-        case .firstNameAsc:
-            result.sort { $0.firstName.localizedCompare($1.firstName) == .orderedAscending }
-        case .firstNameDesc:
-            result.sort { $0.firstName.localizedCompare($1.firstName) == .orderedDescending }
-        case .groupStartDateAsc:
-            result.sort { member1, member2 in
-                let date1 = getGroupStartDate(for: member1)
-                let date2 = getGroupStartDate(for: member2)
-                return date1 < date2
-            }
-        case .groupStartDateDesc:
-            result.sort { member1, member2 in
-                let date1 = getGroupStartDate(for: member1)
-                let date2 = getGroupStartDate(for: member2)
-                return date1 > date2
-            }
-        }
-
-        return result
+        return result.sorted { $0.lastName < $1.lastName }
     }
 
-    private func getGroupStartDate(for member: Member) -> Date {
-        memberships
-            .filter { $0.member?.id == member.id && $0.endDate == nil }
-            .map { $0.startDate }
-            .max() ?? Date.distantPast
+    private func getGroupName(for member: Member) -> String? {
+        guard let memberId = member.id else { return nil }
+        let activeMembership = memberships.first {
+            $0.memberId == memberId && !$0.orsetRemoved && $0.endDate == nil
+        }
+        guard let groupId = activeMembership?.groupId else { return nil }
+        return groups.first { $0.id == groupId }?.name
     }
 
     var body: some View {
@@ -196,23 +73,28 @@ struct MembersListView: View {
                 }
             }
 
-            if filteredAndSortedMembers.isEmpty {
+            if isLoading {
+                Section {
+                    HStack {
+                        Spacer()
+                        ProgressView()
+                        Spacer()
+                    }
+                }
+            } else if filteredMembers.isEmpty {
                 ContentUnavailableView {
                     Label(String.localized("members.empty.title"), systemImage: "person.3")
                 } description: {
                     Text(String.localized("members.empty.description"))
                 }
             } else {
-                Section(String.localized("members.count %lld %lld", filteredAndSortedMembers.count, members.count)) {
-                    ForEach(filteredAndSortedMembers) { member in
+                Section(String.localized("members.count %lld %lld", Int64(filteredMembers.count), Int64(members.count))) {
+                    ForEach(filteredMembers) { member in
                         NavigationLink {
-                            MemberFormView(member: member)
+                            MemberFormView(memberId: member.id)
                         } label: {
-                            MemberRowView(member: member)
+                            MemberRowView(member: member, groupName: getGroupName(for: member))
                         }
-                        .simultaneousGesture(TapGesture().onEnded {
-                            isSearchFocused = false
-                        })
                     }
                     .onDelete(perform: deleteMembers)
                 }
@@ -222,60 +104,13 @@ struct MembersListView: View {
         .dismissKeyboardOnTap()
         .navigationTitle(String.localized("members.title"))
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                HStack(spacing: 16) {
-                    Button {
-                        isSearchFocused = false
-                        showingFilterSheet = true
-                    } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: hasActiveFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
-                            if activeFilterCount > 0 {
-                                Text("\(activeFilterCount)")
-                                    .font(.caption2)
-                                    .fontWeight(.bold)
-                                    .foregroundStyle(.white)
-                                    .frame(width: 16, height: 16)
-                                    .background(Color.red)
-                                    .clipShape(Circle())
-                            }
-                        }
-                    }
-
-                    Button {
-                        isSearchFocused = false
-                        showingSortSheet = true
-                    } label: {
-                        Image(systemName: "arrow.up.arrow.down.circle")
-                    }
-                }
-            }
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink {
-                    MemberFormView(initialGroupId: selectedGroupFilter)
+                    MemberFormView(initialGroupId: initialGroupFilter)
                 } label: {
                     Image(systemName: "plus")
                 }
-                .simultaneousGesture(TapGesture().onEnded {
-                    isSearchFocused = false
-                })
             }
-        }
-        .sheet(isPresented: $showingFilterSheet) {
-            MembersFilterSheet(
-                groups: groups,
-                coaches: coaches,
-                selectedGroupFilter: $selectedGroupFilter,
-                selectedCoachFilter: $selectedCoachFilter,
-                selectedGenderFilter: $selectedGenderFilter,
-                birthdayFilterType: $birthdayFilterType,
-                birthdayFilterDate: $birthdayFilterDate,
-                birthdayFilterStartDate: $birthdayFilterStartDate,
-                birthdayFilterEndDate: $birthdayFilterEndDate
-            )
-        }
-        .sheet(isPresented: $showingSortSheet) {
-            MembersSortSheet(sortOption: $sortOption)
         }
         .alert(
             String.localized("delete.member.title"),
@@ -286,179 +121,63 @@ struct MembersListView: View {
                 memberToDelete = nil
             }
             Button(String.localized("delete"), role: .destructive) {
-                modelContext.delete(member)
+                Task {
+                    try? await FirebaseService.shared.deleteMember(member)
+                }
                 memberToDelete = nil
             }
         } message: { member in
             Text(String.localized("delete.member.message %@", member.fullName))
         }
-        .onAppear {
-            if let initialGroupFilter, selectedGroupFilter == nil {
-                selectedGroupFilter = initialGroupFilter
+        .task {
+            await loadData()
+        }
+        .onDisappear {
+            observeTasks.forEach { $0.cancel() }
+        }
+    }
+
+    private func loadData() async {
+        // Cancel and clear existing tasks before starting new ones
+        observeTasks.forEach { $0.cancel() }
+        observeTasks.removeAll()
+
+        isLoading = true
+
+        // Start all listeners
+        let membersTask = Task {
+            for await updatedMembers in FirebaseService.shared.observeMembers() {
+                await MainActor.run {
+                    members = updatedMembers
+                    isLoading = false
+                }
             }
         }
+        observeTasks.append(membersTask)
+
+        let groupsTask = Task {
+            for await updatedGroups in FirebaseService.shared.observeGroups() {
+                await MainActor.run {
+                    groups = updatedGroups
+                }
+            }
+        }
+        observeTasks.append(groupsTask)
+
+        let membershipsTask = Task {
+            for await updatedMemberships in FirebaseService.shared.observeAllGroupMemberships() {
+                await MainActor.run {
+                    memberships = updatedMemberships
+                }
+            }
+        }
+        observeTasks.append(membershipsTask)
     }
 
     private func deleteMembers(at offsets: IndexSet) {
         guard let index = offsets.first else { return }
-        memberToDelete = filteredAndSortedMembers[index]
+        memberToDelete = filteredMembers[index]
         showingDeleteConfirmation = true
-    }
-}
-
-// MARK: - Filter Sheet
-
-struct MembersFilterSheet: View {
-    @Environment(\.dismiss) private var dismiss
-
-    let groups: [Group]
-    let coaches: [Coach]
-
-    @Binding var selectedGroupFilter: UUID?
-    @Binding var selectedCoachFilter: UUID?
-    @Binding var selectedGenderFilter: Gender?
-    @Binding var birthdayFilterType: MembersListView.BirthdayFilterType
-    @Binding var birthdayFilterDate: Date
-    @Binding var birthdayFilterStartDate: Date
-    @Binding var birthdayFilterEndDate: Date
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section(String.localized("filter.group")) {
-                    Picker(String.localized("filter.group"), selection: $selectedGroupFilter) {
-                        Text(String.localized("filter.allGroups")).tag(nil as UUID?)
-                        ForEach(groups) { group in
-                            HStack {
-                                if let colorHex = group.colorHex {
-                                    Circle()
-                                        .fill(Color(hex: colorHex))
-                                        .frame(width: 10, height: 10)
-                                }
-                                Text(group.name)
-                            }
-                            .tag(group.id as UUID?)
-                        }
-                    }
-                    .pickerStyle(.navigationLink)
-                }
-
-                Section(String.localized("filter.gender")) {
-                    Picker(String.localized("filter.gender"), selection: $selectedGenderFilter) {
-                        Text(String.localized("filter.allGenders")).tag(nil as Gender?)
-                        ForEach(Gender.allCases) { gender in
-                            Text(gender.localizedName).tag(gender as Gender?)
-                        }
-                    }
-                    .pickerStyle(.navigationLink)
-                }
-
-                Section(String.localized("filter.coach")) {
-                    Picker(String.localized("filter.coach"), selection: $selectedCoachFilter) {
-                        Text(String.localized("filter.allCoaches")).tag(nil as UUID?)
-                        ForEach(coaches) { coach in
-                            Text(coach.fullName).tag(coach.id as UUID?)
-                        }
-                    }
-                    .pickerStyle(.navigationLink)
-                }
-
-                Section(String.localized("filter.birthday")) {
-                    Picker(String.localized("filter.birthday.type"), selection: $birthdayFilterType) {
-                        ForEach(MembersListView.BirthdayFilterType.allCases) { type in
-                            Text(type.localizedName).tag(type)
-                        }
-                    }
-                    .pickerStyle(.navigationLink)
-
-                    if birthdayFilterType == .exactDate {
-                        DatePicker(
-                            String.localized("filter.birthday.date"),
-                            selection: $birthdayFilterDate,
-                            displayedComponents: .date
-                        )
-                    }
-
-                    if birthdayFilterType == .dateRange {
-                        DatePicker(
-                            String.localized("filter.birthday.from"),
-                            selection: $birthdayFilterStartDate,
-                            displayedComponents: .date
-                        )
-                        DatePicker(
-                            String.localized("filter.birthday.to"),
-                            selection: $birthdayFilterEndDate,
-                            displayedComponents: .date
-                        )
-                    }
-                }
-
-            }
-            .navigationTitle(String.localized("filter.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(String.localized("filter.reset"), role: .destructive) {
-                        resetAllFilters()
-                    }
-                    .foregroundStyle(.red)
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(String.localized("filter.apply")) {
-                        dismiss()
-                    }
-                }
-            }
-        }
-        .presentationDetents([.large])
-    }
-
-    private func resetAllFilters() {
-        selectedGroupFilter = nil
-        selectedCoachFilter = nil
-        selectedGenderFilter = nil
-        birthdayFilterType = .none
-    }
-}
-
-// MARK: - Sort Sheet
-
-struct MembersSortSheet: View {
-    @Environment(\.dismiss) private var dismiss
-
-    @Binding var sortOption: MembersListView.SortOption
-
-    var body: some View {
-        NavigationStack {
-            List {
-                ForEach(MembersListView.SortOption.allCases) { option in
-                    Button {
-                        sortOption = option
-                        dismiss()
-                    } label: {
-                        HStack {
-                            Text(option.localizedName)
-                                .foregroundStyle(.primary)
-                            Spacer()
-                            if sortOption == option {
-                                Image(systemName: "checkmark")
-                                    .foregroundStyle(.blue)
-                            }
-                        }
-                    }
-                }
-            }
-            .navigationTitle(String.localized("sort.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(String.localized("cancel")) {
-                        dismiss()
-                    }
-                }
-            }
-        }
-        .presentationDetents([.large])
     }
 }
 
@@ -466,5 +185,4 @@ struct MembersSortSheet: View {
     NavigationStack {
         MembersListView()
     }
-    .modelContainer(for: [Member.self, Group.self], inMemory: true)
 }

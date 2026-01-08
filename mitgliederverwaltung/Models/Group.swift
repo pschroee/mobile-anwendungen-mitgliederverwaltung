@@ -6,7 +6,7 @@
 import Foundation
 import FirebaseFirestore
 
-struct Group: Codable, Identifiable, Hashable {
+struct TrainingGroup: Codable, Identifiable, Hashable {
     @DocumentID var id: String?
     var name: String
     var displayOrder: Int

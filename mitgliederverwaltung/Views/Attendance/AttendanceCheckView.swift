@@ -4,29 +4,61 @@
 //
 
 import SwiftUI
-import SwiftData
+import FirebaseAuth
 
 struct AttendanceCheckView: View {
-    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
-    let session: TrainingSession
+    let sessionId: String
 
-    @State private var attendanceStates: [UUID: AttendanceStatus] = [:]
+    @State private var session: TrainingSession?
+    @State private var schedule: TrainingSchedule?
+    @State private var group: TrainingGroup?
+    @State private var groupMembers: [Member] = []
+    @State private var attendanceRecords: [Attendance] = []
+    @State private var attendanceStates: [String: AttendanceStatus] = [:]
+    @State private var isLoading = true
+    @State private var attendanceTask: Task<Void, Never>?
+    @State private var membersTask: Task<Void, Never>?
 
-    private var group: Group? {
-        session.group
-    }
-
-    private var groupMembers: [Member] {
-        group?.currentMembers.sorted { $0.lastName < $1.lastName } ?? []
-    }
+    private let firebaseService = FirebaseService.shared
+    private let syncService = SyncService.shared
+    private let authService = AuthService.shared
 
     private var presentCount: Int {
         attendanceStates.values.filter { $0 == .present || $0 == .late }.count
     }
 
+    private var currentCoachId: String {
+        authService.currentCoachId ?? authService.currentUser?.uid ?? "unknown"
+    }
+
     var body: some View {
+        SwiftUI.Group {
+            if isLoading {
+                ProgressView()
+            } else if let session = session {
+                attendanceContent(session: session)
+            } else {
+                ContentUnavailableView(
+                    String.localized("attendance.sessionNotFound"),
+                    systemImage: "exclamationmark.triangle"
+                )
+            }
+        }
+        .navigationTitle(group?.name ?? "")
+        .navigationBarTitleDisplayMode(.inline)
+        .task {
+            await loadData()
+        }
+        .onDisappear {
+            attendanceTask?.cancel()
+            membersTask?.cancel()
+        }
+    }
+
+    @ViewBuilder
+    private func attendanceContent(session: TrainingSession) -> some View {
         List {
             if session.isCancelled {
                 Section {
@@ -46,7 +78,7 @@ struct AttendanceCheckView: View {
                     VStack(alignment: .leading) {
                         Text(session.date, style: .date)
                             .font(.headline)
-                        if let schedule = session.schedule {
+                        if let schedule = schedule {
                             Text(schedule.timeRangeFormatted)
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
@@ -72,14 +104,18 @@ struct AttendanceCheckView: View {
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(groupMembers) { member in
-                        AttendanceRowView(
-                            member: member,
-                            status: attendanceStates[member.id] ?? .absent,
-                            onStatusChange: { newStatus in
-                                attendanceStates[member.id] = newStatus
-                                saveAttendance(for: member, status: newStatus)
-                            }
-                        )
+                        if let memberId = member.id {
+                            AttendanceRowView(
+                                member: member,
+                                status: attendanceStates[memberId] ?? .absent,
+                                onStatusChange: { newStatus in
+                                    attendanceStates[memberId] = newStatus
+                                    Task {
+                                        await saveAttendance(for: member, status: newStatus)
+                                    }
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -100,7 +136,9 @@ struct AttendanceCheckView: View {
 
             Section {
                 Button {
-                    toggleCancelled()
+                    Task {
+                        await toggleCancelled()
+                    }
                 } label: {
                     Label(
                         session.isCancelled ? String.localized("attendance.reactivateSession") : String.localized("attendance.cancelSession"),
@@ -110,76 +148,180 @@ struct AttendanceCheckView: View {
                 }
             }
         }
-        .navigationTitle(group?.name ?? "")
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            loadExistingAttendance()
-        }
     }
 
-    private func loadExistingAttendance() {
-        // Load existing attendance records
-        for record in session.attendanceRecords {
-            if let memberId = record.member?.id {
-                attendanceStates[memberId] = record.status
+    private func loadData() async {
+        isLoading = true
+
+        // Load session
+        do {
+            session = try await firebaseService.getTrainingSession(byId: sessionId)
+        } catch {
+            print("Error loading session: \(error)")
+        }
+
+        guard let session = session else {
+            isLoading = false
+            return
+        }
+
+        // Load schedule and group
+        await loadScheduleAndGroup(for: session)
+
+        // Start observing attendances
+        attendanceTask = Task {
+            for await attendances in firebaseService.observeAttendances(sessionId: sessionId) {
+                self.attendanceRecords = attendances
+                updateAttendanceStates()
             }
         }
 
-        // Initialize missing members as absent
+        // Start observing group members if we have a group
+        if let groupId = group?.id {
+            membersTask = Task {
+                for await memberships in firebaseService.observeGroupMemberships(groupId: groupId) {
+                    let activeMemberships = memberships.filter { $0.isActive }
+                    await loadMembers(for: activeMemberships)
+                }
+            }
+        }
+
+        isLoading = false
+    }
+
+    private func loadScheduleAndGroup(for session: TrainingSession) async {
+        // Load schedule
+        // Note: FirebaseService doesn't have getSchedule, so we observe and find the matching one
+        var foundSchedule: TrainingSchedule?
+        for await schedules in firebaseService.observeSchedules() {
+            foundSchedule = schedules.first { $0.id == session.scheduleId }
+            break
+        }
+        schedule = foundSchedule
+
+        // Load group
+        if let scheduleGroupId = schedule?.groupId {
+            do {
+                group = try await firebaseService.getGroup(byId: scheduleGroupId)
+            } catch {
+                print("Error loading group: \(error)")
+            }
+        }
+    }
+
+    private func loadMembers(for memberships: [GroupMembership]) async {
+        var members: [Member] = []
+        for membership in memberships {
+            do {
+                if let member = try await firebaseService.getMember(byId: membership.memberId) {
+                    members.append(member)
+                }
+            } catch {
+                print("Error loading member: \(error)")
+            }
+        }
+        groupMembers = members.sorted { $0.lastName < $1.lastName }
+        initializeMissingAttendanceStates()
+    }
+
+    private func updateAttendanceStates() {
+        for record in attendanceRecords {
+            attendanceStates[record.memberId] = record.status
+        }
+        initializeMissingAttendanceStates()
+    }
+
+    private func initializeMissingAttendanceStates() {
         for member in groupMembers {
-            if attendanceStates[member.id] == nil {
-                attendanceStates[member.id] = .absent
+            if let memberId = member.id, attendanceStates[memberId] == nil {
+                attendanceStates[memberId] = .absent
             }
         }
     }
 
     private func markAllPresent() {
         for member in groupMembers {
-            attendanceStates[member.id] = .present
+            if let memberId = member.id {
+                attendanceStates[memberId] = .present
+            }
         }
-        saveAllAttendance()
+        Task {
+            await saveAllAttendance()
+        }
     }
 
     private func markAllAbsent() {
         for member in groupMembers {
-            attendanceStates[member.id] = .absent
-        }
-        saveAllAttendance()
-    }
-
-    private func saveAttendance(for member: Member, status: AttendanceStatus) {
-        // Remove existing record for this member
-        if let existingRecord = session.attendanceRecords.first(where: { $0.member?.id == member.id }) {
-            modelContext.delete(existingRecord)
-        }
-
-        // Create new record
-        let attendance = Attendance(member: member, session: session, status: status)
-        modelContext.insert(attendance)
-
-        try? modelContext.save()
-    }
-
-    private func saveAllAttendance() {
-        // Remove all existing records
-        for record in session.attendanceRecords {
-            modelContext.delete(record)
-        }
-
-        // Create new records for all members
-        for member in groupMembers {
-            if let status = attendanceStates[member.id] {
-                let attendance = Attendance(member: member, session: session, status: status)
-                modelContext.insert(attendance)
+            if let memberId = member.id {
+                attendanceStates[memberId] = .absent
             }
         }
-
-        try? modelContext.save()
+        Task {
+            await saveAllAttendance()
+        }
     }
 
-    private func toggleCancelled() {
-        session.isCancelled.toggle()
-        try? modelContext.save()
+    private func saveAttendance(for member: Member, status: AttendanceStatus) async {
+        guard let memberId = member.id else { return }
+
+        let update = syncService.createAttendanceUpdate(status: status, coachId: currentCoachId)
+
+        // Find existing attendance record
+        if var existingAttendance = attendanceRecords.first(where: { $0.memberId == memberId }) {
+            // Apply LWW-Register update
+            syncService.applyAttendanceUpdate(to: &existingAttendance, update: update)
+
+            do {
+                try await firebaseService.saveAttendance(existingAttendance)
+            } catch {
+                print("Error saving attendance: \(error)")
+            }
+        } else {
+            // Create new attendance record
+            let historyEntry = AttendanceHistoryEntry(
+                status: status,
+                coachId: currentCoachId,
+                deviceId: update.deviceId,
+                timestamp: update.timestamp
+            )
+
+            let attendance = Attendance(
+                memberId: memberId,
+                sessionId: sessionId,
+                status: status,
+                lwwTimestamp: update.timestamp,
+                lwwCoachId: currentCoachId,
+                lwwDeviceId: update.deviceId,
+                history: [historyEntry]
+            )
+
+            do {
+                try await firebaseService.saveAttendance(attendance)
+            } catch {
+                print("Error saving attendance: \(error)")
+            }
+        }
+    }
+
+    private func saveAllAttendance() async {
+        for member in groupMembers {
+            if let memberId = member.id, let status = attendanceStates[memberId] {
+                await saveAttendance(for: member, status: status)
+            }
+        }
+    }
+
+    private func toggleCancelled() async {
+        guard var updatedSession = session else { return }
+        updatedSession.isCancelled.toggle()
+        updatedSession.updatedAt = Date()
+
+        do {
+            try await firebaseService.saveTrainingSession(updatedSession)
+            session = updatedSession
+        } catch {
+            print("Error toggling session cancelled state: \(error)")
+        }
     }
 }
 
@@ -222,15 +364,7 @@ struct AttendanceRowView: View {
 }
 
 #Preview {
-    let config = ModelConfiguration(isStoredInMemoryOnly: true)
-    let container = try! ModelContainer(for: TrainingSession.self, configurations: config)
-
-    let group = Group(name: "Gold")
-    let schedule = TrainingSchedule(group: group, dayOfWeek: 2, startTime: Date(), endTime: Date())
-    let session = TrainingSession(schedule: schedule, date: Date())
-
-    return NavigationStack {
-        AttendanceCheckView(session: session)
+    NavigationStack {
+        AttendanceCheckView(sessionId: "preview-session-id")
     }
-    .modelContainer(container)
 }

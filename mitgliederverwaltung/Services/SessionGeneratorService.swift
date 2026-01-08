@@ -4,39 +4,47 @@
 //
 
 import Foundation
-import SwiftData
 
 @MainActor
 final class SessionGeneratorService {
-    private let modelContext: ModelContext
+    static let shared = SessionGeneratorService()
 
-    init(modelContext: ModelContext) {
-        self.modelContext = modelContext
-    }
+    private init() {}
 
     /// Generate training sessions for the next N weeks for all active schedules
-    func generateUpcomingSessions(weeksAhead: Int = 4) {
+    func generateUpcomingSessions(weeksAhead: Int = 4) async {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
         let endDate = calendar.date(byAdding: .weekOfYear, value: weeksAhead, to: today) ?? today
 
-        // Fetch all active schedules
-        let descriptor = FetchDescriptor<TrainingSchedule>(
-            predicate: #Predicate<TrainingSchedule> { $0.isActive }
-        )
-
-        guard let schedules = try? modelContext.fetch(descriptor) else { return }
-
-        for schedule in schedules {
-            generateSessions(for: schedule, from: today, to: endDate)
+        // Fetch all schedules once
+        var allSchedules: [TrainingSchedule] = []
+        for await schedules in FirebaseService.shared.observeSchedules() {
+            allSchedules = schedules.filter { $0.isActive }
+            break // Only need first emission
         }
 
-        try? modelContext.save()
+        // Fetch all sessions once
+        var allSessions: [TrainingSession] = []
+        for await sessions in FirebaseService.shared.observeTrainingSessions() {
+            allSessions = sessions
+            break // Only need first emission
+        }
+
+        for schedule in allSchedules {
+            await generateSessions(for: schedule, from: today, to: endDate, existingSessions: allSessions)
+        }
     }
 
     /// Generate sessions for a specific schedule within a date range
-    func generateSessions(for schedule: TrainingSchedule, from startDate: Date, to endDate: Date) {
+    func generateSessions(
+        for schedule: TrainingSchedule,
+        from startDate: Date,
+        to endDate: Date,
+        existingSessions: [TrainingSession]
+    ) async {
         let calendar = Calendar.current
+        guard let scheduleId = schedule.id else { return }
 
         // Determine the actual start date (max of schedule.validFrom and startDate)
         let effectiveStart = max(schedule.validFrom, startDate)
@@ -52,7 +60,8 @@ final class SessionGeneratorService {
         guard effectiveStart <= effectiveEnd else { return }
 
         // Get existing session dates for this schedule to avoid duplicates
-        let existingDates = Set(schedule.sessions.map { calendar.startOfDay(for: $0.date) })
+        let scheduleSessions = existingSessions.filter { $0.scheduleId == scheduleId }
+        let existingDates = Set(scheduleSessions.map { calendar.startOfDay(for: $0.date) })
 
         // Find all dates matching the day of week within the range
         var currentDate = effectiveStart
@@ -69,8 +78,8 @@ final class SessionGeneratorService {
 
             // Only create if session doesn't already exist
             if !existingDates.contains(sessionDate) {
-                let session = TrainingSession(schedule: schedule, date: sessionDate)
-                modelContext.insert(session)
+                let session = TrainingSession(scheduleId: scheduleId, date: sessionDate)
+                try? await FirebaseService.shared.saveTrainingSession(session)
             }
 
             // Move to next week
@@ -80,35 +89,48 @@ final class SessionGeneratorService {
     }
 
     /// Get upcoming sessions for a group
-    func getUpcomingSessions(for group: Group, limit: Int = 10) -> [TrainingSession] {
+    func getUpcomingSessions(for groupId: String, limit: Int = 10) async -> [TrainingSession] {
         let today = Calendar.current.startOfDay(for: Date())
 
-        var allSessions: [TrainingSession] = []
-
-        for schedule in group.trainingSchedules where schedule.isActive {
-            let upcomingSessions = schedule.sessions
-                .filter { !$0.isCancelled && $0.date >= today }
-                .sorted { $0.date < $1.date }
-
-            allSessions.append(contentsOf: upcomingSessions)
+        // Fetch schedules for this group
+        var groupSchedules: [TrainingSchedule] = []
+        for await schedules in FirebaseService.shared.observeSchedules() {
+            groupSchedules = schedules.filter { $0.groupId == groupId && $0.isActive }
+            break
         }
 
-        return Array(allSessions.sorted { $0.date < $1.date }.prefix(limit))
+        let scheduleIds = Set(groupSchedules.compactMap { $0.id })
+
+        // Fetch all sessions
+        var allSessions: [TrainingSession] = []
+        for await sessions in FirebaseService.shared.observeTrainingSessions() {
+            allSessions = sessions
+            break
+        }
+
+        // Filter and sort
+        let upcomingSessions = allSessions
+            .filter { scheduleIds.contains($0.scheduleId) && !$0.isCancelled && $0.date >= today }
+            .sorted { $0.date < $1.date }
+
+        return Array(upcomingSessions.prefix(limit))
     }
 
     /// Get today's sessions across all groups
-    func getTodaysSessions() -> [TrainingSession] {
+    func getTodaysSessions() async -> [TrainingSession] {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? today
 
-        let descriptor = FetchDescriptor<TrainingSession>(
-            predicate: #Predicate<TrainingSession> { session in
-                session.date >= today && session.date < tomorrow && !session.isCancelled
-            },
-            sortBy: [SortDescriptor(\TrainingSession.date)]
-        )
+        // Fetch all sessions
+        var allSessions: [TrainingSession] = []
+        for await sessions in FirebaseService.shared.observeTrainingSessions() {
+            allSessions = sessions
+            break
+        }
 
-        return (try? modelContext.fetch(descriptor)) ?? []
+        return allSessions
+            .filter { $0.date >= today && $0.date < tomorrow && !$0.isCancelled }
+            .sorted { $0.date < $1.date }
     }
 }

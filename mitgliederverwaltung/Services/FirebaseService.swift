@@ -42,17 +42,17 @@ class FirebaseService {
     }
 
     // MARK: - Groups
-    func observeGroups() -> AsyncStream<[Group]> {
+    func observeGroups() -> AsyncStream<[TrainingGroup]> {
         AsyncStream { continuation in
             let listener = db.collection("groups").order(by: "displayOrder").addSnapshotListener { snapshot, _ in
-                let groups = snapshot?.documents.compactMap { try? $0.data(as: Group.self) } ?? []
+                let groups = snapshot?.documents.compactMap { try? $0.data(as: TrainingGroup.self) } ?? []
                 continuation.yield(groups)
             }
             continuation.onTermination = { _ in listener.remove() }
         }
     }
 
-    func saveGroup(_ group: Group) async throws {
+    func saveGroup(_ group: TrainingGroup) async throws {
         if let id = group.id {
             try db.collection("groups").document(id).setData(from: group)
         } else {
@@ -104,6 +104,138 @@ class FirebaseService {
             try db.collection("trainingSessions").document(id).setData(from: s)
         } else {
             _ = try db.collection("trainingSessions").addDocument(from: s)
+        }
+    }
+
+    func observeTrainingSessions() -> AsyncStream<[TrainingSession]> {
+        AsyncStream { continuation in
+            let listener = db.collection("trainingSessions").order(by: "date", descending: true).addSnapshotListener { snapshot, _ in
+                let sessions = snapshot?.documents.compactMap { try? $0.data(as: TrainingSession.self) } ?? []
+                continuation.yield(sessions)
+            }
+            continuation.onTermination = { _ in listener.remove() }
+        }
+    }
+
+    func getTrainingSession(byId id: String) async throws -> TrainingSession? {
+        let doc = try await db.collection("trainingSessions").document(id).getDocument()
+        return try doc.data(as: TrainingSession.self)
+    }
+
+    // MARK: - Training Schedules
+    func observeSchedules() -> AsyncStream<[TrainingSchedule]> {
+        AsyncStream { continuation in
+            let listener = db.collection("trainingSchedules").addSnapshotListener { snapshot, _ in
+                let schedules = snapshot?.documents.compactMap { try? $0.data(as: TrainingSchedule.self) } ?? []
+                continuation.yield(schedules)
+            }
+            continuation.onTermination = { _ in listener.remove() }
+        }
+    }
+
+    func saveSchedule(_ schedule: TrainingSchedule) async throws {
+        var s = schedule
+        s.updatedAt = Date()
+        if let id = schedule.id {
+            try db.collection("trainingSchedules").document(id).setData(from: s)
+        } else {
+            _ = try db.collection("trainingSchedules").addDocument(from: s)
+        }
+    }
+
+    func deleteSchedule(_ schedule: TrainingSchedule) async throws {
+        guard let id = schedule.id else { return }
+        try await db.collection("trainingSchedules").document(id).delete()
+    }
+
+    // MARK: - Members (additional)
+    func getMember(byId id: String) async throws -> Member? {
+        let doc = try await db.collection("members").document(id).getDocument()
+        return try doc.data(as: Member.self)
+    }
+
+    // MARK: - Groups (additional)
+    func getGroup(byId id: String) async throws -> TrainingGroup? {
+        let doc = try await db.collection("groups").document(id).getDocument()
+        return try doc.data(as: TrainingGroup.self)
+    }
+
+    func deleteGroup(_ group: TrainingGroup) async throws {
+        guard let id = group.id else { return }
+        try await db.collection("groups").document(id).delete()
+    }
+
+    // MARK: - Coaches (additional)
+    func getCoach(byId id: String) async throws -> Coach? {
+        let doc = try await db.collection("coaches").document(id).getDocument()
+        return try doc.data(as: Coach.self)
+    }
+
+    func observeCoaches() -> AsyncStream<[Coach]> {
+        AsyncStream { continuation in
+            let listener = db.collection("coaches").order(by: "lastName").addSnapshotListener { snapshot, _ in
+                let coaches = snapshot?.documents.compactMap { try? $0.data(as: Coach.self) } ?? []
+                continuation.yield(coaches)
+            }
+            continuation.onTermination = { _ in listener.remove() }
+        }
+    }
+
+    func saveCoach(_ coach: Coach) async throws {
+        if let id = coach.id {
+            try db.collection("coaches").document(id).setData(from: coach)
+        } else {
+            _ = try db.collection("coaches").addDocument(from: coach)
+        }
+    }
+
+    func deleteCoach(_ coach: Coach) async throws {
+        guard let id = coach.id else { return }
+        try await db.collection("coaches").document(id).delete()
+    }
+
+    // MARK: - Group Memberships (additional)
+    func observeAllGroupMemberships() -> AsyncStream<[GroupMembership]> {
+        AsyncStream { continuation in
+            let listener = db.collection("groupMemberships").addSnapshotListener { snapshot, _ in
+                let memberships = snapshot?.documents.compactMap { try? $0.data(as: GroupMembership.self) } ?? []
+                continuation.yield(memberships)
+            }
+            continuation.onTermination = { _ in listener.remove() }
+        }
+    }
+
+    func observeGroupMemberships(memberId: String) -> AsyncStream<[GroupMembership]> {
+        AsyncStream { continuation in
+            let listener = db.collection("groupMemberships")
+                .whereField("memberId", isEqualTo: memberId)
+                .addSnapshotListener { snapshot, _ in
+                    let memberships = snapshot?.documents.compactMap { try? $0.data(as: GroupMembership.self) } ?? []
+                    continuation.yield(memberships)
+                }
+            continuation.onTermination = { _ in listener.remove() }
+        }
+    }
+
+    func observeGroupMemberships(groupId: String) -> AsyncStream<[GroupMembership]> {
+        AsyncStream { continuation in
+            let listener = db.collection("groupMemberships")
+                .whereField("groupId", isEqualTo: groupId)
+                .addSnapshotListener { snapshot, _ in
+                    let memberships = snapshot?.documents.compactMap { try? $0.data(as: GroupMembership.self) } ?? []
+                    continuation.yield(memberships)
+                }
+            continuation.onTermination = { _ in listener.remove() }
+        }
+    }
+
+    func observeAllAttendances() -> AsyncStream<[Attendance]> {
+        AsyncStream { continuation in
+            let listener = db.collection("attendances").addSnapshotListener { snapshot, _ in
+                let attendances = snapshot?.documents.compactMap { try? $0.data(as: Attendance.self) } ?? []
+                continuation.yield(attendances)
+            }
+            continuation.onTermination = { _ in listener.remove() }
         }
     }
 }

@@ -4,21 +4,23 @@
 //
 
 import SwiftUI
-import SwiftData
 
 struct MemberFormView: View {
-    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    @Query(sort: \Group.displayOrder) private var groups: [Group]
 
-    var member: Member?
-    var initialGroupId: UUID?
+    var memberId: String?
+    var initialGroupId: String?
+
+    @State private var member: Member?
+    @State private var groups: [TrainingGroup] = []
+    @State private var memberships: [GroupMembership] = []
+    @State private var isLoading = true
 
     @State private var firstName = ""
     @State private var lastName = ""
     @State private var gender: Gender = .diverse
     @State private var birthDate = Calendar.current.date(byAdding: .year, value: -10, to: Date()) ?? Date()
-    @State private var selectedGroupId: UUID?
+    @State private var selectedGroupId: String?
     @State private var groupStartDate = Date()
     @State private var membershipToDelete: GroupMembership?
     @State private var showingDeleteMembershipConfirmation = false
@@ -26,100 +28,133 @@ struct MemberFormView: View {
     @State private var showingDeleteMemberConfirmation = false
 
     private var isEditing: Bool {
-        member != nil
+        memberId != nil
+    }
+
+    private var currentGroup: TrainingGroup? {
+        guard let memberId = member?.id else { return nil }
+        let activeMembership = memberships.first {
+            $0.memberId == memberId && $0.isActive
+        }
+        guard let groupId = activeMembership?.groupId else { return nil }
+        return groups.first { $0.id == groupId }
+    }
+
+    private var currentMembership: GroupMembership? {
+        guard let memberId = member?.id else { return nil }
+        return memberships.first { $0.memberId == memberId && $0.isActive }
+    }
+
+    private var sortedMemberships: [GroupMembership] {
+        guard let memberId = member?.id else { return [] }
+        return memberships
+            .filter { $0.memberId == memberId && !$0.orsetRemoved }
+            .sorted { $0.startDate > $1.startDate }
+    }
+
+    private func getGroup(for membership: GroupMembership) -> TrainingGroup? {
+        groups.first { $0.id == membership.groupId }
     }
 
     var body: some View {
         Form {
-            Section(String.localized("member.personalInfo")) {
-                HStack {
-                    Text(String.localized("member.firstName"))
-                    Spacer()
-                    TextField("", text: $firstName)
-                        .multilineTextAlignment(.trailing)
-                }
-                HStack {
-                    Text(String.localized("member.lastName"))
-                    Spacer()
-                    TextField("", text: $lastName)
-                        .multilineTextAlignment(.trailing)
-                }
-
-                Picker(String.localized("member.gender"), selection: $gender) {
-                    ForEach(Gender.allCases) { gender in
-                        Text(gender.localizedName).tag(gender)
+            if isLoading && isEditing {
+                Section {
+                    HStack {
+                        Spacer()
+                        ProgressView()
+                        Spacer()
                     }
                 }
+            } else {
+                Section(String.localized("member.personalInfo")) {
+                    HStack {
+                        Text(String.localized("member.firstName"))
+                        Spacer()
+                        TextField("", text: $firstName)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    HStack {
+                        Text(String.localized("member.lastName"))
+                        Spacer()
+                        TextField("", text: $lastName)
+                            .multilineTextAlignment(.trailing)
+                    }
 
-                DatePicker(
-                    String.localized("member.birthDate"),
-                    selection: $birthDate,
-                    displayedComponents: .date
-                )
-            }
+                    Picker(String.localized("member.gender"), selection: $gender) {
+                        ForEach(Gender.allCases) { gender in
+                            Text(gender.localizedName).tag(gender)
+                        }
+                    }
 
-            Section(String.localized("member.group")) {
-                if isEditing {
-                    // Readonly display for editing mode
-                    LabeledContent(String.localized("member.group.label")) {
-                        if let group = member?.currentGroup {
-                            HStack {
-                                if let colorHex = group.colorHex {
-                                    Circle()
-                                        .fill(Color(hex: colorHex))
-                                        .frame(width: 10, height: 10)
+                    DatePicker(
+                        String.localized("member.birthDate"),
+                        selection: $birthDate,
+                        displayedComponents: .date
+                    )
+                }
+
+                Section(String.localized("member.group")) {
+                    if isEditing {
+                        // Readonly display for editing mode
+                        LabeledContent(String.localized("member.group.label")) {
+                            if let group = currentGroup {
+                                HStack {
+                                    if let colorHex = group.colorHex {
+                                        Circle()
+                                            .fill(Color(hex: colorHex))
+                                            .frame(width: 10, height: 10)
+                                    }
+                                    Text(group.name)
                                 }
-                                Text(group.name)
+                            } else {
+                                Text(String.localized("member.noGroup"))
+                                    .foregroundStyle(.secondary)
                             }
-                        } else {
-                            Text(String.localized("member.noGroup"))
-                                .foregroundStyle(.secondary)
                         }
-                    }
 
-                    if let currentMembership = member?.groupMemberships.first(where: { $0.isActive }) {
-                        LabeledContent(String.localized("member.groupStartDate")) {
-                            Text(currentMembership.startDate, style: .date)
+                        if let currentMembership {
+                            LabeledContent(String.localized("member.groupStartDate")) {
+                                Text(currentMembership.startDate, style: .date)
+                            }
                         }
-                    }
 
-                    Button {
-                        showingGroupChangeSheet = true
-                    } label: {
-                        Label(String.localized("member.changeGroup"), systemImage: "arrow.triangle.2.circlepath")
-                    }
-                } else {
-                    // Editable picker for new member
-                    Picker(String.localized("member.selectGroup"), selection: $selectedGroupId) {
-                        Text(String.localized("member.noGroup")).tag(nil as UUID?)
-                        ForEach(groups) { group in
-                            HStack {
-                                if let colorHex = group.colorHex {
-                                    Circle()
-                                        .fill(Color(hex: colorHex))
-                                        .frame(width: 10, height: 10)
+                        Button {
+                            showingGroupChangeSheet = true
+                        } label: {
+                            Label(String.localized("member.changeGroup"), systemImage: "arrow.triangle.2.circlepath")
+                        }
+                    } else {
+                        // Editable picker for new member
+                        Picker(String.localized("member.selectGroup"), selection: $selectedGroupId) {
+                            Text(String.localized("member.noGroup")).tag(nil as String?)
+                            ForEach(groups) { group in
+                                HStack {
+                                    if let colorHex = group.colorHex {
+                                        Circle()
+                                            .fill(Color(hex: colorHex))
+                                            .frame(width: 10, height: 10)
+                                    }
+                                    Text(group.name)
                                 }
-                                Text(group.name)
+                                .tag(group.id as String?)
                             }
-                            .tag(group.id as UUID?)
                         }
-                    }
 
-                    if selectedGroupId != nil {
-                        DatePicker(
-                            String.localized("member.groupStartDate"),
-                            selection: $groupStartDate,
-                            displayedComponents: .date
-                        )
+                        if selectedGroupId != nil {
+                            DatePicker(
+                                String.localized("member.groupStartDate"),
+                                selection: $groupStartDate,
+                                displayedComponents: .date
+                            )
+                        }
                     }
                 }
-            }
 
-            if isEditing, let member {
-                if !member.groupMemberships.isEmpty {
+                if isEditing && !sortedMemberships.isEmpty {
                     Section(String.localized("member.groupHistory")) {
-                        ForEach(member.groupMemberships.sorted(by: { $0.startDate > $1.startDate })) { membership in
-                            if let group = membership.group {
+                        ForEach(sortedMemberships) { membership in
+                            if let group = getGroup(for: membership) {
                                 HStack {
                                     if let colorHex = group.colorHex {
                                         Circle()
@@ -177,29 +212,16 @@ struct MemberFormView: View {
                 }
             }
         }
-        .onAppear {
-            if let member {
-                firstName = member.firstName
-                lastName = member.lastName
-                gender = member.gender
-                if let memberBirthDate = member.birthDate {
-                    birthDate = memberBirthDate
-                }
-                selectedGroupId = member.currentGroup?.id
-                if let currentMembership = member.groupMemberships.first(where: { $0.isActive }) {
-                    groupStartDate = currentMembership.startDate
-                }
-            } else if let initialGroupId {
-                selectedGroupId = initialGroupId
-            }
+        .task {
+            await loadData()
         }
         .onChange(of: firstName) { saveIfEditing() }
         .onChange(of: lastName) { saveIfEditing() }
         .onChange(of: gender) { saveIfEditing() }
         .onChange(of: birthDate) { saveIfEditing() }
         .sheet(isPresented: $showingGroupChangeSheet) {
-            if let member {
-                GroupChangeSheet(member: member)
+            if let memberId = member?.id {
+                GroupChangeSheet(memberId: memberId)
             }
         }
         .alert(
@@ -211,13 +233,12 @@ struct MemberFormView: View {
                 membershipToDelete = nil
             }
             Button(String.localized("delete"), role: .destructive) {
-                modelContext.delete(membership)
-                try? modelContext.save()
+                deleteMembership(membership)
                 membershipToDelete = nil
             }
         } message: { membership in
-            if let groupName = membership.group?.name {
-                Text(String.localized("delete.membership.message %@", groupName))
+            if let group = getGroup(for: membership) {
+                Text(String.localized("delete.membership.message %@", group.name))
             }
         }
         .alert(
@@ -227,9 +248,12 @@ struct MemberFormView: View {
             Button(String.localized("cancel"), role: .cancel) {}
             Button(String.localized("delete"), role: .destructive) {
                 if let member {
-                    modelContext.delete(member)
-                    try? modelContext.save()
-                    dismiss()
+                    Task {
+                        try? await FirebaseService.shared.deleteMember(member)
+                        await MainActor.run {
+                            dismiss()
+                        }
+                    }
                 }
             }
         } message: {
@@ -239,14 +263,67 @@ struct MemberFormView: View {
         }
     }
 
+    private func loadData() async {
+        // Load groups
+        Task {
+            for await updatedGroups in FirebaseService.shared.observeGroups() {
+                await MainActor.run {
+                    groups = updatedGroups
+                }
+            }
+        }
+
+        // If editing, load member and memberships
+        if let memberId {
+            // Load member data
+            if let loadedMember = try? await FirebaseService.shared.getMember(byId: memberId) {
+                await MainActor.run {
+                    member = loadedMember
+                    firstName = loadedMember.firstName
+                    lastName = loadedMember.lastName
+                    gender = loadedMember.gender
+                    if let memberBirthDate = loadedMember.birthDate {
+                        birthDate = memberBirthDate
+                    }
+                }
+            }
+
+            // Observe memberships for this member
+            Task {
+                for await updatedMemberships in FirebaseService.shared.observeGroupMemberships(memberId: memberId) {
+                    await MainActor.run {
+                        memberships = updatedMemberships
+                        // Update selected group and start date from active membership
+                        if let activeMembership = updatedMemberships.first(where: { $0.isActive }) {
+                            selectedGroupId = activeMembership.groupId
+                            groupStartDate = activeMembership.startDate
+                        }
+                        isLoading = false
+                    }
+                }
+            }
+        } else {
+            // New member - set initial group if provided
+            await MainActor.run {
+                if let initialGroupId {
+                    selectedGroupId = initialGroupId
+                }
+                isLoading = false
+            }
+        }
+    }
+
     private func saveIfEditing() {
-        guard let member else { return }
-        member.firstName = firstName
-        member.lastName = lastName
-        member.gender = gender
-        member.birthDate = birthDate
-        member.updatedAt = Date()
-        try? modelContext.save()
+        guard var updatedMember = member else { return }
+        updatedMember.firstName = firstName
+        updatedMember.lastName = lastName
+        updatedMember.gender = gender
+        updatedMember.birthDate = birthDate
+        updatedMember.updatedAt = Date()
+        member = updatedMember
+        Task {
+            try? await FirebaseService.shared.saveMember(updatedMember)
+        }
     }
 
     private func saveNewMember() {
@@ -256,17 +333,57 @@ struct MemberFormView: View {
             gender: gender,
             birthDate: birthDate
         )
-        modelContext.insert(newMember)
 
-        // Add to group if selected
-        if let selectedGroupId,
-           let group = groups.first(where: { $0.id == selectedGroupId }) {
-            let membership = GroupMembership(member: newMember, group: group, startDate: groupStartDate)
-            modelContext.insert(membership)
+        Task {
+            do {
+                try await FirebaseService.shared.saveMember(newMember)
+
+                // Add to group if selected
+                if let selectedGroupId {
+                    // We need to get the saved member's ID to create the membership
+                    // Since saveMember doesn't return the ID, we'll observe for the new member
+                    // For now, we create the membership after the member is saved
+                    // The member ID will be generated by Firestore
+
+                    // Wait briefly for Firestore to process, then get the member
+                    try? await Task.sleep(nanoseconds: 500_000_000) // 0.5 seconds
+
+                    // Find the newly created member by matching fields
+                    for await members in FirebaseService.shared.observeMembers() {
+                        if let savedMember = members.first(where: {
+                            $0.firstName == firstName &&
+                            $0.lastName == lastName &&
+                            $0.gender == gender
+                        }), let memberId = savedMember.id {
+                            let membership = GroupMembership(
+                                memberId: memberId,
+                                groupId: selectedGroupId,
+                                startDate: groupStartDate
+                            )
+                            try await FirebaseService.shared.saveGroupMembership(membership)
+                            break
+                        }
+                    }
+                }
+
+                await MainActor.run {
+                    dismiss()
+                }
+            } catch {
+                // Handle error if needed
+                print("Error saving member: \(error)")
+            }
         }
+    }
 
-        try? modelContext.save()
-        dismiss()
+    private func deleteMembership(_ membership: GroupMembership) {
+        // Soft delete using OR-Set pattern
+        var updatedMembership = membership
+        updatedMembership.orsetRemoved = true
+        updatedMembership.updatedAt = Date()
+        Task {
+            try? await FirebaseService.shared.saveGroupMembership(updatedMembership)
+        }
     }
 }
 
@@ -274,5 +391,4 @@ struct MemberFormView: View {
     NavigationStack {
         MemberFormView()
     }
-    .modelContainer(for: [Member.self, Group.self, GroupMembership.self], inMemory: true)
 }

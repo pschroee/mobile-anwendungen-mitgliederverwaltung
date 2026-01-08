@@ -4,7 +4,6 @@
 //
 
 import SwiftUI
-import SwiftData
 
 enum CoachEmailFilter: String, CaseIterable {
     case all
@@ -41,9 +40,9 @@ enum CoachActiveFilter: String, CaseIterable {
 }
 
 struct CoachesListView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Environment(AuthenticationService.self) private var authService
-    @Query(sort: \Coach.lastName) private var coaches: [Coach]
+    @State private var authService = AuthService.shared
+    @State private var coaches: [Coach] = []
+    @State private var observeTask: Task<Void, Never>?
 
     @State private var showingAddCoach = false
     @State private var coachToDelete: Coach?
@@ -53,10 +52,10 @@ struct CoachesListView: View {
     @State private var activeFilter: CoachActiveFilter = .activeOnly
 
     private var isCurrentUserAdmin: Bool {
-        authService.isCurrentUserAdmin(in: modelContext)
+        coaches.first { $0.id == authService.currentCoachId }?.isAdmin ?? false
     }
 
-    private var currentCoachId: UUID? {
+    private var currentCoachId: String? {
         authService.currentCoachId
     }
 
@@ -115,11 +114,23 @@ struct CoachesListView: View {
                     coachToDelete = nil
                 }
                 Button(String.localized("delete"), role: .destructive) {
-                    modelContext.delete(coach)
+                    Task {
+                        try? await FirebaseService.shared.deleteCoach(coach)
+                    }
                     coachToDelete = nil
                 }
             } message: { coach in
                 Text(String.localized("delete.coach.message %@", coach.fullName))
+            }
+            .task {
+                observeTask = Task {
+                    for await updatedCoaches in FirebaseService.shared.observeCoaches() {
+                        coaches = updatedCoaches
+                    }
+                }
+            }
+            .onDisappear {
+                observeTask?.cancel()
             }
     }
 
@@ -155,7 +166,7 @@ struct CoachesListView: View {
             ForEach(filteredCoaches) { coach in
                 let isCurrent = coach.id == currentCoachId
                 NavigationLink {
-                    CoachAccountDetailView(coach: coach)
+                    CoachAccountDetailView(coachId: coach.id ?? "")
                 } label: {
                     CoachRowView(coach: coach, isCurrentUser: isCurrent)
                 }
@@ -276,8 +287,8 @@ struct CoachRowView: View {
                     }
                 }
 
-                if !coach.assignedGroups.isEmpty {
-                    Text(coach.assignedGroups.map { $0.name }.joined(separator: ", "))
+                if !coach.assignedGroupIds.isEmpty {
+                    Text(coach.assignedGroupIds.joined(separator: ", "))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -334,6 +345,4 @@ struct FilterButton: View {
     NavigationStack {
         CoachesListView()
     }
-    .environment(AuthenticationService.shared)
-    .modelContainer(for: Coach.self, inMemory: true)
 }

@@ -4,16 +4,14 @@
 //
 
 import SwiftUI
-import SwiftData
 
 struct AttendanceOverviewView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query(sort: \Group.displayOrder) private var groups: [Group]
-    @Query private var allSessions: [TrainingSession]
-    @Query private var allSchedules: [TrainingSchedule]
-
+    @State private var groups: [TrainingGroup] = []
+    @State private var sessions: [TrainingSession] = []
+    @State private var schedules: [TrainingSchedule] = []
     @State private var selectedDate = Date()
-    @State private var generatedSessions = false
+
+    private var firebaseService: FirebaseService { FirebaseService.shared }
 
     var body: some View {
         List {
@@ -28,7 +26,7 @@ struct AttendanceOverviewView: View {
                 let sessionsForDate = getSessionsForDate(selectedDate)
 
                 if sessionsForDate.isEmpty {
-                    if allSchedules.isEmpty {
+                    if schedules.isEmpty {
                         Text(String.localized("attendance.noSchedules"))
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity)
@@ -40,12 +38,17 @@ struct AttendanceOverviewView: View {
                             .padding(.vertical)
                     }
                 } else {
-                    ForEach(sessionsForDate) { session in
-                        if let group = session.group {
+                    ForEach(sessionsForDate, id: \.id) { session in
+                        if let schedule = getSchedule(for: session),
+                           let group = getGroup(for: schedule) {
                             NavigationLink {
-                                AttendanceCheckView(session: session)
+                                AttendanceCheckView(sessionId: session.id ?? "")
                             } label: {
-                                SessionRowView(session: session, group: group)
+                                SessionRowView(
+                                    session: session,
+                                    group: group,
+                                    schedule: schedule
+                                )
                             }
                         }
                     }
@@ -65,22 +68,20 @@ struct AttendanceOverviewView: View {
                             }
                             Text(group.name)
                             Spacer()
-                            Text("\(group.memberCount)")
-                                .foregroundStyle(.secondary)
                         }
                     }
                 }
             }
         }
         .navigationTitle(String.localized("attendance.title"))
-        .onAppear {
-            if !generatedSessions {
-                generateSessions()
-                generatedSessions = true
-            }
+        .task {
+            await observeGroups()
         }
-        .onChange(of: allSchedules.count) {
-            generateSessions()
+        .task {
+            await observeSessions()
+        }
+        .task {
+            await observeSchedules()
         }
     }
 
@@ -89,30 +90,50 @@ struct AttendanceOverviewView: View {
         let startOfDay = calendar.startOfDay(for: date)
         let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay) ?? startOfDay
 
-        return allSessions
+        return sessions
             .filter { session in
                 return session.date >= startOfDay &&
                        session.date < endOfDay &&
                        !session.isCancelled
             }
-            .sorted { ($0.schedule?.startTime ?? Date()) < ($1.schedule?.startTime ?? Date()) }
+            .sorted { session1, session2 in
+                let schedule1 = getSchedule(for: session1)
+                let schedule2 = getSchedule(for: session2)
+                return (schedule1?.startTime ?? Date()) < (schedule2?.startTime ?? Date())
+            }
     }
 
-    private func generateSessions() {
-        let service = SessionGeneratorService(modelContext: modelContext)
-        service.generateUpcomingSessions(weeksAhead: 8)
+    private func getSchedule(for session: TrainingSession) -> TrainingSchedule? {
+        schedules.first { $0.id == session.scheduleId }
+    }
+
+    private func getGroup(for schedule: TrainingSchedule) -> TrainingGroup? {
+        groups.first { $0.id == schedule.groupId }
+    }
+
+    private func observeGroups() async {
+        for await groupList in firebaseService.observeGroups() {
+            groups = groupList
+        }
+    }
+
+    private func observeSessions() async {
+        for await sessionList in firebaseService.observeTrainingSessions() {
+            sessions = sessionList
+        }
+    }
+
+    private func observeSchedules() async {
+        for await scheduleList in firebaseService.observeSchedules() {
+            schedules = scheduleList
+        }
     }
 }
 
 struct SessionRowView: View {
     let session: TrainingSession
-    let group: Group
-
-    var attendanceCount: (present: Int, total: Int) {
-        let present = session.attendanceRecords.filter { $0.status == .present || $0.status == .late }.count
-        let total = group.memberCount
-        return (present, total)
-    }
+    let group: TrainingGroup
+    let schedule: TrainingSchedule
 
     var body: some View {
         HStack {
@@ -126,28 +147,33 @@ struct SessionRowView: View {
                 Text(group.name)
                     .font(.headline)
 
-                if let schedule = session.schedule {
-                    Text(schedule.timeRangeFormatted)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+                Text(schedule.timeRangeFormatted)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             Spacer()
 
-            if !session.attendanceRecords.isEmpty {
-                let counts = attendanceCount
-                Text("\(counts.present)/\(counts.total)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
-            } else {
-                Text(String.localized("attendance.notRecorded"))
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-            }
+            Text(String.localized("attendance.notRecorded"))
+                .font(.caption)
+                .foregroundStyle(.orange)
         }
+    }
+}
+
+// MARK: - TrainingSchedule Helpers
+
+extension TrainingSchedule {
+    var timeRangeFormatted: String {
+        let formatter = DateFormatter()
+        formatter.timeStyle = .short
+        formatter.dateStyle = .none
+        return "\(formatter.string(from: startTime)) - \(formatter.string(from: endTime))"
+    }
+
+    var dayOfWeekName: String {
+        let calendar = Calendar.current
+        return calendar.weekdaySymbols[dayOfWeek - 1]
     }
 }
 
@@ -155,5 +181,4 @@ struct SessionRowView: View {
     NavigationStack {
         AttendanceOverviewView()
     }
-    .modelContainer(for: [Group.self, TrainingSession.self, Attendance.self, Coach.self], inMemory: true)
 }

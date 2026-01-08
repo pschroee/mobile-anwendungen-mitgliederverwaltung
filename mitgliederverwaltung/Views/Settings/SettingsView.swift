@@ -4,27 +4,30 @@
 //
 
 import SwiftUI
-import SwiftData
 
 struct SettingsView: View {
-    @Environment(\.modelContext) private var modelContext
     @Environment(LocalizationManager.self) private var localizationManager
-    @Environment(AuthenticationService.self) private var authService
+    @State private var authService = AuthService.shared
 
     @State private var selectedLanguage: AppLanguage = .system
     @State private var showingLogoutConfirmation = false
-
-    private var currentCoach: Coach? {
-        authService.currentCoach(in: modelContext)
-    }
+    @State private var currentCoach: Coach?
+    @State private var isLoading = true
 
     var body: some View {
         Form {
-            // Aktueller Betreuer Info
-            if let coach = currentCoach {
+            if isLoading {
+                Section {
+                    HStack {
+                        Spacer()
+                        ProgressView()
+                        Spacer()
+                    }
+                }
+            } else if let coach = currentCoach {
                 Section(String.localized("settings.currentCoach")) {
                     NavigationLink {
-                        CoachAccountDetailView(coach: coach)
+                        CoachAccountDetailView(coachId: coach.id ?? "")
                     } label: {
                         HStack {
                             VStack(alignment: .leading) {
@@ -66,7 +69,6 @@ struct SettingsView: View {
                 }
             }
 
-            // Logout Section
             Section {
                 Button {
                     showingLogoutConfirmation = true
@@ -87,13 +89,32 @@ struct SettingsView: View {
         ) {
             Button(String.localized("cancel"), role: .cancel) {}
             Button(String.localized("auth.logout.confirm"), role: .destructive) {
-                authService.logout()
+                try? authService.logout()
             }
         } message: {
             Text(String.localized("auth.logout.message"))
         }
         .onAppear {
             selectedLanguage = localizationManager.currentLanguage
+            loadCurrentCoach()
+        }
+    }
+
+    private func loadCurrentCoach() {
+        guard let coachId = authService.currentCoachId else {
+            isLoading = false
+            return
+        }
+
+        Task {
+            do {
+                currentCoach = try await FirebaseService.shared.getCoach(byId: coachId)
+            } catch {
+                print("Error loading coach: \(error)")
+            }
+            await MainActor.run {
+                isLoading = false
+            }
         }
     }
 }
@@ -103,6 +124,4 @@ struct SettingsView: View {
         SettingsView()
     }
     .environment(LocalizationManager.shared)
-    .environment(AuthenticationService.shared)
-    .modelContainer(for: Coach.self, inMemory: true)
 }

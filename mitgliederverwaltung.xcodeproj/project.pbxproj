@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		4467FD9D2F0FE27C00FABEBE /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 4467FD9C2F0FE27C00FABEBE /* FirebaseAuth */; };
+		4467FD9F2F0FE27C00FABEBE /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 4467FD9E2F0FE27C00FABEBE /* FirebaseFirestore */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		44C12D5F2EF31ED1004C9AFA /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +57,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4467FD9D2F0FE27C00FABEBE /* FirebaseAuth in Frameworks */,
+				4467FD9F2F0FE27C00FABEBE /* FirebaseFirestore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -112,6 +119,8 @@
 			);
 			name = mitgliederverwaltung;
 			packageProductDependencies = (
+				4467FD9C2F0FE27C00FABEBE /* FirebaseAuth */,
+				4467FD9E2F0FE27C00FABEBE /* FirebaseFirestore */,
 			);
 			productName = mitgliederverwaltung;
 			productReference = 44C12D512EF31ECF004C9AFA /* mitgliederverwaltung.app */;
@@ -195,6 +204,9 @@
 			);
 			mainGroup = 44C12D482EF31ECF004C9AFA;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				4467FD9B2F0FE15E00FABEBE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 44C12D522EF31ECF004C9AFA /* Products */;
 			projectDirPath = "";
@@ -576,6 +588,30 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		4467FD9B2F0FE15E00FABEBE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.7.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4467FD9C2F0FE27C00FABEBE /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4467FD9B2F0FE15E00FABEBE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		4467FD9E2F0FE27C00FABEBE /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4467FD9B2F0FE15E00FABEBE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 44C12D492EF31ECF004C9AFA /* Project object */;
 }
