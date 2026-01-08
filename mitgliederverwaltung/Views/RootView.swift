@@ -12,13 +12,23 @@ struct RootView: View {
     var body: some View {
         ZStack {
             if authService.isAuthenticated {
-                MainTabView()
-                    .id(localizationManager.refreshTrigger)
+                if let coach = authService.currentCoach {
+                    if coach.isOnboarded {
+                        MainTabView()
+                            .id(localizationManager.refreshTrigger)
+                    } else {
+                        OnboardingView()
+                    }
+                } else {
+                    // Loading coach data
+                    ProgressView()
+                }
             } else {
                 LoginView()
             }
         }
         .animation(.easeInOut, value: authService.isAuthenticated)
+        .animation(.easeInOut, value: authService.currentCoach?.isOnboarded)
     }
 }
 
