@@ -16,11 +16,9 @@ struct mitgliederverwaltungApp: App {
 
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
-            Swimmer.self,
+            Member.self,
             Group.self,
             GroupMembership.self,
-            Badge.self,
-            BadgeAward.self,
             Coach.self,
             TrainingSchedule.self,
             TrainingSession.self,
