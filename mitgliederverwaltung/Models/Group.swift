@@ -24,10 +24,10 @@ final class Group {
     @Relationship(deleteRule: .cascade, inverse: \TrainingSchedule.group)
     var trainingSchedules: [TrainingSchedule] = []
 
-    var currentMembers: [Swimmer] {
+    var currentMembers: [Member] {
         memberships
             .filter { $0.endDate == nil }
-            .compactMap { $0.swimmer }
+            .compactMap { $0.member }
     }
 
     var memberCount: Int {
