@@ -11,7 +11,7 @@ iOS App für Sportvereins-Mitgliederverwaltung mit Offline-First Synchronisation
 | Firebase Auth | ✅ Implementiert |
 | Firestore Persistence | ✅ Implementiert |
 | CRDT Konfliktauflösung | ✅ Implementiert |
-| Cloud Functions | ⏳ Bereit (Deploy erfordert Blaze Plan) |
+| Cloud Functions | ✅ Deployed (europe-west1, Node 22) |
 | Offline-First Sync | ✅ Implementiert |
 
 ## Verwendete Services & Technologien
