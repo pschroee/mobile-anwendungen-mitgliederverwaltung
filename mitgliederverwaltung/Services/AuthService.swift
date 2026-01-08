@@ -25,6 +25,7 @@ class AuthService {
     static let shared = AuthService()
 
     var isAuthenticated: Bool = false
+    var isLoadingCoach: Bool = false
     var currentUser: User?
     var currentCoach: Coach?
 
@@ -83,6 +84,9 @@ class AuthService {
 
     private func loadOrCreateCoach() async {
         guard let uid = currentUser?.uid, let email = currentUser?.email else { return }
+
+        isLoadingCoach = true
+        defer { isLoadingCoach = false }
 
         do {
             if let coach = try await FirebaseService.shared.getCoach(byId: uid) {
