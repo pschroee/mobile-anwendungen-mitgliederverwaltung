@@ -346,7 +346,7 @@ struct AttendanceRowView: View {
     var body: some View {
         HStack {
             if member.isDeleted {
-                Text("\(member.fullName) (\(String.localized("member.inactive")))")
+                Text("\(member.fullName) (\(String.localized("member.deleted")))")
                     .foregroundStyle(.secondary)
                     .strikethrough()
             } else {
