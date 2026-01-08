@@ -1,5 +1,5 @@
 //
-//  Swimmer.swift
+//  Member.swift
 //  mitgliederverwaltung
 //
 
@@ -7,7 +7,7 @@ import Foundation
 import SwiftData
 
 @Model
-final class Swimmer {
+final class Member {
     var id: UUID
     var firstName: String
     var lastName: String
@@ -17,13 +17,10 @@ final class Swimmer {
     var createdAt: Date
     var updatedAt: Date
 
-    @Relationship(deleteRule: .cascade, inverse: \BadgeAward.swimmer)
-    var badgeAwards: [BadgeAward] = []
-
-    @Relationship(deleteRule: .cascade, inverse: \GroupMembership.swimmer)
+    @Relationship(deleteRule: .cascade, inverse: \GroupMembership.member)
     var groupMemberships: [GroupMembership] = []
 
-    @Relationship(deleteRule: .cascade, inverse: \Attendance.swimmer)
+    @Relationship(deleteRule: .cascade, inverse: \Attendance.member)
     var attendanceRecords: [Attendance] = []
 
     var fullName: String {
@@ -35,10 +32,6 @@ final class Swimmer {
             .filter { $0.endDate == nil }
             .sorted { $0.startDate > $1.startDate }
             .first?.group
-    }
-
-    var earnedBadges: [Badge] {
-        badgeAwards.compactMap { $0.badge }
     }
 
     var age: Int? {
