@@ -13,8 +13,8 @@ struct TrainingScheduleFormView: View {
 
     @State private var currentSchedule: TrainingSchedule?
     @State private var selectedDayOfWeek = 2 // Monday
-    @State private var startTime = Calendar.current.date(from: DateComponents(hour: 18, minute: 0)) ?? Date()
-    @State private var endTime = Calendar.current.date(from: DateComponents(hour: 20, minute: 0)) ?? Date()
+    @State private var startTime = Calendar.current.date(bySettingHour: 18, minute: 0, second: 0, of: Date()) ?? Date()
+    @State private var endTime = Calendar.current.date(bySettingHour: 20, minute: 0, second: 0, of: Date()) ?? Date()
     @State private var validFrom = Date()
     @State private var hasEndDate = false
     @State private var validUntil = Calendar.current.date(byAdding: .month, value: 6, to: Date()) ?? Date()
