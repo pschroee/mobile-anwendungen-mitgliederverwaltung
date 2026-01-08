@@ -26,13 +26,16 @@ class FirebaseService {
         }
     }
 
-    func saveMember(_ member: Member) async throws {
+    @discardableResult
+    func saveMember(_ member: Member) async throws -> String {
         var m = member
         m.updatedAt = Date()
         if let id = member.id {
             try db.collection("members").document(id).setData(from: m)
+            return id
         } else {
-            _ = try db.collection("members").addDocument(from: m)
+            let docRef = try db.collection("members").addDocument(from: m)
+            return docRef.documentID
         }
     }
 
