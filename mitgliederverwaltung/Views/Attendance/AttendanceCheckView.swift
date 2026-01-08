@@ -12,7 +12,6 @@ struct AttendanceCheckView: View {
     let sessionId: String
 
     @State private var session: TrainingSession?
-    @State private var schedule: TrainingSchedule?
     @State private var group: TrainingGroup?
     @State private var groupMembers: [Member] = []
     @State private var groupMemberships: [GroupMembership] = []
@@ -21,6 +20,8 @@ struct AttendanceCheckView: View {
     @State private var isLoading = true
     @State private var attendanceTask: Task<Void, Never>?
     @State private var membersTask: Task<Void, Never>?
+    @State private var scheduleTask: Task<Void, Never>?
+    @State private var schedules: [TrainingSchedule] = []
 
     private let firebaseService = FirebaseService.shared
     private let syncService = SyncService.shared
@@ -94,6 +95,11 @@ struct AttendanceCheckView: View {
         authService.currentCoachId ?? authService.currentUser?.uid ?? "unknown"
     }
 
+    private var currentSchedule: TrainingSchedule? {
+        guard let session = session else { return nil }
+        return schedules.first { $0.id == session.scheduleId }
+    }
+
     var body: some View {
         SwiftUI.Group {
             if isLoading {
@@ -115,6 +121,7 @@ struct AttendanceCheckView: View {
         .onDisappear {
             attendanceTask?.cancel()
             membersTask?.cancel()
+            scheduleTask?.cancel()
         }
     }
 
@@ -126,7 +133,7 @@ struct AttendanceCheckView: View {
                     VStack(alignment: .leading) {
                         Text(session.date, style: .date)
                             .font(.headline)
-                        if let schedule = schedule {
+                        if let schedule = currentSchedule {
                             Text(schedule.timeRangeFormatted)
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
@@ -222,8 +229,31 @@ struct AttendanceCheckView: View {
             return
         }
 
-        // Load schedule and group
-        await loadScheduleAndGroup(for: session)
+        // Start observing schedules
+        scheduleTask = Task {
+            for await scheduleList in firebaseService.observeSchedules() {
+                self.schedules = scheduleList
+                // Update group when schedule changes
+                if let groupId = currentSchedule?.groupId {
+                    do {
+                        self.group = try await firebaseService.getGroup(byId: groupId)
+                        // Start observing group members if not already observing
+                        if membersTask == nil {
+                            membersTask = Task {
+                                for await memberships in firebaseService.observeGroupMemberships(groupId: groupId) {
+                                    // Store all non-removed memberships for date filtering
+                                    let validMemberships = memberships.filter { !$0.orsetRemoved }
+                                    self.groupMemberships = validMemberships
+                                    await loadMembers(for: validMemberships)
+                                }
+                            }
+                        }
+                    } catch {
+                        print("Error loading group: \(error)")
+                    }
+                }
+            }
+        }
 
         // Start observing attendances
         attendanceTask = Task {
@@ -233,39 +263,7 @@ struct AttendanceCheckView: View {
             }
         }
 
-        // Start observing group members if we have a group
-        if let groupId = group?.id {
-            membersTask = Task {
-                for await memberships in firebaseService.observeGroupMemberships(groupId: groupId) {
-                    // Store all non-removed memberships for date filtering
-                    let validMemberships = memberships.filter { !$0.orsetRemoved }
-                    self.groupMemberships = validMemberships
-                    await loadMembers(for: validMemberships)
-                }
-            }
-        }
-
         isLoading = false
-    }
-
-    private func loadScheduleAndGroup(for session: TrainingSession) async {
-        // Load schedule
-        // Note: FirebaseService doesn't have getSchedule, so we observe and find the matching one
-        var foundSchedule: TrainingSchedule?
-        for await schedules in firebaseService.observeSchedules() {
-            foundSchedule = schedules.first { $0.id == session.scheduleId }
-            break
-        }
-        schedule = foundSchedule
-
-        // Load group
-        if let scheduleGroupId = schedule?.groupId {
-            do {
-                group = try await firebaseService.getGroup(byId: scheduleGroupId)
-            } catch {
-                print("Error loading group: \(error)")
-            }
-        }
     }
 
     private func loadMembers(for memberships: [GroupMembership]) async {
