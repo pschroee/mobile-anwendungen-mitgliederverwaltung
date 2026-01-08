@@ -6,6 +6,7 @@
 import Foundation
 
 enum AttendanceStatus: String, Codable, CaseIterable, Identifiable {
+    case unknown
     case present
     case absent
     case excused
@@ -13,8 +14,14 @@ enum AttendanceStatus: String, Codable, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// Selectable statuses (excludes unknown which is only a default)
+    static var selectableStatuses: [AttendanceStatus] {
+        [.present, .absent, .excused, .late]
+    }
+
     var localizedName: String {
         switch self {
+        case .unknown: return String.localized("attendance.unknown")
         case .present: return String.localized("attendance.present")
         case .absent: return String.localized("attendance.absent")
         case .excused: return String.localized("attendance.excused")
@@ -24,6 +31,7 @@ enum AttendanceStatus: String, Codable, CaseIterable, Identifiable {
 
     var iconName: String {
         switch self {
+        case .unknown: return "questionmark.circle"
         case .present: return "checkmark.circle.fill"
         case .absent: return "xmark.circle.fill"
         case .excused: return "e.circle.fill"

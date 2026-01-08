@@ -414,6 +414,22 @@
         }
       }
     },
+    "attendance.unknown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown"
+          }
+        }
+      }
+    },
     "attendance.quickAccess" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3144,6 +3160,23 @@
         }
       }
     },
+    "member.deleted" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gelöscht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "deleted"
+          }
+        }
+      }
+    },
     "member.edit" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3276,22 +3309,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start Date"
-          }
-        }
-      }
-    },
-    "member.deleted" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "gelöscht"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "deleted"
           }
         }
       }

@@ -141,6 +141,18 @@ Der `SessionGeneratorService` erstellt automatisch `TrainingSession`-Dokumente a
 - Der Service prüft alle aktiven Schedules und erstellt fehlende Sessions
 - Rollendes Fenster: Immer 1 Jahr ab dem aktuellen Datum
 
+## Anwesenheitsstatus
+
+| Status | Icon | Farbe | Beschreibung |
+|--------|------|-------|--------------|
+| **unknown** | ? | Grau | Noch nicht erfasst (Standardwert) |
+| **present** | ✓ | Grün | Anwesend |
+| **absent** | ✗ | Rot | Abwesend |
+| **excused** | E | Blau | Entschuldigt |
+| **late** | 🕐 | Orange | Verspätet |
+
+`present` und `late` zählen zur Anwesenheitsquote.
+
 ## Dokumentation
 
 - [Firebase Sync Design](docs/plans/2026-01-08-firebase-sync-design.md) - Technische Spezifikation der Sync-Architektur

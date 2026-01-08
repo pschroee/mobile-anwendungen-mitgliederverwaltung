@@ -113,7 +113,7 @@ struct AttendanceCheckView: View {
                             if let memberId = member.id {
                                 AttendanceRowView(
                                     member: member,
-                                    status: attendanceStates[memberId] ?? .absent,
+                                    status: attendanceStates[memberId] ?? .unknown,
                                     isDisabled: session.isCancelled,
                                     onStatusChange: { newStatus in
                                         attendanceStates[memberId] = newStatus
@@ -242,7 +242,7 @@ struct AttendanceCheckView: View {
     private func initializeMissingAttendanceStates() {
         for member in groupMembers {
             if let memberId = member.id, attendanceStates[memberId] == nil {
-                attendanceStates[memberId] = .absent
+                attendanceStates[memberId] = .unknown
             }
         }
     }
@@ -357,7 +357,7 @@ struct AttendanceRowView: View {
             Spacer()
 
             HStack(spacing: 12) {
-                ForEach([AttendanceStatus.present, .absent, .excused, .late], id: \.self) { statusOption in
+                ForEach(AttendanceStatus.selectableStatuses, id: \.self) { statusOption in
                     Button {
                         onStatusChange(statusOption)
                     } label: {
@@ -376,6 +376,7 @@ struct AttendanceRowView: View {
 
     private func statusColor(for status: AttendanceStatus) -> Color {
         switch status {
+        case .unknown: return .gray
         case .present: return .green
         case .absent: return .red
         case .excused: return .blue
