@@ -12,6 +12,7 @@ struct Member: Codable, Identifiable, Hashable {
     var lastName: String
     var gender: Gender
     var birthDate: Date?
+    var isDeleted: Bool
     var createdAt: Date
     var updatedAt: Date
 
@@ -22,12 +23,13 @@ struct Member: Codable, Identifiable, Hashable {
         return Calendar.current.dateComponents([.year], from: birthDate, to: Date()).year
     }
 
-    init(id: String? = nil, firstName: String, lastName: String, gender: Gender, birthDate: Date? = nil, createdAt: Date = Date(), updatedAt: Date = Date()) {
+    init(id: String? = nil, firstName: String, lastName: String, gender: Gender, birthDate: Date? = nil, isDeleted: Bool = false, createdAt: Date = Date(), updatedAt: Date = Date()) {
         self.id = id
         self.firstName = firstName
         self.lastName = lastName
         self.gender = gender
         self.birthDate = birthDate
+        self.isDeleted = isDeleted
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }

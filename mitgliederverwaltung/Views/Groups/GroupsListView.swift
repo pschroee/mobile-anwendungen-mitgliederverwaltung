@@ -8,6 +8,7 @@ import SwiftUI
 struct GroupsListView: View {
     @State private var groups: [TrainingGroup] = []
     @State private var memberships: [GroupMembership] = []
+    @State private var members: [Member] = []
     @State private var isLoading = true
     @State private var observeTasks: [Task<Void, Never>] = []
 
@@ -16,8 +17,12 @@ struct GroupsListView: View {
 
     private func memberCount(for group: TrainingGroup) -> Int {
         guard let groupId = group.id else { return 0 }
-        return memberships.filter {
-            $0.groupId == groupId && !$0.orsetRemoved && $0.endDate == nil
+        let activeMemberIds = memberships
+            .filter { $0.groupId == groupId && !$0.orsetRemoved && $0.endDate == nil }
+            .map { $0.memberId }
+        return members.filter { member in
+            guard let id = member.id else { return false }
+            return activeMemberIds.contains(id) && !member.isDeleted
         }.count
     }
 
@@ -106,6 +111,15 @@ struct GroupsListView: View {
             }
         }
         observeTasks.append(membershipsTask)
+
+        let membersTask = Task {
+            for await updatedMembers in FirebaseService.shared.observeMembers() {
+                await MainActor.run {
+                    members = updatedMembers
+                }
+            }
+        }
+        observeTasks.append(membersTask)
     }
 
     private func deleteGroups(at offsets: IndexSet) {

@@ -25,8 +25,20 @@ struct AttendanceCheckView: View {
     private let syncService = SyncService.shared
     private let authService = AuthService.shared
 
+    private var activeMemberCount: Int {
+        groupMembers.filter { !$0.isDeleted }.count
+    }
+
     private var presentCount: Int {
-        attendanceStates.values.filter { $0 == .present || $0 == .late }.count
+        // Only count attendance for active (non-deleted) members
+        groupMembers
+            .filter { !$0.isDeleted }
+            .compactMap { $0.id }
+            .filter { memberId in
+                let status = attendanceStates[memberId]
+                return status == .present || status == .late
+            }
+            .count
     }
 
     private var currentCoachId: String {
@@ -80,7 +92,7 @@ struct AttendanceCheckView: View {
                             .foregroundStyle(.red)
                     } else {
                         VStack(alignment: .trailing) {
-                            Text("\(presentCount)/\(groupMembers.count)")
+                            Text("\(presentCount)/\(activeMemberCount)")
                                 .font(.title2)
                                 .fontWeight(.semibold)
                             Text(String.localized("attendance.present"))
@@ -327,10 +339,20 @@ struct AttendanceRowView: View {
     let isDisabled: Bool
     let onStatusChange: (AttendanceStatus) -> Void
 
+    private var isEffectivelyDisabled: Bool {
+        isDisabled || member.isDeleted
+    }
+
     var body: some View {
         HStack {
-            Text(member.fullName)
-                .foregroundStyle(isDisabled ? .secondary : .primary)
+            if member.isDeleted {
+                Text("\(member.fullName) (\(String.localized("member.inactive")))")
+                    .foregroundStyle(.secondary)
+                    .strikethrough()
+            } else {
+                Text(member.fullName)
+                    .foregroundStyle(isDisabled ? .secondary : .primary)
+            }
 
             Spacer()
 
@@ -345,7 +367,7 @@ struct AttendanceRowView: View {
                             .opacity(status == statusOption ? 1.0 : 0.3)
                     }
                     .buttonStyle(.plain)
-                    .disabled(isDisabled)
+                    .disabled(isEffectivelyDisabled)
                 }
             }
         }

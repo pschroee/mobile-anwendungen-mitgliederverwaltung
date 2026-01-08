@@ -21,7 +21,7 @@ struct MembersListView: View {
     @FocusState private var isSearchFocused: Bool
 
     private var filteredMembers: [Member] {
-        var result = members
+        var result = members.filter { !$0.isDeleted }
 
         if !searchText.isEmpty {
             result = result.filter { member in
@@ -88,7 +88,7 @@ struct MembersListView: View {
                     Text(String.localized("members.empty.description"))
                 }
             } else {
-                Section(String.localized("members.count %lld %lld", Int64(filteredMembers.count), Int64(members.count))) {
+                Section(String.localized("members.count %lld %lld", Int64(filteredMembers.count), Int64(members.filter { !$0.isDeleted }.count))) {
                     ForEach(filteredMembers) { member in
                         NavigationLink {
                             MemberFormView(memberId: member.id)

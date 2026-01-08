@@ -28,7 +28,7 @@ struct GroupDetailView: View {
             .filter { $0.groupId == groupId && !$0.orsetRemoved && $0.endDate == nil }
             .map { $0.memberId }
         return members
-            .filter { activeMemberIds.contains($0.id ?? "") }
+            .filter { activeMemberIds.contains($0.id ?? "") && !$0.isDeleted }
             .sorted { $0.lastName < $1.lastName }
     }
 

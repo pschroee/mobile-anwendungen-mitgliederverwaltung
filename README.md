@@ -32,6 +32,7 @@ iOS App für Sportvereins-Mitgliederverwaltung mit Offline-First Synchronisation
 | **G-Set CRDT** | Attendance.history, TrainingSession.notes | Append-Only, konfliktfrei |
 | **OR-Set CRDT** | GroupMembership | Add/Remove mit Add-wins Semantik |
 | **Simple LWW** | Member, Coach, TrainingGroup, TrainingSchedule | Firestore-Timestamps |
+| **Soft-Delete** | Member | `isDeleted` Flag statt physischer Löschung - erhält historische Anwesenheitsdaten |
 
 ### iOS Technologien
 

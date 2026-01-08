@@ -43,9 +43,11 @@ struct GlobalSearchView: View {
         guard !searchText.isEmpty else { return [] }
         let lowercased = searchText.lowercased()
         return members.filter {
-            $0.firstName.lowercased().contains(lowercased) ||
-            $0.lastName.lowercased().contains(lowercased) ||
-            $0.fullName.lowercased().contains(lowercased)
+            !$0.isDeleted && (
+                $0.firstName.lowercased().contains(lowercased) ||
+                $0.lastName.lowercased().contains(lowercased) ||
+                $0.fullName.lowercased().contains(lowercased)
+            )
         }
     }
 

@@ -11,8 +11,17 @@ struct GroupAttendanceHistoryView: View {
     @State private var sessions: [TrainingSession] = []
     @State private var schedules: [TrainingSchedule] = []
     @State private var attendances: [Attendance] = []
-    @State private var memberCount: Int = 0
+    @State private var memberships: [GroupMembership] = []
+    @State private var members: [Member] = []
     @State private var observeTasks: [Task<Void, Never>] = []
+
+    private var memberCount: Int {
+        let activeMemberIds = memberships.filter { $0.isActive }.map { $0.memberId }
+        return members.filter { member in
+            guard let id = member.id else { return false }
+            return activeMemberIds.contains(id) && !member.isDeleted
+        }.count
+    }
 
     private let firebaseService = FirebaseService.shared
 
@@ -131,17 +140,27 @@ struct GroupAttendanceHistoryView: View {
         }
         observeTasks.append(attendancesTask)
 
-        // Observe group memberships to get member count
+        // Observe group memberships
         if let groupId = group.id {
             let membershipsTask = Task {
-                for await memberships in firebaseService.observeGroupMemberships(groupId: groupId) {
+                for await membershipList in firebaseService.observeGroupMemberships(groupId: groupId) {
                     await MainActor.run {
-                        memberCount = memberships.filter { $0.isActive }.count
+                        memberships = membershipList
                     }
                 }
             }
             observeTasks.append(membershipsTask)
         }
+
+        // Observe members
+        let membersTask = Task {
+            for await memberList in firebaseService.observeMembers() {
+                await MainActor.run {
+                    members = memberList
+                }
+            }
+        }
+        observeTasks.append(membersTask)
     }
 }
 

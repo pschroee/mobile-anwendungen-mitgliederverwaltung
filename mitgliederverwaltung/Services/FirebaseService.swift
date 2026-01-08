@@ -40,8 +40,17 @@ class FirebaseService {
     }
 
     func deleteMember(_ member: Member) async throws {
-        guard let id = member.id else { return }
-        try await db.collection("members").document(id).delete()
+        var m = member
+        m.isDeleted = true
+        m.updatedAt = Date()
+        try await saveMember(m)
+    }
+
+    func restoreMember(_ member: Member) async throws {
+        var m = member
+        m.isDeleted = false
+        m.updatedAt = Date()
+        try await saveMember(m)
     }
 
     // MARK: - Groups
