@@ -11,40 +11,23 @@ struct SettingsView: View {
 
     @State private var selectedLanguage: AppLanguage = .system
     @State private var showingLogoutConfirmation = false
-    @State private var currentCoach: Coach?
-    @State private var isLoading = true
 
     var body: some View {
         Form {
-            if isLoading {
-                Section {
-                    HStack {
-                        Spacer()
-                        ProgressView()
-                        Spacer()
-                    }
-                }
-            } else if let coach = currentCoach {
+            if let coach = authService.currentCoach {
                 Section(String.localized("settings.currentCoach")) {
                     NavigationLink {
                         CoachAccountDetailView(coachId: coach.id ?? "")
                     } label: {
                         HStack {
                             VStack(alignment: .leading) {
-                                Text(coach.fullName)
+                                Text(coach.displayName)
                                     .font(.headline)
-                                if let email = coach.email {
-                                    Text(email)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
+                                Text(coach.email)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
                             }
                             Spacer()
-                            if coach.isAdmin {
-                                Label(String.localized("settings.admin"), systemImage: "shield.fill")
-                                    .font(.caption)
-                                    .foregroundStyle(.blue)
-                            }
                         }
                     }
                 }
@@ -96,25 +79,6 @@ struct SettingsView: View {
         }
         .onAppear {
             selectedLanguage = localizationManager.currentLanguage
-            loadCurrentCoach()
-        }
-    }
-
-    private func loadCurrentCoach() {
-        guard let coachId = authService.currentCoachId else {
-            isLoading = false
-            return
-        }
-
-        Task {
-            do {
-                currentCoach = try await FirebaseService.shared.getCoach(byId: coachId)
-            } catch {
-                print("Error loading coach: \(error)")
-            }
-            await MainActor.run {
-                isLoading = false
-            }
         }
     }
 }
