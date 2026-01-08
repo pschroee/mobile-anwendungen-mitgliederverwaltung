@@ -18,11 +18,72 @@ struct MembersListView: View {
     @State private var isLoading = true
     @State private var observeTasks: [Task<Void, Never>] = []
 
-    @FocusState private var isSearchFocused: Bool
+    @State private var showingFilterSheet = false
+    @State private var showingSortSheet = false
+
+    // Filter states
+    @State private var selectedGroupFilter: String?
+    @State private var selectedGenderFilter: Gender?
+    @State private var birthdayFilterType: BirthdayFilterType = .none
+    @State private var birthdayFilterDate: Date = Date()
+    @State private var birthdayFilterStartDate: Date = Calendar.current.date(byAdding: .year, value: -10, to: Date()) ?? Date()
+    @State private var birthdayFilterEndDate: Date = Date()
+
+    // Sort state
+    @State private var sortOption: SortOption = .lastNameAsc
+
+    enum BirthdayFilterType: String, CaseIterable, Identifiable {
+        case none
+        case exactDate
+        case dateRange
+
+        var id: String { rawValue }
+
+        var localizedName: String {
+            switch self {
+            case .none: return String.localized("filter.birthday.none")
+            case .exactDate: return String.localized("filter.birthday.exactDate")
+            case .dateRange: return String.localized("filter.birthday.dateRange")
+            }
+        }
+    }
+
+    enum SortOption: String, CaseIterable, Identifiable {
+        case lastNameAsc
+        case lastNameDesc
+        case firstNameAsc
+        case firstNameDesc
+
+        var id: String { rawValue }
+
+        var localizedName: String {
+            switch self {
+            case .lastNameAsc: return String.localized("sort.lastName.asc")
+            case .lastNameDesc: return String.localized("sort.lastName.desc")
+            case .firstNameAsc: return String.localized("sort.firstName.asc")
+            case .firstNameDesc: return String.localized("sort.firstName.desc")
+            }
+        }
+    }
+
+    private var hasActiveFilters: Bool {
+        selectedGroupFilter != nil ||
+        selectedGenderFilter != nil ||
+        birthdayFilterType != .none
+    }
+
+    private var activeFilterCount: Int {
+        var count = 0
+        if selectedGroupFilter != nil { count += 1 }
+        if selectedGenderFilter != nil { count += 1 }
+        if birthdayFilterType != .none { count += 1 }
+        return count
+    }
 
     private var filteredMembers: [Member] {
         var result = members.filter { !$0.isDeleted }
 
+        // Search filter
         if !searchText.isEmpty {
             result = result.filter { member in
                 member.firstName.localizedCaseInsensitiveContains(searchText) ||
@@ -30,6 +91,7 @@ struct MembersListView: View {
             }
         }
 
+        // Initial group filter (from navigation)
         if let groupFilter = initialGroupFilter {
             let memberIdsInGroup = memberships
                 .filter { $0.groupId == groupFilter && !$0.orsetRemoved && $0.endDate == nil }
@@ -37,7 +99,49 @@ struct MembersListView: View {
             result = result.filter { memberIdsInGroup.contains($0.id ?? "") }
         }
 
-        return result.sorted { $0.lastName < $1.lastName }
+        // Group filter (from filter sheet) - only if no initialGroupFilter
+        if let selectedGroup = selectedGroupFilter, initialGroupFilter == nil {
+            let memberIdsInGroup = memberships
+                .filter { $0.groupId == selectedGroup && !$0.orsetRemoved && $0.endDate == nil }
+                .map { $0.memberId }
+            result = result.filter { memberIdsInGroup.contains($0.id ?? "") }
+        }
+
+        // Gender filter
+        if let gender = selectedGenderFilter {
+            result = result.filter { $0.gender == gender }
+        }
+
+        // Birthday filter
+        switch birthdayFilterType {
+        case .none:
+            break
+        case .exactDate:
+            let calendar = Calendar.current
+            result = result.filter { member in
+                guard let birthDate = member.birthDate else { return false }
+                return calendar.isDate(birthDate, inSameDayAs: birthdayFilterDate)
+            }
+        case .dateRange:
+            result = result.filter { member in
+                guard let birthDate = member.birthDate else { return false }
+                return birthDate >= birthdayFilterStartDate && birthDate <= birthdayFilterEndDate
+            }
+        }
+
+        // Sorting
+        switch sortOption {
+        case .lastNameAsc:
+            result.sort { $0.lastName.localizedCompare($1.lastName) == .orderedAscending }
+        case .lastNameDesc:
+            result.sort { $0.lastName.localizedCompare($1.lastName) == .orderedDescending }
+        case .firstNameAsc:
+            result.sort { $0.firstName.localizedCompare($1.firstName) == .orderedAscending }
+        case .firstNameDesc:
+            result.sort { $0.firstName.localizedCompare($1.firstName) == .orderedDescending }
+        }
+
+        return result
     }
 
     private func getGroupName(for member: Member) -> String? {
@@ -51,28 +155,6 @@ struct MembersListView: View {
 
     var body: some View {
         List {
-            Section {
-                HStack {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundStyle(.secondary)
-                    TextField(String.localized("members.search.prompt"), text: $searchText)
-                        .focused($isSearchFocused)
-                        .submitLabel(.done)
-                        .onSubmit {
-                            isSearchFocused = false
-                        }
-                    if !searchText.isEmpty {
-                        Button {
-                            searchText = ""
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            }
-
             if isLoading {
                 Section {
                     HStack {
@@ -100,10 +182,24 @@ struct MembersListView: View {
                 }
             }
         }
-        .scrollDismissesKeyboard(.immediately)
-        .dismissKeyboardOnTap()
+        .searchable(text: $searchText, placement: .toolbar, prompt: String.localized("members.search.prompt"))
         .navigationTitle(String.localized("members.title"))
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                HStack(spacing: 16) {
+                    Button {
+                        showingFilterSheet = true
+                    } label: {
+                        Image(systemName: hasActiveFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                    }
+
+                    Button {
+                        showingSortSheet = true
+                    } label: {
+                        Image(systemName: "arrow.up.arrow.down.circle")
+                    }
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink {
                     MemberFormView(initialGroupId: initialGroupFilter)
@@ -111,6 +207,20 @@ struct MembersListView: View {
                     Image(systemName: "plus")
                 }
             }
+        }
+        .sheet(isPresented: $showingFilterSheet) {
+            MembersFilterSheet(
+                groups: groups,
+                selectedGroupFilter: $selectedGroupFilter,
+                selectedGenderFilter: $selectedGenderFilter,
+                birthdayFilterType: $birthdayFilterType,
+                birthdayFilterDate: $birthdayFilterDate,
+                birthdayFilterStartDate: $birthdayFilterStartDate,
+                birthdayFilterEndDate: $birthdayFilterEndDate
+            )
+        }
+        .sheet(isPresented: $showingSortSheet) {
+            MembersSortSheet(sortOption: $sortOption)
         }
         .alert(
             String.localized("delete.member.title"),
