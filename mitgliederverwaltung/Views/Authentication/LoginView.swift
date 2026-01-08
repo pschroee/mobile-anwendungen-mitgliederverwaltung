@@ -100,13 +100,7 @@ struct LoginView: View {
         Task {
             do {
                 try await AuthService.shared.login(email: email, password: password)
-
-                // Fetch coach data and set coachId
-                if let coach = try await FirebaseService.shared.getCoach(byEmail: email) {
-                    await MainActor.run {
-                        AuthService.shared.currentCoachId = coach.id
-                    }
-                }
+                // Coach loading is now handled by AuthService
             } catch {
                 await MainActor.run {
                     errorMessage = error.localizedDescription
