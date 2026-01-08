@@ -13,16 +13,16 @@ final class GroupMembership {
     var endDate: Date?
     var notes: String?
 
-    var swimmer: Swimmer?
+    var member: Member?
     var group: Group?
 
     var isActive: Bool {
         endDate == nil
     }
 
-    init(swimmer: Swimmer, group: Group, startDate: Date = Date()) {
+    init(member: Member, group: Group, startDate: Date = Date()) {
         self.id = UUID()
-        self.swimmer = swimmer
+        self.member = member
         self.group = group
         self.startDate = startDate
     }
