@@ -70,9 +70,9 @@ struct GlobalSearchView: View {
     private var hasResults: Bool {
         switch selectedCategory {
         case .all:
-            !filteredSwimmers.isEmpty || !filteredGroups.isEmpty || !filteredCoaches.isEmpty
-        case .swimmers:
-            !filteredSwimmers.isEmpty
+            !filteredMembers.isEmpty || !filteredGroups.isEmpty || !filteredCoaches.isEmpty
+        case .members:
+            !filteredMembers.isEmpty
         case .groups:
             !filteredGroups.isEmpty
         case .coaches:

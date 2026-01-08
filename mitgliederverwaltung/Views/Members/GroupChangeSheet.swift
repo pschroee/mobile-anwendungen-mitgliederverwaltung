@@ -122,6 +122,6 @@ struct GroupChangeSheet: View {
 }
 
 #Preview {
-    GroupChangeSheet(swimmer: Swimmer(firstName: "Max", lastName: "Mustermann", gender: .male))
-        .modelContainer(for: [Swimmer.self, Group.self, GroupMembership.self], inMemory: true)
+    GroupChangeSheet(member: Member(firstName: "Max", lastName: "Mustermann", gender: .male))
+        .modelContainer(for: [Member.self, Group.self, GroupMembership.self], inMemory: true)
 }

@@ -120,15 +120,15 @@ struct AttendanceCheckView: View {
     private func loadExistingAttendance() {
         // Load existing attendance records
         for record in session.attendanceRecords {
-            if let swimmerId = record.swimmer?.id {
-                attendanceStates[swimmerId] = record.status
+            if let memberId = record.member?.id {
+                attendanceStates[memberId] = record.status
             }
         }
 
         // Initialize missing members as absent
-        for swimmer in members {
-            if attendanceStates[swimmer.id] == nil {
-                attendanceStates[swimmer.id] = .absent
+        for member in groupMembers {
+            if attendanceStates[member.id] == nil {
+                attendanceStates[member.id] = .absent
             }
         }
     }

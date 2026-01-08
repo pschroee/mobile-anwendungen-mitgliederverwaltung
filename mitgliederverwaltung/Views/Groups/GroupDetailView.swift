@@ -156,8 +156,8 @@ struct GroupDetailView: View {
         } message: {
             Text(String.localized("delete.group.message %@", group.name))
         }
-        .navigationDestination(for: Swimmer.self) { swimmer in
-            SwimmerFormView(swimmer: swimmer)
+        .navigationDestination(for: Member.self) { member in
+            MemberFormView(member: member)
         }
         .sheet(isPresented: $showingAddSchedule) {
             TrainingScheduleFormView(group: group)
