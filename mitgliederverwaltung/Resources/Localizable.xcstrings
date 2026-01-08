@@ -2684,6 +2684,23 @@
         }
       }
     },
+    "group.memberCount": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitgliederanzahl"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Member Count"
+          }
+        }
+      }
+    },
     "group.name": {
       "extractionState": "stale",
       "localizations": {
