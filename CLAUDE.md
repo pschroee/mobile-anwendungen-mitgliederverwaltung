@@ -117,6 +117,19 @@ functions/            # Cloud Functions (TypeScript)
 
 ## Code Style Guidelines
 
+### Language: English Only
+All code, comments, documentation, and commit messages must be in English. This includes:
+- Source code comments (Swift, TypeScript, shell scripts)
+- Documentation files (README, markdown files)
+- Commit messages
+- Error messages and log output
+- New plan documents
+
+Exceptions:
+- Localization files (Localizable.xcstrings) which contain translations
+- Historical plan documents in docs/plans/ (keep as-is)
+- Author names with umlauts (e.g., "Schröer")
+
 ### No Emojis
 Do not use emojis in code, comments, documentation, or output. This includes:
 - Source code comments

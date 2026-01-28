@@ -71,7 +71,7 @@ struct LoginView: View {
 
                 Spacer()
 
-                // Hint für Test-Credentials (nur für Entwicklung)
+                // Hint for test credentials (development only)
                 #if DEBUG
                 VStack(spacing: 4) {
                     Text("Debug: Nutze Firebase Auth Credentials")
