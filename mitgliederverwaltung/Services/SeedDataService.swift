@@ -12,8 +12,8 @@ final class SeedDataService {
     private init() {}
 
     func seedInitialDataIfNeeded() {
-        // App startet ohne Seed-Daten
-        // Gruppen und Mitglieder werden vom Benutzer erstellt
+        // App starts without seed data
+        // Groups and members are created by the user
         AppSettings.shared.hasCompletedInitialSetup = true
     }
 }

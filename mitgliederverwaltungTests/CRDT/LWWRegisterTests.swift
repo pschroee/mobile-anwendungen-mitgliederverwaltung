@@ -5,7 +5,7 @@ final class LWWRegisterTests: XCTestCase {
 
     func test_merge_newerTimestampWins() {
         let older = LWWValue(
-            value: "anwesend",
+            value: "present",
             timestamp: Date(timeIntervalSince1970: 1000),
             coachId: "coach1",
             deviceId: "device1"
@@ -26,7 +26,7 @@ final class LWWRegisterTests: XCTestCase {
     func test_merge_equalTimestamp_deviceIdTiebreaker() {
         let sameTime = Date(timeIntervalSince1970: 1000)
         let local = LWWValue(
-            value: "anwesend",
+            value: "present",
             timestamp: sameTime,
             coachId: "coach1",
             deviceId: "deviceB"
@@ -40,12 +40,12 @@ final class LWWRegisterTests: XCTestCase {
 
         let result = LWWRegister.merge(local: local, remote: remote)
 
-        XCTAssertEqual(result.value, "anwesend") // deviceB > deviceA
+        XCTAssertEqual(result.value, "present") // deviceB > deviceA
     }
 
     func test_merge_isIdempotent() {
         let value = LWWValue(
-            value: "anwesend",
+            value: "present",
             timestamp: Date(),
             coachId: "coach1",
             deviceId: "device1"

@@ -19,7 +19,7 @@ struct Coach: Codable, Identifiable, Hashable {
 
     var fullName: String { "\(firstName) \(lastName)" }
 
-    /// Anzeigename: fullName wenn onboarded, sonst email
+    /// Display name: fullName if onboarded, otherwise email
     var displayName: String {
         isOnboarded ? fullName : email
     }
