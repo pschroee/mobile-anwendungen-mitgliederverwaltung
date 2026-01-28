@@ -1,0 +1,39 @@
+# Firebase Config (contains API keys - use GoogleService-Info.plist.example as template)
+**/GoogleService-Info.plist
+
+# Xcode
+.DS_Store
+*.xcuserstate
+*.xcuserdatad
+xcuserdata/
+DerivedData/
+*.xcworkspace/xcuserdata/
+*.moved-aside
+
+# Swift Package Manager
+.build/
+Packages/
+*.swiftpm
+
+# CocoaPods
+Pods/
+*.xcworkspace
+!default.xcworkspace
+
+# Carthage
+Carthage/Build/
+
+# fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+
+# Node modules (for Cloud Functions)
+functions/node_modules/
+functions/lib/
+functions/.runtimeconfig.json
+
+# Environment files
+.env
+.env.local
