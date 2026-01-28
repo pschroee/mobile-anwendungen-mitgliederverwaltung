@@ -114,3 +114,22 @@ functions/            # Cloud Functions (TypeScript)
 | Attendance.history | G-Set | Append-only audit trail |
 | GroupMembership | OR-Set | Add-wins semantics |
 | Member, Coach, Group | Simple LWW | Firestore timestamps |
+
+## Code Style Guidelines
+
+### No Emojis
+Do not use emojis in code, comments, documentation, or output. This includes:
+- Source code comments
+- Documentation files (README, markdown files)
+- Shell scripts and output messages
+- Log messages
+- Error messages
+
+Use plain text alternatives instead:
+- [OK] or [Success] instead of ✅
+- [Error] instead of ❌
+- [Warning] instead of ⚠️
+- [Info] instead of ℹ️
+- Letters or symbols instead of pictographic emojis
+
+This keeps the codebase professional and ensures it doesn't appear AI-generated.

@@ -22,7 +22,7 @@ Die App behält SwiftUI als Frontend, ersetzt aber SwiftData komplett durch Fire
 │       ↓                                                      │
 │  Firestore SDK (mit Offline-Cache)                          │
 └─────────────────────────────────────────────────────────────┘
-                            ↕ Sync
+                         <-> Sync
 ┌─────────────────────────────────────────────────────────────┐
 │                     Firebase Backend                         │
 ├─────────────────────────────────────────────────────────────┤

@@ -9,13 +9,13 @@ PLIST_PATH="mitgliederverwaltung/GoogleService-Info.plist"
 EXAMPLE_PATH="mitgliederverwaltung/GoogleService-Info.plist.example"
 PROJECT_ID="mitgliederverwaltung-app"
 
-echo "🔧 Mitgliederverwaltung Setup"
+echo "[Setup] Mitgliederverwaltung Setup"
 echo "=============================="
 echo ""
 
 # Check if GoogleService-Info.plist already exists
 if [ -f "$PLIST_PATH" ]; then
-    echo "✅ GoogleService-Info.plist already exists at: $PLIST_PATH"
+    echo "[OK] GoogleService-Info.plist already exists at: $PLIST_PATH"
     echo ""
     read -p "Do you want to overwrite it? (y/N): " -n 1 -r
     echo ""
@@ -28,14 +28,14 @@ fi
 
 # Check if Firebase CLI is installed
 if command -v firebase &> /dev/null; then
-    echo "✅ Firebase CLI found"
+    echo "[OK] Firebase CLI found"
     echo ""
     echo "Attempting to download GoogleService-Info.plist from Firebase..."
     echo ""
 
     # Check if user is logged in
     if firebase projects:list &> /dev/null; then
-        echo "✅ Firebase authentication verified"
+        echo "[OK] Firebase authentication verified"
         echo ""
 
         # List iOS apps
@@ -45,13 +45,13 @@ if command -v firebase &> /dev/null; then
         # Try to download the config
         if firebase apps:sdkconfig IOS --project "$PROJECT_ID" -o "$PLIST_PATH" 2>/dev/null; then
             echo ""
-            echo "✅ Successfully downloaded GoogleService-Info.plist!"
+            echo "[OK] Successfully downloaded GoogleService-Info.plist!"
             echo "   Location: $PLIST_PATH"
             echo ""
-            echo "🎉 Setup complete! You can now build and run the app."
+            echo "[Success] Setup complete! You can now build and run the app."
             exit 0
         else
-            echo "⚠️  Could not automatically download the config file."
+            echo "[Warning] Could not automatically download the config file."
             echo "   This might be because:"
             echo "   - You don't have access to the Firebase project"
             echo "   - Multiple iOS apps exist (ambiguous selection)"
@@ -59,13 +59,13 @@ if command -v firebase &> /dev/null; then
             echo ""
         fi
     else
-        echo "⚠️  Not logged in to Firebase CLI"
+        echo "[Warning] Not logged in to Firebase CLI"
         echo ""
         echo "To login, run: firebase login"
         echo ""
     fi
 else
-    echo "ℹ️  Firebase CLI not found"
+    echo "[Info] Firebase CLI not found"
     echo ""
     echo "To install Firebase CLI, run:"
     echo "  npm install -g firebase-tools"
@@ -73,22 +73,22 @@ else
 fi
 
 # Fallback: Copy from example
-echo "📋 Using example template as fallback..."
+echo "[Note] Using example template as fallback..."
 echo ""
 
 if [ ! -f "$EXAMPLE_PATH" ]; then
-    echo "❌ Error: Example file not found at: $EXAMPLE_PATH"
+    echo "[Error] Example file not found at: $EXAMPLE_PATH"
     exit 1
 fi
 
 cp "$EXAMPLE_PATH" "$PLIST_PATH"
-echo "✅ Copied GoogleService-Info.plist.example to GoogleService-Info.plist"
+echo "[OK] Copied GoogleService-Info.plist.example to GoogleService-Info.plist"
 echo ""
 
 # Instructions for manual configuration
-echo "⚠️  IMPORTANT: You need to manually configure the Firebase credentials!"
+echo "[!] IMPORTANT: You need to manually configure the Firebase credentials!"
 echo ""
-echo "📝 Steps to complete setup:"
+echo "Steps to complete setup:"
 echo ""
 echo "1. Go to Firebase Console: https://console.firebase.google.com/"
 echo "2. Select your project (or create a new one)"

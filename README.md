@@ -450,7 +450,7 @@ The `SessionGeneratorService` automatically creates `TrainingSession` documents 
 | **present** | ✓ | Green | Present |
 | **absent** | ✗ | Red | Absent |
 | **excused** | E | Blue | Excused |
-| **late** | 🕐 | Orange | Late |
+| **late** | L | Orange | Late |
 
 `present` and `late` count toward attendance rate.
 

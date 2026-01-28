@@ -482,14 +482,14 @@ Besser: Schedule und Group als eigene Tasks observen (ähnlich wie attendanceTas
 
 | View | Groups | Members | Memberships | Schedules | Sessions | Attendances |
 |------|--------|---------|-------------|-----------|----------|-------------|
-| MembersListView | ✅ | ✅ | ✅ | - | - | - |
-| GroupsListView | ✅ | ✅ | ✅ | - | - | - |
-| GroupDetailView | - | ✅ | ✅ | ✅ | ✅ | ✅ |
-| AttendanceOverviewView | ✅ | - | - | ✅ | ✅ | - |
-| AttendanceCheckView | - | ✅ | ✅ | ⚠️ | - | ✅ |
-| GroupAttendanceHistoryView | - | ✅ | ✅ | ✅ | ✅ | ✅ |
+| MembersListView | Y | Y | Y | - | - | - |
+| GroupsListView | Y | Y | Y | - | - | - |
+| GroupDetailView | - | Y | Y | Y | Y | Y |
+| AttendanceOverviewView | Y | - | - | Y | Y | - |
+| AttendanceCheckView | - | Y | Y | * | - | Y |
+| GroupAttendanceHistoryView | - | Y | Y | Y | Y | Y |
 
-Legende: ✅ = Kontinuierlich, ⚠️ = Nur einmalig, - = Nicht benötigt
+Legende: Y = Kontinuierlich, * = Nur einmalig, - = Nicht benötigt
 
 ---
 
