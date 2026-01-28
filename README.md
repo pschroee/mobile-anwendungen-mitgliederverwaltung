@@ -263,20 +263,155 @@ The app automatically creates the following Firestore collections on first data 
 
 **Note**: Collections are automatically created on first write operation. No manual collection creation necessary.
 
-### Local Development with Emulator
+### Local Development with Firebase Emulator
+
+The app automatically uses the Firebase Emulator in debug builds. This allows local development without cloud costs and internet connectivity.
+
+#### Prerequisites
+
+- Firebase CLI installed: `npm install -g firebase-tools`
+- Firebase emulator suite: `firebase setup:emulators:firestore` (run once)
+
+#### Starting the Emulator
 
 ```bash
-# Start Firebase emulator
-firebase emulators:start --only firestore,auth,functions
+# Start all emulators (Firestore, Auth, Functions)
+firebase emulators:start
 
-# iOS tests
+# Or start specific emulators only
+firebase emulators:start --only firestore,auth
+```
+
+Once started, you'll see:
+```
+┌─────────────┬────────────────┬─────────────────────────┐
+│ Emulator    │ Host:Port      │ View in Emulator UI     │
+├─────────────┼────────────────┼─────────────────────────┤
+│ Auth        │ localhost:9099 │ http://localhost:4000   │
+│ Firestore   │ localhost:8080 │ http://localhost:4000   │
+│ Functions   │ localhost:5001 │ http://localhost:4000   │
+└─────────────┴────────────────┴─────────────────────────┘
+```
+
+#### Automatic Emulator Detection
+
+The iOS app automatically connects to the emulator in debug builds:
+
+**FirebaseService.swift** (Firestore):
+```swift
+#if DEBUG
+settings.host = "localhost:8080"
+settings.isSSLEnabled = false
+#endif
+```
+
+**AuthService.swift** (Authentication):
+```swift
+#if DEBUG
+Auth.auth().useEmulator(withHost: "localhost", port: 9099)
+#endif
+```
+
+**Cloud Functions**: Automatically executed by the emulator when Firestore data changes (triggers).
+
+#### Using the Emulator
+
+1. **Start the emulator** (terminal window 1):
+   ```bash
+   firebase emulators:start
+   ```
+
+2. **Build and run the app** (Xcode or terminal window 2):
+   ```bash
+   # Debug build automatically uses emulator
+   xcodebuild -project mitgliederverwaltung.xcodeproj \
+     -scheme mitgliederverwaltung \
+     -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+     -configuration Debug \
+     build
+   ```
+
+3. **Access Emulator UI**: Open [http://localhost:4000](http://localhost:4000) to:
+   - View Firestore data in real-time
+   - Create test users in Authentication
+   - See Cloud Functions execution logs
+   - Export/import data for testing
+
+#### Creating Test Data
+
+**Option 1: Via Emulator UI**
+1. Go to [http://localhost:4000/firestore](http://localhost:4000/firestore)
+2. Manually create collections and documents
+
+**Option 2: Via App**
+1. Go to [http://localhost:4000/auth](http://localhost:4000/auth)
+2. Add test user: `test@example.com` / `password123`
+3. Launch app and login
+4. Data created in app appears in Emulator UI
+
+**Option 3: Import from production** (if available)
+```bash
+# Export from production
+firebase firestore:export ./data
+
+# Import to emulator (while emulator is running)
+firebase emulators:start --import=./data
+```
+
+#### Switching Between Emulator and Production
+
+The app automatically uses:
+- **Debug builds** → Emulator (localhost)
+- **Release builds** → Production Firebase
+
+To force production in debug builds, comment out the `#if DEBUG` blocks in:
+- `FirebaseService.swift`
+- `AuthService.swift`
+
+#### Emulator Data Persistence
+
+By default, emulator data is cleared on restart. To persist data:
+
+```bash
+# Export data on shutdown, import on startup
+firebase emulators:start --import=./emulator-data --export-on-exit=./emulator-data
+```
+
+#### Running Tests with Emulator
+
+```bash
+# Terminal 1: Start emulator
+firebase emulators:start
+
+# Terminal 2: Run tests (automatically use emulator)
 xcodebuild test -project mitgliederverwaltung.xcodeproj \
   -scheme mitgliederverwaltung \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
-
-# Cloud Functions linter
-cd functions && npm run lint
 ```
+
+#### Cloud Functions Development
+
+```bash
+# Terminal 1: Start emulator with Functions
+firebase emulators:start --only firestore,auth,functions
+
+# Terminal 2: Watch Functions for changes (optional)
+cd functions
+npm run build:watch
+
+# Functions are automatically triggered by Firestore changes
+# View logs in Emulator UI or terminal
+```
+
+#### Troubleshooting
+
+| Issue | Solution |
+|-------|----------|
+| "Connection refused" | Start emulator before launching app |
+| "EADDRINUSE" (port conflict) | Stop other emulator instances: `pkill -f firebase` |
+| Functions not triggering | Check `functions/lib` exists: `cd functions && npm run build` |
+| Data not persisting | Use `--export-on-exit` flag |
+| App uses production | Check you're running Debug build, not Release |
 
 ## Research Context
 

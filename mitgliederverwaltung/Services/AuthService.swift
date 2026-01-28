@@ -70,6 +70,13 @@ class AuthService {
     }
 
     func setupAuthStateListener() {
+        #if DEBUG
+        // Use Firebase Emulator in debug builds if available
+        // Start emulator with: firebase emulators:start --only firestore,auth
+        Auth.auth().useEmulator(withHost: "localhost", port: 9099)
+        print("[Auth] Using local emulator at localhost:9099")
+        #endif
+
         authStateListener = Auth.auth().addStateDidChangeListener { [weak self] _, user in
             Task { @MainActor in
                 self?.currentUser = user
