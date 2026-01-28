@@ -1,48 +1,48 @@
-# Mitgliederverwaltung - Sportverein App
+# Mitgliederverwaltung - Sports Club Management App
 
-iOS App für Sportvereins-Mitgliederverwaltung mit Offline-First Synchronisation und domänenbewusster Konfliktauflösung.
+iOS app for managing sports club members with offline-first synchronization and domain-aware conflict resolution.
 
 ## Status
 
-✅ **Firebase Migration abgeschlossen** - SwiftData wurde vollständig durch Firebase/Firestore ersetzt.
+**Firebase Migration Complete** - SwiftData has been fully replaced with Firebase/Firestore.
 
-| Komponente | Status |
-|------------|--------|
-| Firebase Auth | ✅ Implementiert |
-| Firestore Persistence | ✅ Implementiert |
-| CRDT Konfliktauflösung | ✅ Implementiert |
-| Cloud Functions | ✅ Deployed (europe-west1, Node 22) |
-| Offline-First Sync | ✅ Implementiert |
+| Component | Status |
+|-----------|--------|
+| Firebase Auth | Implemented |
+| Firestore Persistence | Implemented |
+| CRDT Conflict Resolution | Implemented |
+| Cloud Functions | Deployed (europe-west1, Node 22) |
+| Offline-First Sync | Implemented |
 
-## Verwendete Services & Technologien
+## Services & Technologies
 
 ### Firebase Services
 
-| Service | Verwendung |
-|---------|------------|
-| **Firebase Authentication** | Coach-Login (Email/Password) |
-| **Cloud Firestore** | Datenspeicherung, Offline-Cache, Realtime Sync |
-| **Cloud Functions** | Serverseitige Konflikt-Erkennung, Validierung, Audit-Log |
+| Service | Usage |
+|---------|-------|
+| **Firebase Authentication** | Coach login (Email/Password) |
+| **Cloud Firestore** | Data storage, offline cache, realtime sync |
+| **Cloud Functions** | Server-side conflict detection, validation, audit log |
 
-### Konfliktauflösungs-Strategien
+### Conflict Resolution Strategies
 
-| Strategie | Datentyp | Beschreibung |
-|-----------|----------|--------------|
-| **LWW-Register CRDT** | Attendance.status | Last-Write-Wins mit Timestamp + deviceId Tiebreaker |
-| **G-Set CRDT** | Attendance.history, TrainingSession.notes | Append-Only, konfliktfrei |
-| **OR-Set CRDT** | GroupMembership | Add/Remove mit Add-wins Semantik |
-| **Simple LWW** | Member, Coach, TrainingGroup, TrainingSchedule | Firestore-Timestamps |
-| **Soft-Delete** | Member | `isDeleted` Flag statt physischer Löschung - erhält historische Anwesenheitsdaten |
+| Strategy | Data Type | Description |
+|----------|-----------|-------------|
+| **LWW-Register CRDT** | Attendance.status | Last-Write-Wins with timestamp + deviceId tiebreaker |
+| **G-Set CRDT** | Attendance.history, TrainingSession.notes | Append-only, conflict-free |
+| **OR-Set CRDT** | GroupMembership | Add/Remove with add-wins semantics |
+| **Simple LWW** | Member, Coach, TrainingGroup, TrainingSchedule | Firestore timestamps |
+| **Soft-Delete** | Member | `isDeleted` flag instead of physical deletion - preserves historical attendance data |
 
-### iOS Technologien
+### iOS Technologies
 
-| Technologie | Verwendung |
-|-------------|------------|
+| Technology | Usage |
+|------------|-------|
 | **SwiftUI** | UI Framework |
-| **Firebase iOS SDK** | Firestore, Auth Integration |
-| **Swift Concurrency** | async/await, AsyncStream für Firebase-Operationen |
+| **Firebase iOS SDK** | Firestore, Auth integration |
+| **Swift Concurrency** | async/await, AsyncStream for Firebase operations |
 
-## Architektur
+## Architecture
 
 ```
 ┌─────────────────────┐     ┌─────────────────┐
@@ -55,65 +55,65 @@ iOS App für Sportvereins-Mitgliederverwaltung mit Offline-First Synchronisation
 └─────────────────────┘     └─────────────────┘
 ```
 
-### Projektstruktur
+### Project Structure
 
 ```
 mitgliederverwaltung/
-├── Models/           # Codable structs mit CRDT-Feldern
-├── Views/            # SwiftUI Views mit Firebase Observers
+├── Models/           # Codable structs with CRDT fields
+├── Views/            # SwiftUI views with Firebase observers
 ├── Services/         # FirebaseService, AuthService, SyncService
 ├── CRDT/             # LWWRegister, GSet, ORSet
 ├── Extensions/       # String+Localization, Error+Logging
 functions/            # Cloud Functions (TypeScript)
 ├── src/
-│   ├── attendance.ts     # LWW Merge
-│   ├── groupMembership.ts # OR-Set Validation
-│   ├── sessionNotes.ts   # G-Set Merge
-│   └── auditLog.ts       # Audit Trail
+│   ├── attendance.ts     # LWW merge
+│   ├── groupMembership.ts # OR-Set validation
+│   ├── sessionNotes.ts   # G-Set merge
+│   └── auditLog.ts       # Audit trail
 ```
 
 ## Setup
 
-### Voraussetzungen
+### Prerequisites
 
 - Xcode 15+
 - iOS 17+
 - Firebase CLI (`npm install -g firebase-tools`)
-- Node.js 18+ (für Cloud Functions)
-- Firebase Projekt (kostenloser Spark Plan reicht für Entwicklung)
-- Firebase Blaze Plan (pay-as-you-go) für Cloud Functions Deployment
+- Node.js 18+ (for Cloud Functions)
+- Firebase project (free Spark plan sufficient for development)
+- Firebase Blaze plan (pay-as-you-go) for Cloud Functions deployment
 
-### Firebase Projekt einrichten
+### Firebase Project Setup
 
-#### 1. Neues Firebase Projekt erstellen
+#### 1. Create New Firebase Project
 
-1. Gehe zu [Firebase Console](https://console.firebase.google.com/)
-2. Klicke auf "Projekt hinzufügen"
-3. Projektnamen vergeben (z.B. "mitgliederverwaltung-app")
-4. Google Analytics optional aktivieren
-5. Projekt erstellen
+1. Go to [Firebase Console](https://console.firebase.google.com/)
+2. Click "Add project"
+3. Enter project name (e.g., "mitgliederverwaltung-app")
+4. Enable Google Analytics (optional)
+5. Create project
 
-#### 2. Firebase Authentication konfigurieren
+#### 2. Configure Firebase Authentication
 
-1. In der Firebase Console: **Build → Authentication**
-2. Klicke auf "Get started"
-3. **Sign-in method** Tab → **E-Mail/Passwort** aktivieren
-4. "E-Mail-Link (Passwordless sign-in)" muss **nicht** aktiviert werden
+1. In Firebase Console: **Build → Authentication**
+2. Click "Get started"
+3. **Sign-in method** tab → Enable **Email/Password**
+4. "Email link (passwordless sign-in)" does not need to be enabled
 
-#### 3. Cloud Firestore einrichten
+#### 3. Set Up Cloud Firestore
 
-1. In der Firebase Console: **Build → Firestore Database**
-2. Klicke auf "Create database"
-3. **Standort wählen**: `europe-west1` (oder deine Region)
-4. **Sicherheitsregeln**: Wähle "Production mode" (Start in test mode für Entwicklung möglich)
-5. Datenbank erstellen
+1. In Firebase Console: **Build → Firestore Database**
+2. Click "Create database"
+3. **Select location**: `europe-west1` (or your region)
+4. **Security rules**: Choose "Production mode" (test mode for development is acceptable)
+5. Create database
 
-**Wichtig**: Die Firestore Security Rules werden später über `firestore.rules` deployed:
+**Important**: Firestore Security Rules are deployed later via `firestore.rules`:
 ```bash
 firebase deploy --only firestore:rules
 ```
 
-Aktuelle Rules erlauben authentifizierten Benutzern vollen Zugriff:
+Current rules allow full access for authenticated users:
 ```javascript
 rules_version = '2';
 service cloud.firestore {
@@ -125,28 +125,28 @@ service cloud.firestore {
 }
 ```
 
-#### 4. iOS App zum Projekt hinzufügen
+#### 4. Add iOS App to Project
 
-1. In der Firebase Console: **Project Settings** (⚙️ Icon)
-2. Unter "Deine Apps" → **iOS App hinzufügen**
-3. **Bundle ID eingeben**: `de.hsos.ma.mitgliederverwaltung`
-4. App-Name (optional): "Mitgliederverwaltung"
-5. App Store ID (optional): Leer lassen für Entwicklung
-6. `GoogleService-Info.plist` herunterladen (wird später durch Setup-Script verwendet)
-7. Schritte "SDK hinzufügen" überspringen (bereits in Xcode-Projekt integriert)
+1. In Firebase Console: **Project Settings** (gear icon)
+2. Under "Your apps" → **Add iOS app**
+3. **Enter Bundle ID**: `de.hsos.ma.mitgliederverwaltung`
+4. App name (optional): "Mitgliederverwaltung"
+5. App Store ID (optional): Leave empty for development
+6. Download `GoogleService-Info.plist` (used by setup script later)
+7. Skip "Add SDK" steps (already integrated in Xcode project)
 
-#### 5. Cloud Functions aktivieren (Optional, für Produktion empfohlen)
+#### 5. Enable Cloud Functions (Optional, recommended for production)
 
-Cloud Functions werden für serverseitige CRDT-Konfliktauflösung verwendet:
-- `onAttendanceWrite`: LWW-Register Merge für Attendance.status
-- `onGroupMembershipWrite`: OR-Set Validierung
-- `onSessionNotesWrite`: G-Set Merge für TrainingSession.notes
-- `onAnyWrite`: Audit-Log für alle Änderungen
+Cloud Functions are used for server-side CRDT conflict resolution:
+- `onAttendanceWrite`: LWW-Register merge for Attendance.status
+- `onGroupMembershipWrite`: OR-Set validation
+- `onSessionNotesWrite`: G-Set merge for TrainingSession.notes
+- `onAnyWrite`: Audit log for all changes
 
-**Aktivierung**:
-1. In der Firebase Console: **Build → Functions**
-2. Upgrade auf **Blaze Plan** (pay-as-you-go) erforderlich
-3. Region wählen: `europe-west1`
+**Activation**:
+1. In Firebase Console: **Build → Functions**
+2. Upgrade to **Blaze plan** (pay-as-you-go) required
+3. Select region: `europe-west1`
 
 **Deployment**:
 ```bash
@@ -156,119 +156,120 @@ npm run build
 firebase deploy --only functions
 ```
 
-**Hinweis**: Für lokale Entwicklung ohne Cloud Functions, einfach diesen Schritt überspringen. Die App funktioniert auch ohne, allerdings ohne serverseitige Validierung.
+**Note**: For local development without Cloud Functions, skip this step. The app works without them, but lacks server-side validation.
 
 #### 6. Firebase Storage (Optional)
 
-Aktuell nicht verwendet, aber bereits konfiguriert in `GoogleService-Info.plist`:
-1. In der Firebase Console: **Build → Storage**
-2. Klicke auf "Get started"
-3. Sicherheitsregeln wählen
-4. Standort: `europe-west1`
+Not currently used, but already configured in `GoogleService-Info.plist`:
+1. In Firebase Console: **Build → Storage**
+2. Click "Get started"
+3. Choose security rules
+4. Location: `europe-west1`
 
 ### Installation
 
-#### Schnellstart mit Setup-Script
+#### Quick Start with Setup Script
 
 ```bash
-# Automatisches Setup (empfohlen)
+# Automatic setup (recommended)
 ./setup.sh
 ```
 
-Das Script versucht automatisch die Firebase-Konfiguration über Firebase CLI herunterzuladen. Falls nicht möglich, wird ein Template erstellt, das manuell ausgefüllt werden muss.
+The script attempts to automatically download the Firebase configuration via Firebase CLI. If not possible, it creates a template that must be filled manually.
 
-#### Manuelle Installation
+#### Manual Installation
 
-1. **Firebase Projekt erstellen** auf [console.firebase.google.com](https://console.firebase.google.com)
-2. **Authentication aktivieren** (Email/Password Provider)
-3. **Firestore Database erstellen**
-4. **`GoogleService-Info.plist` konfigurieren**:
+1. **Create Firebase project** at [console.firebase.google.com](https://console.firebase.google.com)
+2. **Enable Authentication** (Email/Password provider)
+3. **Create Firestore Database**
+4. **Configure `GoogleService-Info.plist`**:
 
-   **Option A: Firebase CLI (automatisch)**
+   **Option A: Firebase CLI (automatic)**
    ```bash
-   # Firebase CLI installieren (falls noch nicht vorhanden)
+   # Install Firebase CLI (if not already installed)
    npm install -g firebase-tools
 
    # Login
    firebase login
 
-   # Config herunterladen
+   # Download config
    firebase apps:sdkconfig IOS --project mitgliederverwaltung-app \
      -o mitgliederverwaltung/GoogleService-Info.plist
    ```
 
-   **Option B: Manueller Download**
-   - Gehe zu Firebase Console → Project Settings → Your apps
-   - Wähle oder erstelle iOS App mit Bundle ID: `de.hsos.ma.mitgliederverwaltung`
-   - Lade `GoogleService-Info.plist` herunter
-   - Kopiere nach: `mitgliederverwaltung/GoogleService-Info.plist`
+   **Option B: Manual download**
+   - Go to Firebase Console → Project Settings → Your apps
+   - Select or create iOS app with Bundle ID: `de.hsos.ma.mitgliederverwaltung`
+   - Download `GoogleService-Info.plist`
+   - Copy to: `mitgliederverwaltung/GoogleService-Info.plist`
 
-   **⚠️ Sicherheitshinweis**: Die `GoogleService-Info.plist` enthält API-Schlüssel und darf NICHT ins Git-Repository committed werden! Sie ist bereits in `.gitignore` eingetragen.
+   **Security note**: The `GoogleService-Info.plist` contains API keys and must NOT be committed to the Git repository. It is already listed in `.gitignore`.
 
-5. **Cloud Functions deployen** (erfordert Blaze Plan):
+5. **Deploy Cloud Functions** (requires Blaze plan):
    ```bash
    cd functions && npm install && firebase deploy --only functions
    ```
-6. **Ersten Coach-Account erstellen**:
 
-   Nach dem ersten Start der App musst du manuell einen Coach-Account in Firebase erstellen:
+6. **Create first coach account**:
 
-   **Option A: Über Firebase Console (manuell)**
-   - Gehe zu **Authentication → Users → Add user**
-   - E-Mail: z.B. `admin@beispiel.de`
-   - Passwort: Sicheres Passwort vergeben
-   - User ID kopieren
-   - Gehe zu **Firestore Database → coaches** Collection (wird automatisch beim ersten Login erstellt)
-   - Dokument manuell erstellen mit der User ID als Document ID
+   After first app launch, manually create a coach account in Firebase:
 
-   **Option B: Über Firebase CLI**
+   **Option A: Via Firebase Console (manual)**
+   - Go to **Authentication → Users → Add user**
+   - Email: e.g., `admin@example.com`
+   - Assign secure password
+   - Copy User ID
+   - Go to **Firestore Database → coaches** collection (automatically created on first login)
+   - Manually create document with User ID as document ID
+
+   **Option B: Via Firebase CLI**
    ```bash
-   # User erstellen
+   # Create user
    firebase auth:import --project mitgliederverwaltung-app user.json
 
-   # user.json Beispiel:
+   # user.json example:
    # {
    #   "users": [{
    #     "uid": "custom-uid",
-   #     "email": "admin@beispiel.de",
+   #     "email": "admin@example.com",
    #     "passwordHash": "...",
    #     "emailVerified": true
    #   }]
    # }
    ```
 
-   **Wichtig**: Der erste Coach muss `isAdmin: true` in Firestore haben, um weitere Coaches anlegen zu können.
+   **Important**: The first coach must have `isAdmin: true` in Firestore to be able to create additional coaches.
 
-7. **App bauen**:
+7. **Build app**:
    ```bash
    xcodebuild -project mitgliederverwaltung.xcodeproj \
      -scheme mitgliederverwaltung \
      -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build
    ```
 
-### Firestore Collections Struktur
+### Firestore Collections Structure
 
-Die App erstellt automatisch folgende Firestore Collections beim ersten Datenimport:
+The app automatically creates the following Firestore collections on first data import:
 
-| Collection | Beschreibung | Felder |
-|------------|--------------|--------|
-| **coaches** | Trainer/Admin Accounts | `email`, `firstName`, `lastName`, `isAdmin`, `createdAt` |
-| **members** | Vereinsmitglieder | `firstName`, `lastName`, `dateOfBirth`, `gender`, `isDeleted`, `updatedAt` |
-| **groups** | Trainingsgruppen | `name`, `description`, `coachIds[]`, `updatedAt` |
-| **groupMemberships** | Mitglied-Gruppen Zuordnung (OR-Set CRDT) | `memberId`, `groupId`, `addSet{}`, `removeSet{}`, `updatedAt` |
-| **schedules** | Wiederkehrende Trainingszeiten | `groupId`, `weekday`, `startTime`, `endTime`, `location` |
-| **sessions** | Konkrete Trainingseinheiten | `groupId`, `scheduleId`, `date`, `startTime`, `endTime`, `notes` (G-Set) |
-| **attendance** | Anwesenheit | `sessionId`, `memberId`, `status` (LWW-Register), `history` (G-Set) |
+| Collection | Description | Fields |
+|------------|-------------|--------|
+| **coaches** | Trainer/admin accounts | `email`, `firstName`, `lastName`, `isAdmin`, `createdAt` |
+| **members** | Club members | `firstName`, `lastName`, `dateOfBirth`, `gender`, `isDeleted`, `updatedAt` |
+| **groups** | Training groups | `name`, `description`, `coachIds[]`, `updatedAt` |
+| **groupMemberships** | Member-group mapping (OR-Set CRDT) | `memberId`, `groupId`, `addSet{}`, `removeSet{}`, `updatedAt` |
+| **schedules** | Recurring training times | `groupId`, `weekday`, `startTime`, `endTime`, `location` |
+| **sessions** | Concrete training sessions | `groupId`, `scheduleId`, `date`, `startTime`, `endTime`, `notes` (G-Set) |
+| **attendance** | Attendance records | `sessionId`, `memberId`, `status` (LWW-Register), `history` (G-Set) |
 
-**Wichtig**: Die Collections werden automatisch beim ersten Schreibvorgang erstellt. Es müssen keine Collections manuell angelegt werden.
+**Note**: Collections are automatically created on first write operation. No manual collection creation necessary.
 
-### Lokale Entwicklung mit Emulator
+### Local Development with Emulator
 
 ```bash
-# Firebase Emulator starten
+# Start Firebase emulator
 firebase emulators:start --only firestore,auth,functions
 
-# iOS Tests
+# iOS tests
 xcodebuild test -project mitgliederverwaltung.xcodeproj \
   -scheme mitgliederverwaltung \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
@@ -277,47 +278,47 @@ xcodebuild test -project mitgliederverwaltung.xcodeproj \
 cd functions && npm run lint
 ```
 
-## Forschungskontext
+## Research Context
 
-Diese App ist Teil der Forschungsarbeit:
+This app is part of the research project:
 
 > **Synchronization and Conflict Resolution Strategies for Mobile Training Management Apps in Swim Clubs**
 
-### Evaluierte Ansätze
+### Evaluated Approaches
 
-| Ansatz | Verwendet | Begründung |
-|--------|-----------|------------|
-| CRDTs | Ja | Automatischer Merge bei Attendance, Memberships |
-| Operational Transform | Nein | Nicht geeignet - keine Echtzeit-Textkollaboration |
-| Last-Write-Wins | Ja | Für selten parallel bearbeitete Stammdaten |
+| Approach | Used | Rationale |
+|----------|------|-----------|
+| CRDTs | Yes | Automatic merge for attendance, memberships |
+| Operational Transform | No | Not suitable - no real-time text collaboration |
+| Last-Write-Wins | Yes | For master data rarely edited in parallel |
 
-## Trainingseinheiten-Generierung
+## Training Session Generation
 
-Der `SessionGeneratorService` erstellt automatisch `TrainingSession`-Dokumente aus den definierten `TrainingSchedule`-Einträgen.
+The `SessionGeneratorService` automatically creates `TrainingSession` documents from defined `TrainingSchedule` entries.
 
-| Parameter | Wert | Beschreibung |
-|-----------|------|--------------|
-| **Vorausplanung** | 1 Jahr (52 Wochen) | Sessions werden ein Jahr im Voraus generiert |
-| **Trigger** | App-Start (Anwesenheits-Tab) | Generierung bei jedem Öffnen der Anwesenheits-Übersicht |
-| **Duplikat-Prüfung** | Ja | Existierende Sessions werden übersprungen |
+| Parameter | Value | Description |
+|-----------|-------|-------------|
+| **Advance planning** | 1 year (52 weeks) | Sessions are generated one year in advance |
+| **Trigger** | App start (attendance tab) | Generation on each opening of attendance overview |
+| **Duplicate check** | Yes | Existing sessions are skipped |
 
-**Funktionsweise:**
-- Beim Öffnen der Anwesenheits-Übersicht wird `generateUpcomingSessions()` aufgerufen
-- Der Service prüft alle aktiven Schedules und erstellt fehlende Sessions
-- Rollendes Fenster: Immer 1 Jahr ab dem aktuellen Datum
+**How it works:**
+- When opening the attendance overview, `generateUpcomingSessions()` is called
+- The service checks all active schedules and creates missing sessions
+- Rolling window: Always 1 year from current date
 
-## Anwesenheitsstatus
+## Attendance Status
 
-| Status | Icon | Farbe | Beschreibung |
-|--------|------|-------|--------------|
-| **unknown** | ? | Grau | Noch nicht erfasst (Standardwert) |
-| **present** | ✓ | Grün | Anwesend |
-| **absent** | ✗ | Rot | Abwesend |
-| **excused** | E | Blau | Entschuldigt |
-| **late** | 🕐 | Orange | Verspätet |
+| Status | Icon | Color | Description |
+|--------|------|-------|-------------|
+| **unknown** | ? | Gray | Not yet recorded (default value) |
+| **present** | ✓ | Green | Present |
+| **absent** | ✗ | Red | Absent |
+| **excused** | E | Blue | Excused |
+| **late** | 🕐 | Orange | Late |
 
-`present` und `late` zählen zur Anwesenheitsquote.
+`present` and `late` count toward attendance rate.
 
-## Dokumentation
+## Documentation
 
-- [Firebase Sync Design](docs/plans/2026-01-08-firebase-sync-design.md) - Technische Spezifikation der Sync-Architektur
+- [Firebase Sync Design](docs/plans/2026-01-08-firebase-sync-design.md) - Technical specification of sync architecture
