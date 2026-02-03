@@ -265,7 +265,7 @@ The app automatically creates the following Firestore collections on first data 
 
 ### Local Development with Firebase Emulator
 
-The app automatically uses the Firebase Emulator in debug builds. This allows local development without cloud costs and internet connectivity.
+The app can connect to the Firebase Emulator for local development without cloud costs and internet connectivity. Use the `-useFirebaseEmulator` launch argument to enable emulator mode.
 
 #### Prerequisites
 
@@ -293,23 +293,43 @@ Once started, you'll see:
 └─────────────┴────────────────┴─────────────────────────┘
 ```
 
-#### Automatic Emulator Detection
+#### Configuring Emulator Connection
 
-The iOS app automatically connects to the emulator in debug builds:
+The iOS app connects to the Firebase Emulator only when the `-useFirebaseEmulator` launch argument is provided. By default, the app connects to production Firebase.
+
+| Launch Argument | Connection |
+|-----------------|------------|
+| (none) | Production Firebase |
+| `-useFirebaseEmulator` | Local Firebase Emulator |
+
+**Configuring in Xcode:**
+1. Edit Scheme: **Product → Scheme → Edit Scheme** (or Cmd+Shift+,)
+2. Select **Run** in the left sidebar
+3. Go to **Arguments** tab
+4. Under "Arguments Passed On Launch", click **+** and add: `-useFirebaseEmulator`
+5. Use the checkbox to enable/disable emulator mode
+
+**Implementation** (for reference):
 
 **FirebaseService.swift** (Firestore):
 ```swift
-#if DEBUG
-settings.host = "localhost:8080"
-settings.isSSLEnabled = false
-#endif
+static var useEmulator: Bool {
+    ProcessInfo.processInfo.arguments.contains("-useFirebaseEmulator")
+}
+
+func configure() {
+    if FirebaseService.useEmulator {
+        settings.host = "localhost:8080"
+        settings.isSSLEnabled = false
+    }
+}
 ```
 
 **AuthService.swift** (Authentication):
 ```swift
-#if DEBUG
-Auth.auth().useEmulator(withHost: "localhost", port: 9099)
-#endif
+if FirebaseService.useEmulator {
+    Auth.auth().useEmulator(withHost: "localhost", port: 9099)
+}
 ```
 
 **Cloud Functions**: Automatically executed by the emulator when Firestore data changes (triggers).
@@ -321,14 +341,22 @@ Auth.auth().useEmulator(withHost: "localhost", port: 9099)
    firebase emulators:start
    ```
 
-2. **Build and run the app** (Xcode or terminal window 2):
+2. **Configure and run the app** (Xcode):
+   - Edit Scheme → Run → Arguments
+   - Enable `-useFirebaseEmulator` argument
+   - Run the app (Cmd+R)
+
+   Or via command line:
    ```bash
-   # Debug build automatically uses emulator
+   # Build the app
    xcodebuild -project mitgliederverwaltung.xcodeproj \
      -scheme mitgliederverwaltung \
      -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
-     -configuration Debug \
      build
+
+   # Install and launch with emulator flag
+   xcrun simctl install booted <path-to-app>
+   xcrun simctl launch booted de.hsos.ma.mitgliederverwaltung -useFirebaseEmulator
    ```
 
 3. **Access Emulator UI**: Open [http://localhost:4000](http://localhost:4000) to:
@@ -360,13 +388,14 @@ firebase emulators:start --import=./data
 
 #### Switching Between Emulator and Production
 
-The app automatically uses:
-- **Debug builds** → Emulator (localhost)
-- **Release builds** → Production Firebase
+The app uses production Firebase by default. To switch:
 
-To force production in debug builds, comment out the `#if DEBUG` blocks in:
-- `FirebaseService.swift`
-- `AuthService.swift`
+| Mode | How to Enable |
+|------|---------------|
+| **Production** | Run without `-useFirebaseEmulator` argument (default) |
+| **Emulator** | Add `-useFirebaseEmulator` to launch arguments in Xcode |
+
+**Quick toggle in Xcode**: Edit Scheme → Run → Arguments → Toggle the checkbox next to `-useFirebaseEmulator`
 
 #### Emulator Data Persistence
 
@@ -411,7 +440,8 @@ npm run build:watch
 | "EADDRINUSE" (port conflict) | Stop other emulator instances: `pkill -f firebase` |
 | Functions not triggering | Check `functions/lib` exists: `cd functions && npm run build` |
 | Data not persisting | Use `--export-on-exit` flag |
-| App uses production | Check you're running Debug build, not Release |
+| App uses production instead of emulator | Check `-useFirebaseEmulator` argument is enabled in Xcode scheme |
+| App uses emulator instead of production | Disable or remove `-useFirebaseEmulator` argument from scheme |
 
 ## Research Context
 
