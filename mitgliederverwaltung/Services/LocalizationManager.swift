@@ -9,59 +9,23 @@ import SwiftUI
 final class LocalizationManager {
     static let shared = LocalizationManager()
 
-    private(set) var currentLocale: Locale
-    private(set) var currentBundle: Bundle
+    // English only - use Bundle.main directly
+    let currentBundle: Bundle = .main
+    let currentLocale: Locale = Locale(identifier: "en")
     private(set) var refreshTrigger: UUID = UUID()
 
-    private init() {
-        let savedLanguage = UserDefaults.standard.string(forKey: "selectedLanguage") ?? ""
-        let language = AppLanguage(rawValue: savedLanguage) ?? .system
-
-        let languageCode: String
-        if language == .system {
-            // Check if system language is supported, otherwise use English
-            let systemLanguage = Locale.current.language.languageCode?.identifier ?? "en"
-            languageCode = systemLanguage == "de" ? "de" : "en"
-        } else {
-            languageCode = language.rawValue
-        }
-
-        self.currentLocale = Locale(identifier: languageCode)
-        self.currentBundle = Self.bundle(for: languageCode)
-    }
+    private init() {}
 
     var currentLanguage: AppLanguage {
-        let savedLanguage = UserDefaults.standard.string(forKey: "selectedLanguage") ?? ""
-        return AppLanguage(rawValue: savedLanguage) ?? .system
+        .english
     }
 
     func setLanguage(_ language: AppLanguage) {
-        UserDefaults.standard.set(language.rawValue, forKey: "selectedLanguage")
-
-        let languageCode: String
-        if language == .system {
-            let systemLanguage = Locale.current.language.languageCode?.identifier ?? "en"
-            languageCode = systemLanguage == "de" ? "de" : "en"
-        } else {
-            languageCode = language.rawValue
-        }
-
-        currentLocale = Locale(identifier: languageCode)
-        currentBundle = Self.bundle(for: languageCode)
-
-        // Trigger view refresh
+        // English only - no language switching needed
         refreshTrigger = UUID()
     }
 
-    private static func bundle(for languageCode: String) -> Bundle {
-        guard let path = Bundle.main.path(forResource: languageCode, ofType: "lproj"),
-              let bundle = Bundle(path: path) else {
-            return Bundle.main
-        }
-        return bundle
-    }
-
-    /// Localized string using the current language bundle
+    /// Localized string using main bundle
     func localized(_ key: String) -> String {
         currentBundle.localizedString(forKey: key, value: nil, table: nil)
     }

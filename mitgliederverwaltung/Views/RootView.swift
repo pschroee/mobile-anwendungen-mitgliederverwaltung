@@ -18,7 +18,6 @@ struct RootView: View {
                 } else if let coach = authService.currentCoach {
                     if coach.isOnboarded {
                         MainTabView()
-                            .id(localizationManager.refreshTrigger)
                     } else {
                         OnboardingView()
                     }

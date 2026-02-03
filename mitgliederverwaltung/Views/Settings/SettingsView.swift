@@ -6,10 +6,7 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @Environment(LocalizationManager.self) private var localizationManager
     @State private var authService = AuthService.shared
-
-    @State private var selectedLanguage: AppLanguage = .system
     @State private var showingLogoutConfirmation = false
 
     var body: some View {
@@ -38,17 +35,6 @@ struct SettingsView: View {
                     CoachesListView()
                 } label: {
                     Label(String.localized("coaches.title"), systemImage: "person.2.fill")
-                }
-            }
-
-            Section(String.localized("settings.language")) {
-                Picker(String.localized("settings.selectLanguage"), selection: $selectedLanguage) {
-                    ForEach(AppLanguage.allCases) { language in
-                        Text(language.displayName).tag(language)
-                    }
-                }
-                .onChange(of: selectedLanguage) { _, newValue in
-                    localizationManager.setLanguage(newValue)
                 }
             }
 
@@ -90,9 +76,6 @@ struct SettingsView: View {
         } message: {
             Text(String.localized("auth.logout.message"))
         }
-        .onAppear {
-            selectedLanguage = localizationManager.currentLanguage
-        }
     }
 }
 
@@ -100,5 +83,4 @@ struct SettingsView: View {
     NavigationStack {
         SettingsView()
     }
-    .environment(LocalizationManager.shared)
 }
