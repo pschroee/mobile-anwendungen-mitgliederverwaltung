@@ -64,6 +64,19 @@ struct SettingsView: View {
                     }
                 }
             }
+
+            if FirebaseService.useEmulator {
+                Section {
+                    HStack {
+                        Image(systemName: "server.rack")
+                            .foregroundStyle(.orange)
+                        Text("Firebase Emulator")
+                            .foregroundStyle(.orange)
+                    }
+                } footer: {
+                    Text("Connected to local Firebase Emulator (localhost)")
+                }
+            }
         }
         .navigationTitle(String.localized("settings.title"))
         .alert(

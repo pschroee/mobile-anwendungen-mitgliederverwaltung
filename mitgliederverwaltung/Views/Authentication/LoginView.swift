@@ -71,15 +71,13 @@ struct LoginView: View {
 
                 Spacer()
 
-                // Hint for test credentials (development only)
-                #if DEBUG
-                VStack(spacing: 4) {
-                    Text("Debug: Use Firebase Auth Credentials")
+                // Show emulator indicator when using local Firebase Emulator
+                if FirebaseService.useEmulator {
+                    Text("Using Firebase Emulator")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.orange)
+                        .padding(.bottom, 16)
                 }
-                .padding(.bottom, 16)
-                #endif
             }
             .navigationBarHidden(true)
             .contentShape(Rectangle())
