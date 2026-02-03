@@ -265,7 +265,7 @@ The app automatically creates the following Firestore collections on first data 
 
 ### Local Development with Firebase Emulator
 
-The app can connect to the Firebase Emulator for local development without cloud costs and internet connectivity. Use the `-useFirebaseEmulator` launch argument to enable emulator mode.
+The app connects to the Firebase Emulator by default for local development without cloud costs and internet connectivity. The `-useFirebaseEmulator` launch argument is pre-configured in the Xcode scheme.
 
 #### Prerequisites
 
@@ -295,14 +295,14 @@ Once started, you'll see:
 
 #### Configuring Emulator Connection
 
-The iOS app connects to the Firebase Emulator only when the `-useFirebaseEmulator` launch argument is provided. By default, the app connects to production Firebase.
+The iOS app connects to the Firebase Emulator when the `-useFirebaseEmulator` launch argument is enabled. **By default, this argument is enabled in the Xcode scheme**, so the app uses the local emulator out of the box.
 
-| Launch Argument | Connection |
-|-----------------|------------|
-| (none) | Production Firebase |
-| `-useFirebaseEmulator` | Local Firebase Emulator |
+| Checkbox State | Connection |
+|----------------|------------|
+| Enabled (default) | Local Firebase Emulator |
+| Disabled | Production Firebase |
 
-**Configuring in Xcode:**
+**Switching to Production Firebase:**
 
 1. **Open Edit Scheme** (one of these methods):
    - Menu: **Product → Scheme → Edit Scheme...**
@@ -311,9 +311,9 @@ The iOS app connects to the Firebase Emulator only when the `-useFirebaseEmulato
 
 2. Select **Run** in the left sidebar
 3. Go to the **Arguments** tab
-4. Under "Arguments Passed On Launch", click the **+** button
-5. Enter: `-useFirebaseEmulator`
-6. Use the checkbox next to the argument to enable/disable emulator mode
+4. Find `-useFirebaseEmulator` under "Arguments Passed On Launch"
+5. **Uncheck the checkbox** next to `-useFirebaseEmulator` to use production Firebase
+6. Re-enable the checkbox when you want to switch back to the emulator
 
 **Implementation** (for reference):
 
@@ -394,14 +394,14 @@ firebase emulators:start --import=./data
 
 #### Switching Between Emulator and Production
 
-The app uses production Firebase by default. To switch:
+The app uses the Firebase Emulator by default (the `-useFirebaseEmulator` argument is pre-configured and enabled).
 
 | Mode | How to Enable |
 |------|---------------|
-| **Production** | Run without `-useFirebaseEmulator` argument (default) |
-| **Emulator** | Add `-useFirebaseEmulator` to launch arguments in Xcode |
+| **Emulator** (default) | Keep `-useFirebaseEmulator` checkbox enabled |
+| **Production** | Uncheck the `-useFirebaseEmulator` checkbox |
 
-**Quick toggle in Xcode**: Edit Scheme → Run → Arguments → Toggle the checkbox next to `-useFirebaseEmulator`
+**Quick toggle in Xcode**: Edit Scheme (Cmd+Shift+,) → Run → Arguments → Toggle the checkbox next to `-useFirebaseEmulator`
 
 #### Emulator Data Persistence
 
