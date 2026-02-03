@@ -1,0 +1,270 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "group.add": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Group"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "group.coaches": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coaches"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "group.color": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "group.details": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "group.displayOrder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display Order"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "group.edit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Group"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "group.info": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Information"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "group.memberCount": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Member Count"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "group.members": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Members"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "group.name": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "group.schedule": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training Schedule"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "groupChange.dates": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Period"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "groupChange.endDate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End Date"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "groupChange.endDateError": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The end date cannot be before the start date."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "groupChange.noOtherGroups": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No other groups available"
+          }
+        }
+      }
+    },
+    "groupChange.selectGroup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select Group"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "groupChange.setEndDate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set End Date"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "groupChange.startDate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Date"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "groupChange.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change Group"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "groups.empty.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a new group to get started."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "groups.empty.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Groups"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "groups.memberCount %lld": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld member"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld members"
+                }
+              }
+            }
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "groups.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groups"
+          }
+        }
+      },
+      "extractionState": "stale"
+    }
+  }
+}

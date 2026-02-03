@@ -175,7 +175,17 @@ mitgliederverwaltungApp.swift
 
 ### Localization
 
-Uses `String.localized("key")` extension with `LocalizationManager.currentBundle`. Strings in `Localizable.xcstrings`. Supported: German, English.
+Uses `String.localized("key")` extension which automatically maps keys to the correct string catalog based on prefix. **English only** - no other languages.
+
+String catalogs are split by feature:
+- `Common.xcstrings` - General strings (ok, cancel, save, delete, etc.)
+- `Auth.xcstrings` - Authentication (auth.*, onboarding.*)
+- `Members.xcstrings` - Member management (member.*, members.*, gender.*)
+- `Groups.xcstrings` - Group management (group.*, groups.*, groupChange.*)
+- `Coaches.xcstrings` - Coach management (coach.*, coaches.*, coachManagement.*)
+- `Attendance.xcstrings` - Attendance tracking (attendance.*, schedule.*)
+- `Settings.xcstrings` - Settings (settings.*, language.*, tab.*)
+- `UI.xcstrings` - UI components (filter.*, sort.*, search.*, badge.*)
 
 ## Project Structure
 
@@ -223,7 +233,6 @@ All code, comments, documentation, and commit messages must be in English. This 
 - New plan documents
 
 Exceptions:
-- Localization files (Localizable.xcstrings) which contain translations
 - Historical plan documents in docs/plans/ (keep as-is)
 - Author names with umlauts (e.g., "Schröer")
 

@@ -1,0 +1,589 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "coach.add": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Coach"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coach.assignedGroups": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assigned Groups"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coach.contactInfo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact Information"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coach.edit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Coach"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coach.editGroups": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Groups"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coach.email": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coach.firstName": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First Name"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coach.info": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Information"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coach.lastName": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last Name"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coach.noAssignedGroups": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No groups assigned"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coach.personalInfo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal Information"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coach.phone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.accountSettings": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account Settings"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.addAccount": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Account"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.cannotEditSelf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You cannot change your own admin rights and active status."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.coaches": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coach Accounts"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.deactivate.confirm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deactivate"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.deactivate.message": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You will be logged out and won't be able to sign in until an administrator reactivates your account."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.deactivate.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deactivate Account?"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.delete.message %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do you really want to delete the account of %@?"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.delete.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Account?"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.editAccount": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Account"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.emailHint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With an email address, the coach can log in to the app."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.emailRequired": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An email address is required for the coach to be able to login."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.footer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only administrators can manage coach accounts."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.invalidEmail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please enter a valid email address."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.isActive": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account Active"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.isAdmin": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrator"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.removeAdmin.confirm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Rights"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.removeAdmin.message": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You will lose the ability to manage accounts."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.removeAdmin.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Admin Rights?"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coach Management"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coachManagement.you": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.count %lld %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld coaches"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.empty.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a new coach to get started."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.empty.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Coaches"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.filter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.filter.activeOnly": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active Only"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.filter.all": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.filter.allStatus": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.filter.email": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.filter.empty": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Results"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.filter.emptyDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no coaches matching this filter."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.filter.inactiveOnly": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inactive Only"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.filter.onboarded": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completed"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.filter.onboarding": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onboarding"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.filter.pending": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pending"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.filter.status": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.filter.withEmail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With Email"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.filter.withoutEmail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without Email"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.inactive": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inactive"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.pending": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pending"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "coaches.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coaches"
+          }
+        }
+      },
+      "extractionState": "stale"
+    }
+  }
+}

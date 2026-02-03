@@ -1,0 +1,633 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "badge.add": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Badge"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "badge.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Description"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "badge.details": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "badge.displayOrder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display Order"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "badge.edit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Badge"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "badge.icon": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icon"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "badge.name": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "badgeAward.award": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Award"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "badgeAward.awardDate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Award Date"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "badgeAward.date": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "badgeAward.noBadges.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All badges have been awarded or none are defined."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "badgeAward.noBadges.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Badges Available"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "badgeAward.selectBadge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select Badge"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "badgeAward.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Award Badge"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "badges.empty.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a new badge to get started."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "badges.empty.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Badges"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "badges.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Badges"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.all": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.allBadges": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Badges"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.allCoaches": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Coaches"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.allGenders": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Genders"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.allGroups": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Groups"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.apply": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.badge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Badge"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.birthday": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birthday"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.birthday.date": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.birthday.dateRange": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date Range"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.birthday.exactDate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exact Date"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.birthday.from": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.birthday.none": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Filter"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.birthday.to": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.birthday.type": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter Type"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.coach": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coach"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.gender": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gender"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.group": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.noGroup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Group"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.reset": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.resetAll": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset All Filters"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "filter.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "search.category.all": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "search.category.coaches": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coaches"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "search.category.groups": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groups"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "search.category.members": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Members"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "search.moreResults %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld more results"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "search.noResults.description %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No results for \"%@\""
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "search.noResults.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Results"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "search.placeholder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Members, groups, coaches..."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "search.prompt.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a search term to find members, groups, and coaches."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "search.prompt.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start searching"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "search.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "sort.firstName.asc": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First Name (A-Z)"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "sort.firstName.desc": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First Name (Z-A)"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "sort.groupStartDate.asc": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group Start Date (Ascending)"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "sort.groupStartDate.desc": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group Start Date (Descending)"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "sort.lastName.asc": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last Name (A-Z)"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "sort.lastName.desc": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last Name (Z-A)"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "sort.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sort"
+          }
+        }
+      },
+      "extractionState": "stale"
+    }
+  }
+}

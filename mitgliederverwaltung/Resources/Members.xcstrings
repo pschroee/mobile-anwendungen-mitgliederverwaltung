@@ -1,0 +1,353 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "gender.diverse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diverse"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "gender.female": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Female"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "gender.male": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Male"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "member.add": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Member"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "member.birthDate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birthday"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "member.changeGroup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change Group"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "member.currentGroup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current Group"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "member.deleted": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deleted"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "member.edit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Member"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "member.endMembership.confirm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        }
+      }
+    },
+    "member.endMembership.message %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The member will be removed from the group \"%@\". The membership will be shown in the group history."
+          }
+        }
+      }
+    },
+    "member.endMembership.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from Group"
+          }
+        }
+      }
+    },
+    "member.firstName": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First Name"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "member.gender": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gender"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "member.group": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "member.group.label": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "member.groupHistory": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group History"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "member.groupHistory.current": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "member.groupStartDate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Date"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "member.info": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Information"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "member.joinGroup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join Group"
+          }
+        }
+      }
+    },
+    "member.lastName": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last Name"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "member.noGroup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Group"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "member.personalInfo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal Information"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "member.removeFromGroup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from Group"
+          }
+        }
+      }
+    },
+    "member.selectGroup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select Group"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "members.count %lld %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld members"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "members.empty.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a new member to get started."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "members.empty.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Members"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "members.list": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Members"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "members.search.prompt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search members..."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "members.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Members"
+          }
+        }
+      },
+      "extractionState": "stale"
+    }
+  }
+}
