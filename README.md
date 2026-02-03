@@ -480,13 +480,13 @@ The `SessionGeneratorService` automatically creates `TrainingSession` documents 
 
 ## Attendance Status
 
-| Status | Icon | Color | Description |
-|--------|------|-------|-------------|
-| **unknown** | ? | Gray | Not yet recorded (default value) |
-| **present** | ✓ | Green | Present |
-| **absent** | ✗ | Red | Absent |
-| **excused** | E | Blue | Excused |
-| **late** | L | Orange | Late |
+| Status | Icon | SF Symbol | Color | Description |
+|--------|------|-----------|-------|-------------|
+| **unknown** | ? | `questionmark.circle` | Gray | Not yet recorded (default value) |
+| **present** | Checkmark | `checkmark.circle.fill` | Green | Member attended the session |
+| **absent** | X | `xmark.circle.fill` | Red | Member did not attend |
+| **excused** | E | `e.circle.fill` | Blue | Member absent but excused |
+| **late** | Clock | `clock.fill` | Orange | Member arrived late |
 
 `present` and `late` count toward attendance rate.
 
