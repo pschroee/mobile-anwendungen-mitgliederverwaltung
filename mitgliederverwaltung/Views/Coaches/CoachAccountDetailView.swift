@@ -17,6 +17,7 @@ struct CoachAccountDetailView: View {
     @State private var isSaving = false
 
     @State private var showingDeactivateConfirmation = false
+    @State private var showingReactivateConfirmation = false
     @State private var showingGroupPicker = false
 
     // Editable fields
@@ -93,6 +94,22 @@ struct CoachAccountDetailView: View {
         } message: {
             Text(String.localized("coachManagement.deactivate.message"))
         }
+        .alert(
+            String.localized("coachManagement.reactivate.title"),
+            isPresented: $showingReactivateConfirmation
+        ) {
+            Button(String.localized("cancel"), role: .cancel) {}
+            Button(String.localized("coachManagement.reactivate.confirm")) {
+                isActive = true
+                if var updatedCoach = coach {
+                    updatedCoach.isActive = true
+                    coach = updatedCoach
+                    saveCoach()
+                }
+            }
+        } message: {
+            Text(String.localized("coachManagement.reactivate.message"))
+        }
         .task {
             await loadData()
         }
@@ -136,9 +153,10 @@ struct CoachAccountDetailView: View {
                 LabeledContent(String.localized("coach.email"), value: coach.email)
             }
 
-            // Account Settings - only for current user
-            if isCurrentUser {
-                Section(String.localized("coachManagement.accountSettings")) {
+            // Account Settings
+            Section(String.localized("coachManagement.accountSettings")) {
+                if isCurrentUser {
+                    // Current user can only deactivate their own account
                     Toggle(String.localized("coachManagement.isActive"), isOn: Binding(
                         get: { isActive },
                         set: { newValue in
@@ -147,6 +165,22 @@ struct CoachAccountDetailView: View {
                             }
                         }
                     ))
+                } else {
+                    // Other coaches can reactivate deactivated accounts
+                    if !isActive {
+                        Button {
+                            showingReactivateConfirmation = true
+                        } label: {
+                            Label(String.localized("coachManagement.reactivate.button"), systemImage: "checkmark.circle")
+                        }
+                    } else {
+                        HStack {
+                            Text(String.localized("coachManagement.isActive"))
+                            Spacer()
+                            Image(systemName: "checkmark.circle.fill")
+                                .foregroundStyle(.green)
+                        }
+                    }
                 }
             }
 
@@ -180,16 +214,19 @@ struct CoachAccountDetailView: View {
     private func loadData() async {
         isLoading = true
 
-        // Load coach
-        do {
-            if let loadedCoach = try await FirebaseService.shared.getCoach(byId: coachId) {
-                coach = loadedCoach
-                firstName = loadedCoach.firstName
-                lastName = loadedCoach.lastName
-                isActive = loadedCoach.isActive
+        // Observe coach for live updates
+        Task {
+            for await updatedCoach in FirebaseService.shared.observeCoach(byId: coachId) {
+                await MainActor.run {
+                    if let updatedCoach {
+                        coach = updatedCoach
+                        firstName = updatedCoach.firstName
+                        lastName = updatedCoach.lastName
+                        isActive = updatedCoach.isActive
+                    }
+                    isLoading = false
+                }
             }
-        } catch {
-            print("Error loading coach: \(error)")
         }
 
         // Load groups
@@ -198,7 +235,6 @@ struct CoachAccountDetailView: View {
                 await MainActor.run {
                     allGroups = updatedGroups
                     updateAssignedGroups()
-                    isLoading = false
                 }
             }
         }

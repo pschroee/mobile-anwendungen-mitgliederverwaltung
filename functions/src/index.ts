@@ -12,3 +12,4 @@ export {
   auditGroupMemberships,
   auditTrainingSessions
 } from './auditLog';
+export { syncCoachActiveStatus, beforeSignIn } from './coachAuth';

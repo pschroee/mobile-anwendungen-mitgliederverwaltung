@@ -1,5 +1,6 @@
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import * as admin from 'firebase-admin';
+import { FieldValue } from 'firebase-admin/firestore';
 
 const REGION = 'europe-west1';
 
@@ -9,7 +10,7 @@ export interface AuditEntry {
   before: any;
   after: any;
   coachId: string | null;
-  timestamp: admin.firestore.FieldValue | Date;
+  timestamp: FieldValue | Date;
   operation: 'create' | 'update' | 'delete';
 }
 
@@ -62,7 +63,7 @@ function createAuditTrigger(collectionName: string) {
         before: before || null,
         after: after || null,
         coachId,
-        timestamp: admin.firestore.FieldValue.serverTimestamp(),
+        timestamp: FieldValue.serverTimestamp(),
         operation: !before ? 'create' : !after ? 'delete' : 'update'
       };
 

@@ -210,6 +210,16 @@ class FirebaseService {
         }
     }
 
+    func observeCoach(byId id: String) -> AsyncStream<Coach?> {
+        AsyncStream { continuation in
+            let listener = db.collection("coaches").document(id).addSnapshotListener { snapshot, _ in
+                let coach = try? snapshot?.data(as: Coach.self)
+                continuation.yield(coach)
+            }
+            continuation.onTermination = { _ in listener.remove() }
+        }
+    }
+
     func saveCoach(_ coach: Coach) async throws {
         if let id = coach.id {
             try db.collection("coaches").document(id).setData(from: coach)

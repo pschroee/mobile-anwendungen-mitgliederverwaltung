@@ -79,21 +79,30 @@ xcrun simctl launch "iPhone 17" de.hsos.ma.mitgliederverwaltung
 
 ## Firebase Commands
 
+### Cloud Functions Setup
+
 ```bash
-# Build Cloud Functions
+# Install dependencies (first time or after pulling changes)
+cd functions && npm install
+
+# Build Cloud Functions (compiles TypeScript to JavaScript)
 cd functions && npm run build
 
-# Deploy Cloud Functions (requires Blaze plan)
-firebase deploy --only functions
+# Run Cloud Functions linter
+cd functions && npm run lint
 
+# Deploy Cloud Functions to production (requires Blaze plan)
+firebase deploy --only functions
+```
+
+### Firebase Emulator
+
+```bash
 # Start Firebase Emulator (for local testing)
 firebase emulators:start --only firestore,auth,functions
 
 # View Firebase logs
 firebase functions:log
-
-# Run Cloud Functions linter
-cd functions && npm run lint
 ```
 
 ### Firebase Emulator vs Production
@@ -128,7 +137,7 @@ xcrun simctl launch booted de.hsos.ma.mitgliederverwaltung
 
 Remember to start the emulator before launching the app in emulator mode:
 ```bash
-firebase emulators:start --only firestore,auth
+firebase emulators:start --only firestore,auth,functions
 ```
 
 ## Architecture Overview
@@ -197,6 +206,7 @@ functions/            # Cloud Functions (TypeScript)
 ├── src/
 │   ├── index.ts      # Exports all functions
 │   ├── attendance.ts # LWW merge for attendance conflicts
+│   ├── coachAuth.ts  # Sync coach.isActive to Firebase Auth disabled status
 │   ├── groupMembership.ts # OR-Set validation
 │   ├── sessionNotes.ts    # G-Set merge for notes
 │   └── auditLog.ts   # Audit trail logging

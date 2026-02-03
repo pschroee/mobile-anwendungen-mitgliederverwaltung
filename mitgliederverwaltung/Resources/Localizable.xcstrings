@@ -901,7 +901,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You will be logged out and won't be able to sign in until an administrator reactivates your account."
+            "value": "You will be logged out and won't be able to sign in until another coach reactivates your account."
           }
         }
       },
@@ -917,6 +917,46 @@
         }
       },
       "extractionState": "stale"
+    },
+    "coachManagement.reactivate.button": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reactivate Account"
+          }
+        }
+      }
+    },
+    "coachManagement.reactivate.confirm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reactivate"
+          }
+        }
+      }
+    },
+    "coachManagement.reactivate.message": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This coach will be able to sign in again."
+          }
+        }
+      }
+    },
+    "coachManagement.reactivate.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reactivate Account?"
+          }
+        }
+      }
     },
     "coachManagement.delete.message %@": {
       "localizations": {

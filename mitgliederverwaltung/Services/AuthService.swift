@@ -38,13 +38,10 @@ class AuthService {
     }
 
     func login(email: String, password: String) async throws {
+        // Step 1: Authenticate with Firebase Auth
+        let result: AuthDataResult
         do {
-            let result = try await Auth.auth().signIn(withEmail: email, password: password)
-            currentUser = result.user
-            isAuthenticated = true
-
-            // Load or create coach document
-            await loadOrCreateCoach()
+            result = try await Auth.auth().signIn(withEmail: email, password: password)
         } catch let error as NSError {
             print("Firebase Auth Error - Code: \(error.code), Domain: \(error.domain), Description: \(error.localizedDescription)")
             switch error.code {
@@ -60,6 +57,12 @@ class AuthService {
                 throw AuthError.unknown(error)
             }
         }
+
+        currentUser = result.user
+        isAuthenticated = true
+
+        // Step 3: Load or create coach document
+        await loadOrCreateCoach()
     }
 
     func logout() throws {
