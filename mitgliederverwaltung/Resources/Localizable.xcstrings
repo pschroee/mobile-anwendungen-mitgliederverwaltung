@@ -3425,6 +3425,54 @@
         }
       }
     },
+    "member.endMembership.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Gruppe entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from Group"
+          }
+        }
+      }
+    },
+    "member.endMembership.confirm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        }
+      }
+    },
+    "member.endMembership.message %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Mitglied wird aus der Gruppe \"%@\" entfernt. Die Mitgliedschaft wird im Gruppenverlauf angezeigt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The member will be removed from the group \"%@\". The membership will be shown in the group history."
+          }
+        }
+      }
+    },
     "members.count %lld %lld" : {
       "extractionState" : "stale",
       "localizations" : {

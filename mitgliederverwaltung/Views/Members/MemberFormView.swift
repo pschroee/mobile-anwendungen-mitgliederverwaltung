@@ -24,6 +24,7 @@ struct MemberFormView: View {
     @State private var groupStartDate = Date()
     @State private var membershipToDelete: GroupMembership?
     @State private var showingDeleteMembershipConfirmation = false
+    @State private var showingEndMembershipConfirmation = false
     @State private var showingGroupChangeSheet = false
     @State private var showingDeleteMemberConfirmation = false
 
@@ -128,10 +129,9 @@ struct MemberFormView: View {
 
                             Spacer()
 
-                            if let currentMembership {
+                            if currentMembership != nil {
                                 Button {
-                                    membershipToDelete = currentMembership
-                                    showingDeleteMembershipConfirmation = true
+                                    showingEndMembershipConfirmation = true
                                 } label: {
                                     Label(String.localized("member.removeFromGroup"), systemImage: "person.badge.minus")
                                         .foregroundStyle(.red)
@@ -275,6 +275,21 @@ struct MemberFormView: View {
                 Text(String.localized("delete.member.message %@", member.fullName))
             }
         }
+        .alert(
+            String.localized("member.endMembership.title"),
+            isPresented: $showingEndMembershipConfirmation
+        ) {
+            Button(String.localized("cancel"), role: .cancel) {}
+            Button(String.localized("member.endMembership.confirm"), role: .destructive) {
+                if let currentMembership {
+                    endMembership(currentMembership)
+                }
+            }
+        } message: {
+            if let group = currentGroup {
+                Text(String.localized("member.endMembership.message %@", group.name))
+            }
+        }
     }
 
     private func loadData() async {
@@ -376,6 +391,16 @@ struct MemberFormView: View {
         // Soft delete using OR-Set pattern
         var updatedMembership = membership
         updatedMembership.orsetRemoved = true
+        updatedMembership.updatedAt = Date()
+        Task {
+            try? await FirebaseService.shared.saveGroupMembership(updatedMembership)
+        }
+    }
+
+    private func endMembership(_ membership: GroupMembership) {
+        // Set end date to today - membership will appear in group history
+        var updatedMembership = membership
+        updatedMembership.endDate = Date()
         updatedMembership.updatedAt = Date()
         Task {
             try? await FirebaseService.shared.saveGroupMembership(updatedMembership)
