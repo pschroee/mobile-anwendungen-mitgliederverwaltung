@@ -3409,6 +3409,22 @@
         }
       }
     },
+    "member.removeFromGroup" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Gruppe entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from Group"
+          }
+        }
+      }
+    },
     "members.count %lld %lld" : {
       "extractionState" : "stale",
       "localizations" : {

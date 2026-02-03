@@ -119,10 +119,24 @@ struct MemberFormView: View {
                             }
                         }
 
-                        Button {
-                            showingGroupChangeSheet = true
-                        } label: {
-                            Label(String.localized("member.changeGroup"), systemImage: "arrow.triangle.2.circlepath")
+                        HStack {
+                            Button {
+                                showingGroupChangeSheet = true
+                            } label: {
+                                Label(String.localized("member.changeGroup"), systemImage: "arrow.triangle.2.circlepath")
+                            }
+
+                            Spacer()
+
+                            if let currentMembership {
+                                Button {
+                                    membershipToDelete = currentMembership
+                                    showingDeleteMembershipConfirmation = true
+                                } label: {
+                                    Label(String.localized("member.removeFromGroup"), systemImage: "person.badge.minus")
+                                        .foregroundStyle(.red)
+                                }
+                            }
                         }
                     } else {
                         // Editable picker for new member
