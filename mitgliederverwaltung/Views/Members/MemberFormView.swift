@@ -124,8 +124,13 @@ struct MemberFormView: View {
                             Button {
                                 showingGroupChangeSheet = true
                             } label: {
-                                Label(String.localized("member.changeGroup"), systemImage: "arrow.triangle.2.circlepath")
+                                if currentMembership != nil {
+                                    Label(String.localized("member.changeGroup"), systemImage: "arrow.triangle.2.circlepath")
+                                } else {
+                                    Label(String.localized("member.joinGroup"), systemImage: "person.badge.plus")
+                                }
                             }
+                            .buttonStyle(.borderless)
 
                             Spacer()
 
@@ -136,6 +141,7 @@ struct MemberFormView: View {
                                     Label(String.localized("member.removeFromGroup"), systemImage: "person.badge.minus")
                                         .foregroundStyle(.red)
                                 }
+                                .buttonStyle(.borderless)
                             }
                         }
                     } else {

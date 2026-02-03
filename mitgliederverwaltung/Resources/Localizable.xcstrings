@@ -2994,6 +2994,22 @@
         }
       }
     },
+    "groupChange.noOtherGroups" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine weiteren Gruppen verfügbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No other groups available"
+          }
+        }
+      }
+    },
     "groups.empty.description" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3320,6 +3336,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start Date"
+          }
+        }
+      }
+    },
+    "member.joinGroup" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gruppe beitreten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Join Group"
           }
         }
       }

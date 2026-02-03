@@ -25,6 +25,10 @@ struct GroupChangeSheet: View {
         !setEndDate || endDate >= startDate
     }
 
+    private var availableGroups: [TrainingGroup] {
+        groups.filter { $0.id != currentMembership?.groupId }
+    }
+
     var body: some View {
         NavigationStack {
             SwiftUI.Group {
@@ -33,22 +37,27 @@ struct GroupChangeSheet: View {
                 } else {
                     Form {
                         Section(String.localized("groupChange.selectGroup")) {
-                            ForEach(groups) { group in
-                                Button {
-                                    selectedGroupId = group.id
-                                } label: {
-                                    HStack {
-                                        if let colorHex = group.colorHex {
-                                            Circle()
-                                                .fill(Color(hex: colorHex))
-                                                .frame(width: 12, height: 12)
-                                        }
-                                        Text(group.name)
-                                            .foregroundStyle(.primary)
-                                        Spacer()
-                                        if selectedGroupId == group.id {
-                                            Image(systemName: "checkmark")
-                                                .foregroundStyle(.blue)
+                            if availableGroups.isEmpty {
+                                Text(String.localized("groupChange.noOtherGroups"))
+                                    .foregroundStyle(.secondary)
+                            } else {
+                                ForEach(availableGroups) { group in
+                                    Button {
+                                        selectedGroupId = group.id
+                                    } label: {
+                                        HStack {
+                                            if let colorHex = group.colorHex {
+                                                Circle()
+                                                    .fill(Color(hex: colorHex))
+                                                    .frame(width: 12, height: 12)
+                                            }
+                                            Text(group.name)
+                                                .foregroundStyle(.primary)
+                                            Spacer()
+                                            if selectedGroupId == group.id {
+                                                Image(systemName: "checkmark")
+                                                    .foregroundStyle(.blue)
+                                            }
                                         }
                                     }
                                 }
@@ -84,7 +93,7 @@ struct GroupChangeSheet: View {
                     }
                 }
             }
-            .navigationTitle(String.localized("groupChange.title"))
+            .navigationTitle(currentMembership != nil ? String.localized("groupChange.title") : String.localized("member.joinGroup"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
