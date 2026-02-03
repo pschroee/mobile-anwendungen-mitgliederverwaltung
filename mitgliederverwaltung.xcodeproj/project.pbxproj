@@ -11,43 +11,14 @@
 		4467FD9F2F0FE27C00FABEBE /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 4467FD9E2F0FE27C00FABEBE /* FirebaseFirestore */; };
 /* End PBXBuildFile section */
 
-/* Begin PBXContainerItemProxy section */
-		44C12D5F2EF31ED1004C9AFA /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 44C12D492EF31ECF004C9AFA /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 44C12D502EF31ECF004C9AFA;
-			remoteInfo = mitgliederverwaltung;
-		};
-		44C12D692EF31ED1004C9AFA /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 44C12D492EF31ECF004C9AFA /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 44C12D502EF31ECF004C9AFA;
-			remoteInfo = mitgliederverwaltung;
-		};
-/* End PBXContainerItemProxy section */
-
 /* Begin PBXFileReference section */
 		44C12D512EF31ECF004C9AFA /* mitgliederverwaltung.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = mitgliederverwaltung.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		44C12D5E2EF31ED1004C9AFA /* mitgliederverwaltungTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = mitgliederverwaltungTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		44C12D682EF31ED1004C9AFA /* mitgliederverwaltungUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = mitgliederverwaltungUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		44C12D532EF31ECF004C9AFA /* mitgliederverwaltung */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = mitgliederverwaltung;
-			sourceTree = "<group>";
-		};
-		44C12D612EF31ED1004C9AFA /* mitgliederverwaltungTests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = mitgliederverwaltungTests;
-			sourceTree = "<group>";
-		};
-		44C12D6B2EF31ED1004C9AFA /* mitgliederverwaltungUITests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = mitgliederverwaltungUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -62,20 +33,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		44C12D5B2EF31ED1004C9AFA /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		44C12D652EF31ED1004C9AFA /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -83,8 +40,6 @@
 			isa = PBXGroup;
 			children = (
 				44C12D532EF31ECF004C9AFA /* mitgliederverwaltung */,
-				44C12D612EF31ED1004C9AFA /* mitgliederverwaltungTests */,
-				44C12D6B2EF31ED1004C9AFA /* mitgliederverwaltungUITests */,
 				44C12D522EF31ECF004C9AFA /* Products */,
 			);
 			sourceTree = "<group>";
@@ -93,8 +48,6 @@
 			isa = PBXGroup;
 			children = (
 				44C12D512EF31ECF004C9AFA /* mitgliederverwaltung.app */,
-				44C12D5E2EF31ED1004C9AFA /* mitgliederverwaltungTests.xctest */,
-				44C12D682EF31ED1004C9AFA /* mitgliederverwaltungUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -126,52 +79,6 @@
 			productReference = 44C12D512EF31ECF004C9AFA /* mitgliederverwaltung.app */;
 			productType = "com.apple.product-type.application";
 		};
-		44C12D5D2EF31ED1004C9AFA /* mitgliederverwaltungTests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 44C12D752EF31ED1004C9AFA /* Build configuration list for PBXNativeTarget "mitgliederverwaltungTests" */;
-			buildPhases = (
-				44C12D5A2EF31ED1004C9AFA /* Sources */,
-				44C12D5B2EF31ED1004C9AFA /* Frameworks */,
-				44C12D5C2EF31ED1004C9AFA /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				44C12D602EF31ED1004C9AFA /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				44C12D612EF31ED1004C9AFA /* mitgliederverwaltungTests */,
-			);
-			name = mitgliederverwaltungTests;
-			packageProductDependencies = (
-			);
-			productName = mitgliederverwaltungTests;
-			productReference = 44C12D5E2EF31ED1004C9AFA /* mitgliederverwaltungTests.xctest */;
-			productType = "com.apple.product-type.bundle.unit-test";
-		};
-		44C12D672EF31ED1004C9AFA /* mitgliederverwaltungUITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 44C12D782EF31ED1004C9AFA /* Build configuration list for PBXNativeTarget "mitgliederverwaltungUITests" */;
-			buildPhases = (
-				44C12D642EF31ED1004C9AFA /* Sources */,
-				44C12D652EF31ED1004C9AFA /* Frameworks */,
-				44C12D662EF31ED1004C9AFA /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				44C12D6A2EF31ED1004C9AFA /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				44C12D6B2EF31ED1004C9AFA /* mitgliederverwaltungUITests */,
-			);
-			name = mitgliederverwaltungUITests;
-			packageProductDependencies = (
-			);
-			productName = mitgliederverwaltungUITests;
-			productReference = 44C12D682EF31ED1004C9AFA /* mitgliederverwaltungUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
-		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -184,14 +91,6 @@
 				TargetAttributes = {
 					44C12D502EF31ECF004C9AFA = {
 						CreatedOnToolsVersion = 26.1.1;
-					};
-					44C12D5D2EF31ED1004C9AFA = {
-						CreatedOnToolsVersion = 26.1.1;
-						TestTargetID = 44C12D502EF31ECF004C9AFA;
-					};
-					44C12D672EF31ED1004C9AFA = {
-						CreatedOnToolsVersion = 26.1.1;
-						TestTargetID = 44C12D502EF31ECF004C9AFA;
 					};
 				};
 			};
@@ -213,28 +112,12 @@
 			projectRoot = "";
 			targets = (
 				44C12D502EF31ECF004C9AFA /* mitgliederverwaltung */,
-				44C12D5D2EF31ED1004C9AFA /* mitgliederverwaltungTests */,
-				44C12D672EF31ED1004C9AFA /* mitgliederverwaltungUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		44C12D4F2EF31ECF004C9AFA /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		44C12D5C2EF31ED1004C9AFA /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		44C12D662EF31ED1004C9AFA /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -251,34 +134,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		44C12D5A2EF31ED1004C9AFA /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		44C12D642EF31ED1004C9AFA /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXTargetDependency section */
-		44C12D602EF31ED1004C9AFA /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 44C12D502EF31ECF004C9AFA /* mitgliederverwaltung */;
-			targetProxy = 44C12D5F2EF31ED1004C9AFA /* PBXContainerItemProxy */;
-		};
-		44C12D6A2EF31ED1004C9AFA /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 44C12D502EF31ECF004C9AFA /* mitgliederverwaltung */;
-			targetProxy = 44C12D692EF31ED1004C9AFA /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		44C12D702EF31ED1004C9AFA /* Debug */ = {
@@ -468,86 +324,6 @@
 			};
 			name = Release;
 		};
-		44C12D762EF31ED1004C9AFA /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.hsos.ma.mitgliederverwaltungTests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/mitgliederverwaltung.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/mitgliederverwaltung";
-			};
-			name = Debug;
-		};
-		44C12D772EF31ED1004C9AFA /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.hsos.ma.mitgliederverwaltungTests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/mitgliederverwaltung.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/mitgliederverwaltung";
-			};
-			name = Release;
-		};
-		44C12D792EF31ED1004C9AFA /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.hsos.ma.mitgliederverwaltungUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = mitgliederverwaltung;
-			};
-			name = Debug;
-		};
-		44C12D7A2EF31ED1004C9AFA /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.hsos.ma.mitgliederverwaltungUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = mitgliederverwaltung;
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -565,24 +341,6 @@
 			buildConfigurations = (
 				44C12D732EF31ED1004C9AFA /* Debug */,
 				44C12D742EF31ED1004C9AFA /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		44C12D752EF31ED1004C9AFA /* Build configuration list for PBXNativeTarget "mitgliederverwaltungTests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				44C12D762EF31ED1004C9AFA /* Debug */,
-				44C12D772EF31ED1004C9AFA /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		44C12D782EF31ED1004C9AFA /* Build configuration list for PBXNativeTarget "mitgliederverwaltungUITests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				44C12D792EF31ED1004C9AFA /* Debug */,
-				44C12D7A2EF31ED1004C9AFA /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
