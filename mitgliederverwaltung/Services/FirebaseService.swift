@@ -9,17 +9,24 @@ class FirebaseService {
 
     private init() {}
 
+    /// Whether to use Firebase Emulator (controlled via launch argument `-useFirebaseEmulator`)
+    static var useEmulator: Bool {
+        ProcessInfo.processInfo.arguments.contains("-useFirebaseEmulator")
+    }
+
     func configure() {
         let settings = FirestoreSettings()
         settings.cacheSettings = PersistentCacheSettings(sizeBytes: 100_000_000)
 
-        #if DEBUG
-        // Use Firebase Emulator in debug builds if available
-        // Start emulator with: firebase emulators:start --only firestore,auth
-        settings.host = "localhost:8080"
-        settings.isSSLEnabled = false
-        print("[Firestore] Using local emulator at localhost:8080")
-        #endif
+        if FirebaseService.useEmulator {
+            // Use Firebase Emulator for local development
+            // Start emulator with: firebase emulators:start --only firestore,auth
+            settings.host = "localhost:8080"
+            settings.isSSLEnabled = false
+            print("[Firestore] Using local emulator at localhost:8080")
+        } else {
+            print("[Firestore] Using production Firebase")
+        }
 
         db.settings = settings
     }

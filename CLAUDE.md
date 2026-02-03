@@ -15,6 +15,68 @@ xcodebuild -project mitgliederverwaltung.xcodeproj -scheme mitgliederverwaltung 
 xcodebuild -project mitgliederverwaltung.xcodeproj -scheme mitgliederverwaltungUITests -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test
 ```
 
+## iOS Simulator
+
+### Available Simulators (iOS 26.1)
+
+The project targets iOS 26.1. Available simulators include:
+- **iPhone 17 Pro** - Primary development device
+- **iPhone 17** - Secondary device for multi-device testing
+- **iPhone 17 Pro Max**, **iPhone Air**, **iPhone 16e**
+- Various iPads (Pro, Air, mini)
+
+Note: Older simulators (iOS 18.4 and below) are NOT compatible with this project.
+
+### Simulator Commands
+
+```bash
+# Boot a simulator
+xcrun simctl boot "iPhone 17 Pro"
+
+# Open Simulator app (shows booted devices)
+open -a Simulator
+
+# Build the app
+xcodebuild -project mitgliederverwaltung.xcodeproj -scheme mitgliederverwaltung -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build
+
+# Install app on booted simulator (after building)
+xcrun simctl install booted ~/Library/Developer/Xcode/DerivedData/mitgliederverwaltung-*/Build/Products/Debug-iphonesimulator/mitgliederverwaltung.app
+
+# Launch app on booted simulator
+xcrun simctl launch booted de.hsos.ma.mitgliederverwaltung
+
+# Install and launch on a specific simulator by name
+xcrun simctl install "iPhone 17" <path-to-app>
+xcrun simctl launch "iPhone 17" de.hsos.ma.mitgliederverwaltung
+
+# Shutdown all simulators
+xcrun simctl shutdown all
+
+# List all available simulators
+xcrun simctl list devices available
+```
+
+### Multi-Device Testing
+
+To test on multiple simulators simultaneously:
+```bash
+# Boot both devices
+xcrun simctl boot "iPhone 17 Pro"
+xcrun simctl boot "iPhone 17"
+
+# Open Simulator app (will show both)
+open -a Simulator
+
+# Install app on both (after building once)
+APP_PATH=~/Library/Developer/Xcode/DerivedData/mitgliederverwaltung-*/Build/Products/Debug-iphonesimulator/mitgliederverwaltung.app
+xcrun simctl install "iPhone 17 Pro" "$APP_PATH"
+xcrun simctl install "iPhone 17" "$APP_PATH"
+
+# Launch on both
+xcrun simctl launch "iPhone 17 Pro" de.hsos.ma.mitgliederverwaltung
+xcrun simctl launch "iPhone 17" de.hsos.ma.mitgliederverwaltung
+```
+
 ## Firebase Commands
 
 ```bash
@@ -32,6 +94,41 @@ firebase functions:log
 
 # Run Cloud Functions linter
 cd functions && npm run lint
+```
+
+### Firebase Emulator vs Production
+
+The app can connect to either the **Firebase Emulator** (local development) or **Production Firebase**.
+
+**Configuration via Launch Argument:**
+
+| Launch Argument | Connection |
+|-----------------|------------|
+| (none) | Production Firebase |
+| `-useFirebaseEmulator` | Local Firebase Emulator (localhost) |
+
+**In Xcode:**
+1. Edit Scheme (Cmd+Shift+,)
+2. Select "Run" > "Arguments"
+3. Add `-useFirebaseEmulator` to "Arguments Passed On Launch"
+4. Enable/disable the checkbox to toggle
+
+**Via Command Line:**
+```bash
+# Run with emulator (after installing via simctl)
+xcrun simctl launch booted de.hsos.ma.mitgliederverwaltung -useFirebaseEmulator
+
+# Run with production (default)
+xcrun simctl launch booted de.hsos.ma.mitgliederverwaltung
+```
+
+**Emulator Ports:**
+- Firestore: `localhost:8080`
+- Auth: `localhost:9099`
+
+Remember to start the emulator before launching the app in emulator mode:
+```bash
+firebase emulators:start --only firestore,auth
 ```
 
 ## Architecture Overview
