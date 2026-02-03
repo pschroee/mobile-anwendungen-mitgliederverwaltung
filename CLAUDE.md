@@ -2,6 +2,18 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Submission
+
+### Create Submission ZIP
+
+```bash
+./create-submission-zip.sh
+```
+
+This creates `Topic-5_Philipp_Schroeer_Sync-Conflict-Resolution.zip` containing all git-tracked files except `CLAUDE.md` and the script itself.
+
+The script uses `git ls-files` to automatically respect `.gitignore`, ensuring no build artifacts, credentials, or temporary files are included.
+
 ## Build & Run Commands
 
 ```bash
