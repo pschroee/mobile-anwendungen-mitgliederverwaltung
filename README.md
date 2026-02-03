@@ -489,7 +489,3 @@ The `SessionGeneratorService` automatically creates `TrainingSession` documents 
 | **late** | Clock | `clock.fill` | Orange | Member arrived late |
 
 `present` and `late` count toward attendance rate.
-
-## Documentation
-
-- [Firebase Sync Design](docs/plans/2026-01-08-firebase-sync-design.md) - Technical specification of sync architecture

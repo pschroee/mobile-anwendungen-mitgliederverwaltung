@@ -233,7 +233,6 @@ All code, comments, documentation, and commit messages must be in English. This 
 - New plan documents
 
 Exceptions:
-- Historical plan documents in docs/plans/ (keep as-is)
 - Author names with umlauts (e.g., "Schröer")
 
 ### No Emojis
