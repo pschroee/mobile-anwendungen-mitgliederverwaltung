@@ -222,6 +222,20 @@ functions/            # Cloud Functions (TypeScript)
 | GroupMembership | OR-Set | Add-wins semantics |
 | Member, Coach, Group | Simple LWW | Firestore timestamps |
 
+## Attendance Status Icons
+
+Members can be marked with the following attendance statuses during training sessions:
+
+| Status | Icon | SF Symbol | Description |
+|--------|------|-----------|-------------|
+| Unknown | ? | `questionmark.circle` | Attendance not yet recorded |
+| Present | Checkmark (filled) | `checkmark.circle.fill` | Member attended the session |
+| Absent | X (filled) | `xmark.circle.fill` | Member did not attend |
+| Excused | E (filled) | `e.circle.fill` | Member absent but excused |
+| Late | Clock (filled) | `clock.fill` | Member arrived late |
+
+The default status for all members is "Unknown" until a coach records their attendance.
+
 ## Code Style Guidelines
 
 ### Language: English Only
