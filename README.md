@@ -303,11 +303,17 @@ The iOS app connects to the Firebase Emulator only when the `-useFirebaseEmulato
 | `-useFirebaseEmulator` | Local Firebase Emulator |
 
 **Configuring in Xcode:**
-1. Edit Scheme: **Product → Scheme → Edit Scheme** (or Cmd+Shift+,)
+
+1. **Open Edit Scheme** (one of these methods):
+   - Menu: **Product → Scheme → Edit Scheme...**
+   - Keyboard shortcut: **Cmd + Shift + ,** (comma)
+   - Click the scheme dropdown (top left, next to the play button) → **Edit Scheme...**
+
 2. Select **Run** in the left sidebar
-3. Go to **Arguments** tab
-4. Under "Arguments Passed On Launch", click **+** and add: `-useFirebaseEmulator`
-5. Use the checkbox to enable/disable emulator mode
+3. Go to the **Arguments** tab
+4. Under "Arguments Passed On Launch", click the **+** button
+5. Enter: `-useFirebaseEmulator`
+6. Use the checkbox next to the argument to enable/disable emulator mode
 
 **Implementation** (for reference):
 
