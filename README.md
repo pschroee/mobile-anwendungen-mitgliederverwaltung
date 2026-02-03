@@ -253,7 +253,7 @@ The app automatically creates the following Firestore collections on first data 
 
 | Collection | Description | Fields |
 |------------|-------------|--------|
-| **coaches** | Trainer/admin accounts | `email`, `firstName`, `lastName`, `isAdmin`, `createdAt` |
+| **coaches** | Coach/admin accounts | `email`, `firstName`, `lastName`, `isAdmin`, `createdAt` |
 | **members** | Club members | `firstName`, `lastName`, `dateOfBirth`, `gender`, `isDeleted`, `updatedAt` |
 | **groups** | Training groups | `name`, `description`, `coachIds[]`, `updatedAt` |
 | **groupMemberships** | Member-group mapping (OR-Set CRDT) | `memberId`, `groupId`, `addSet{}`, `removeSet{}`, `updatedAt` |
