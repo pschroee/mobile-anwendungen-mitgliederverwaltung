@@ -2086,6 +2086,17 @@
         }
       }
     },
+    "member.addToGroup" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Group"
+          }
+        }
+      }
+    },
     "member.birthDate" : {
       "extractionState" : "stale",
       "localizations" : {

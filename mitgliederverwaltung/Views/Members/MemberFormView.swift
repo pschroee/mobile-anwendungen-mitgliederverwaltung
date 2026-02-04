@@ -32,18 +32,19 @@ struct MemberFormView: View {
         memberId != nil
     }
 
-    private var currentGroup: TrainingGroup? {
-        guard let memberId = member?.id else { return nil }
-        let activeMembership = memberships.first {
+    private var currentGroups: [TrainingGroup] {
+        guard let memberId = member?.id else { return [] }
+        let activeMemberships = memberships.filter {
             $0.memberId == memberId && $0.isActive
         }
-        guard let groupId = activeMembership?.groupId else { return nil }
-        return groups.first { $0.id == groupId }
+        return activeMemberships.compactMap { membership in
+            groups.first { $0.id == membership.groupId }
+        }
     }
 
-    private var currentMembership: GroupMembership? {
-        guard let memberId = member?.id else { return nil }
-        return memberships.first { $0.memberId == memberId && $0.isActive }
+    private var currentMemberships: [GroupMembership] {
+        guard let memberId = member?.id else { return [] }
+        return memberships.filter { $0.memberId == memberId && $0.isActive }
     }
 
     private var sortedMemberships: [GroupMembership] {
@@ -97,9 +98,12 @@ struct MemberFormView: View {
 
                 Section(String.localized("member.group")) {
                     if isEditing {
-                        // Readonly display for editing mode
-                        LabeledContent(String.localized("member.group.label")) {
-                            if let group = currentGroup {
+                        // Display all current groups
+                        if currentGroups.isEmpty {
+                            Text(String.localized("member.noGroup"))
+                                .foregroundStyle(.secondary)
+                        } else {
+                            ForEach(currentGroups) { group in
                                 HStack {
                                     if let colorHex = group.colorHex {
                                         Circle()
@@ -107,43 +111,32 @@ struct MemberFormView: View {
                                             .frame(width: 10, height: 10)
                                     }
                                     Text(group.name)
+
+                                    if let membership = currentMemberships.first(where: { $0.groupId == group.id }) {
+                                        Spacer()
+                                        Text(membership.startDate, style: .date)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+
+                                        Button {
+                                            membershipToDelete = membership
+                                            showingEndMembershipConfirmation = true
+                                        } label: {
+                                            Image(systemName: "minus.circle.fill")
+                                                .foregroundStyle(.red)
+                                        }
+                                        .buttonStyle(.borderless)
+                                    }
                                 }
-                            } else {
-                                Text(String.localized("member.noGroup"))
-                                    .foregroundStyle(.secondary)
                             }
                         }
 
-                        if let currentMembership {
-                            LabeledContent(String.localized("member.groupStartDate")) {
-                                Text(currentMembership.startDate, style: .date)
-                            }
+                        Button {
+                            showingGroupChangeSheet = true
+                        } label: {
+                            Label(String.localized("member.addToGroup"), systemImage: "person.badge.plus")
                         }
-
-                        HStack {
-                            Button {
-                                showingGroupChangeSheet = true
-                            } label: {
-                                if currentMembership != nil {
-                                    Label(String.localized("member.changeGroup"), systemImage: "arrow.triangle.2.circlepath")
-                                } else {
-                                    Label(String.localized("member.joinGroup"), systemImage: "person.badge.plus")
-                                }
-                            }
-                            .buttonStyle(.borderless)
-
-                            Spacer()
-
-                            if currentMembership != nil {
-                                Button {
-                                    showingEndMembershipConfirmation = true
-                                } label: {
-                                    Label(String.localized("member.removeFromGroup"), systemImage: "person.badge.minus")
-                                        .foregroundStyle(.red)
-                                }
-                                .buttonStyle(.borderless)
-                            }
-                        }
+                        .buttonStyle(.borderless)
                     } else {
                         // Editable picker for new member
                         Picker(String.localized("member.selectGroup"), selection: $selectedGroupId) {
@@ -283,16 +276,18 @@ struct MemberFormView: View {
         }
         .alert(
             String.localized("member.endMembership.title"),
-            isPresented: $showingEndMembershipConfirmation
-        ) {
-            Button(String.localized("cancel"), role: .cancel) {}
-            Button(String.localized("member.endMembership.confirm"), role: .destructive) {
-                if let currentMembership {
-                    endMembership(currentMembership)
-                }
+            isPresented: $showingEndMembershipConfirmation,
+            presenting: membershipToDelete
+        ) { membership in
+            Button(String.localized("cancel"), role: .cancel) {
+                membershipToDelete = nil
             }
-        } message: {
-            if let group = currentGroup {
+            Button(String.localized("member.endMembership.confirm"), role: .destructive) {
+                endMembership(membership)
+                membershipToDelete = nil
+            }
+        } message: { membership in
+            if let group = getGroup(for: membership) {
                 Text(String.localized("member.endMembership.message %@", group.name))
             }
         }

@@ -12,7 +12,7 @@ struct GroupChangeSheet: View {
     let memberId: String
 
     @State private var groups: [TrainingGroup] = []
-    @State private var currentMembership: GroupMembership?
+    @State private var currentMemberships: [GroupMembership] = []
     @State private var selectedGroupId: String?
     @State private var startDate = Date()
     @State private var setEndDate = false
@@ -25,8 +25,15 @@ struct GroupChangeSheet: View {
         !setEndDate || endDate >= startDate
     }
 
+    private var activeGroupIds: Set<String> {
+        Set(currentMemberships.map { $0.groupId })
+    }
+
     private var availableGroups: [TrainingGroup] {
-        groups.filter { $0.id != currentMembership?.groupId }
+        groups.filter { group in
+            guard let groupId = group.id else { return false }
+            return !activeGroupIds.contains(groupId)
+        }
     }
 
     var body: some View {
@@ -93,7 +100,7 @@ struct GroupChangeSheet: View {
                     }
                 }
             }
-            .navigationTitle(currentMembership != nil ? String.localized("groupChange.title") : String.localized("member.joinGroup"))
+            .navigationTitle(String.localized("member.addToGroup"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -121,7 +128,7 @@ struct GroupChangeSheet: View {
     private func loadData() async {
         isLoading = true
 
-        // Load current active membership for member
+        // Load all active memberships for member
         do {
             let db = Firestore.firestore()
             let snapshot = try await db.collection("groupMemberships")
@@ -130,9 +137,9 @@ struct GroupChangeSheet: View {
                 .getDocuments()
 
             let memberships = snapshot.documents.compactMap { try? $0.data(as: GroupMembership.self) }
-            currentMembership = memberships.first { $0.isActive }
+            currentMemberships = memberships.filter { $0.isActive }
         } catch {
-            print("Error loading membership: \(error)")
+            print("Error loading memberships: \(error)")
         }
 
         // Observe groups
@@ -153,14 +160,7 @@ struct GroupChangeSheet: View {
 
         Task {
             do {
-                // Mark current membership as removed using OR-Set pattern
-                if var membership = currentMembership {
-                    membership.orsetRemoved = true
-                    membership.endDate = startDate
-                    try await FirebaseService.shared.saveGroupMembership(membership)
-                }
-
-                // Create new membership
+                // Create new membership (do NOT remove existing memberships)
                 var newMembership = GroupMembership(
                     memberId: memberId,
                     groupId: selectedGroupId,
@@ -175,7 +175,7 @@ struct GroupChangeSheet: View {
                     dismiss()
                 }
             } catch {
-                print("Error saving group change: \(error)")
+                print("Error saving group membership: \(error)")
                 await MainActor.run {
                     isSaving = false
                 }

@@ -148,13 +148,14 @@ struct MembersListView: View {
         return result
     }
 
-    private func getGroupName(for member: Member) -> String? {
-        guard let memberId = member.id else { return nil }
-        let activeMembership = memberships.first {
+    private func getGroupNames(for member: Member) -> [String] {
+        guard let memberId = member.id else { return [] }
+        let activeMemberships = memberships.filter {
             $0.memberId == memberId && !$0.orsetRemoved && $0.endDate == nil
         }
-        guard let groupId = activeMembership?.groupId else { return nil }
-        return groups.first { $0.id == groupId }?.name
+        return activeMemberships.compactMap { membership in
+            groups.first { $0.id == membership.groupId }?.name
+        }
     }
 
     var body: some View {
@@ -179,7 +180,7 @@ struct MembersListView: View {
                         NavigationLink {
                             MemberFormView(memberId: member.id)
                         } label: {
-                            MemberRowView(member: member, groupName: getGroupName(for: member))
+                            MemberRowView(member: member, groupNames: getGroupNames(for: member))
                         }
                     }
                     .onDelete(perform: deleteMembers)
