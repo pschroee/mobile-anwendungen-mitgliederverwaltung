@@ -29,27 +29,13 @@ firebase --version
 
 ### Step 2: Configure Firebase Credentials
 
-The app requires a `GoogleService-Info.plist` file to connect to Firebase services.
-
-**Option A: Automatic download (recommended)**
-
-If you have access to the Firebase project:
+The app requires a `GoogleService-Info.plist` file. For local development with the Firebase Emulator, the example file with placeholder values is sufficient:
 
 ```bash
-firebase login
-./setup.sh
+cp mitgliederverwaltung/GoogleService-Info.plist.example mitgliederverwaltung/GoogleService-Info.plist
 ```
 
-**Option B: Manual configuration**
-
-1. Copy the example file:
-   ```bash
-   cp mitgliederverwaltung/GoogleService-Info.plist.example mitgliederverwaltung/GoogleService-Info.plist
-   ```
-
-2. Edit `mitgliederverwaltung/GoogleService-Info.plist` and replace the placeholder values with your Firebase project credentials.
-
-**Security note**: The `GoogleService-Info.plist` contains API keys and is excluded from version control via `.gitignore`.
+**Note**: Real Firebase credentials are only required for production deployment (see Production Deployment section below).
 
 ### Step 3: Build Cloud Functions
 
