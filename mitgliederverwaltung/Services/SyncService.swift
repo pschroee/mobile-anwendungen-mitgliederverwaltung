@@ -34,10 +34,6 @@ class SyncService {
         }
     }
 
-    func createSessionNote(text: String, coachId: String) -> SessionNote {
-        SessionNote(text: text, coachId: coachId)
-    }
-
     func createMembershipAdd(memberId: String, groupId: String) -> GroupMembership {
         GroupMembership(memberId: memberId, groupId: groupId)
     }

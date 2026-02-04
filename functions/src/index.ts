@@ -4,7 +4,6 @@ admin.initializeApp();
 
 export { onAttendanceWrite } from './attendance';
 export { validateGroupMembership } from './groupMembership';
-export { mergeSessionNotes } from './sessionNotes';
 export {
   auditMembers,
   auditGroups,

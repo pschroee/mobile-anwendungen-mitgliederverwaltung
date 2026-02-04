@@ -191,7 +191,7 @@ mitgliederverwaltungApp.swift
 ### CRDT Implementations (`mitgliederverwaltung/CRDT/`)
 
 - **LWWRegister**: Last-Write-Wins for Attendance.status (timestamp + deviceId tiebreaker)
-- **GSet**: Grow-only set for TrainingSession.notes, Attendance.history
+- **GSet**: Grow-only set for Attendance.history
 - **ORSet**: Observed-Remove set for GroupMembership (add-wins semantics)
 
 ### Localization
@@ -220,7 +220,6 @@ functions/            # Cloud Functions (TypeScript)
 │   ├── attendance.ts # LWW merge for attendance conflicts
 │   ├── coachAuth.ts  # Sync coach.isActive to Firebase Auth disabled status
 │   ├── groupMembership.ts # OR-Set validation
-│   ├── sessionNotes.ts    # G-Set merge for notes
 │   └── auditLog.ts   # Audit trail logging
 ```
 
@@ -229,10 +228,9 @@ functions/            # Cloud Functions (TypeScript)
 | Data Type | Strategy | Implementation |
 |-----------|----------|----------------|
 | Attendance.status | LWW-Register | Timestamp + deviceId tiebreaker |
-| TrainingSession.notes | G-Set | Append-only, merge by union |
 | Attendance.history | G-Set | Append-only audit trail |
 | GroupMembership | OR-Set | Add-wins semantics |
-| Member, Coach, Group | Simple LWW | Firestore timestamps |
+| Member, Coach, Group, TrainingSession | Simple LWW | Firestore timestamps |
 
 ## Code Style Guidelines
 

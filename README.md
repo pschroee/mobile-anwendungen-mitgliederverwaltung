@@ -252,7 +252,6 @@ functions/          # Cloud Functions (TypeScript)
     attendance.ts       # LWW merge for attendance conflicts
     coachAuth.ts        # Sync coach.isActive to Firebase Auth disabled status
     groupMembership.ts  # OR-Set validation
-    sessionNotes.ts     # G-Set merge for TrainingSession.notes
     auditLog.ts         # Audit trail logging
 ```
 
@@ -291,9 +290,8 @@ The app implements domain-specific conflict resolution using Conflict-free Repli
 |-----------|----------|-------------|
 | Attendance.status | LWW-Register | Last-Write-Wins with timestamp + deviceId tiebreaker |
 | Attendance.history | G-Set | Append-only audit trail |
-| TrainingSession.notes | G-Set | Append-only, conflict-free |
 | GroupMembership | OR-Set | Add/Remove with add-wins semantics |
-| Member, Coach, TrainingGroup | Simple LWW | Firestore server timestamps |
+| Member, Coach, TrainingGroup, TrainingSession | Simple LWW | Firestore server timestamps |
 
 ---
 
