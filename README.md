@@ -108,15 +108,6 @@ xcrun simctl launch booted de.hsos.ma.mitgliederverwaltung -useFirebaseEmulator
 2. Enter the credentials created in Step 5
 3. On first login, a coach document is automatically created in Firestore
 
-To grant admin privileges to this coach:
-
-1. Open the Emulator UI: http://localhost:4000/firestore
-2. Navigate to the `coaches` collection
-3. Find the document with your user's UID
-4. Edit the document and set `isAdmin: true`
-
-Admin privileges are required to create additional coach accounts.
-
 ---
 
 ## Development Workflow
@@ -224,20 +215,11 @@ npm run build
 firebase deploy --only functions
 ```
 
-#### 7. Create First Admin Coach
+#### 7. Create First Coach
 
 1. In Firebase Console, go to Authentication -> Users -> Add user
 2. Enter email and password
-3. Copy the User UID
-4. Go to Firestore Database -> coaches collection
-5. Create a document with the User UID as document ID
-6. Add the following fields:
-   - `email`: (user's email)
-   - `firstName`: (coach's first name)
-   - `lastName`: (coach's last name)
-   - `isAdmin`: `true`
-   - `isActive`: `true`
-   - `createdAt`: (current timestamp)
+3. The coach document is automatically created on first login
 
 ---
 
@@ -288,7 +270,7 @@ functions/          # Cloud Functions (TypeScript)
 
 | Collection | Description |
 |------------|-------------|
-| **coaches** | Coach/admin accounts with `isAdmin` flag |
+| **coaches** | Coach accounts with authentication credentials |
 | **members** | Club members with soft-delete support |
 | **groups** | Training groups with coach assignments |
 | **groupMemberships** | Member-group mapping using OR-Set CRDT |
