@@ -263,6 +263,7 @@ functions/          # Cloud Functions (TypeScript)
 | **AuthService** | Firebase Auth login state management |
 | **FirebaseService** | All Firestore CRUD operations with AsyncStream observers |
 | **SyncService** | CRDT merge logic for conflict resolution |
+| **SessionGeneratorService** | Automatic creation of training sessions from schedules |
 | **LocalizationManager** | Runtime language switching (English only) |
 | **AppSettings** | App preferences |
 
