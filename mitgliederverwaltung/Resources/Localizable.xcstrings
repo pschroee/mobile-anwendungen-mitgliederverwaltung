@@ -1342,9 +1342,6 @@
         }
       }
     },
-    "Connected to local Firebase Emulator (localhost)" : {
-
-    },
     "delete" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1762,9 +1759,6 @@
           }
         }
       }
-    },
-    "Firebase Emulator" : {
-
     },
     "gender.diverse" : {
       "extractionState" : "stale",
@@ -2757,6 +2751,28 @@
         }
       }
     },
+    "settings.emulator.footer" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected to local Firebase Emulator (localhost)"
+          }
+        }
+      }
+    },
+    "settings.emulator.title" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firebase Emulator"
+          }
+        }
+      }
+    },
     "settings.language" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2830,6 +2846,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings"
+          }
+        }
+      }
+    },
+    "settings.useEmulator" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Firebase Emulator"
           }
         }
       }
@@ -2954,9 +2981,6 @@
           }
         }
       }
-    },
-    "Using Firebase Emulator" : {
-
     }
   },
   "version" : "1.0"

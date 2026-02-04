@@ -1,5 +1,6 @@
 import Foundation
 import FirebaseAuth
+import FirebaseCore
 
 enum AuthError: Error, LocalizedError {
     case invalidCredentials
@@ -72,15 +73,10 @@ class AuthService {
         isAuthenticated = false
     }
 
+    private var emulatorConfigured = false
+
     func setupAuthStateListener() {
-        if FirebaseService.useEmulator {
-            // Use Firebase Emulator for local development
-            // Start emulator with: firebase emulators:start --only firestore,auth
-            Auth.auth().useEmulator(withHost: "localhost", port: 9099)
-            print("[Auth] Using local emulator at localhost:9099")
-        } else {
-            print("[Auth] Using production Firebase")
-        }
+        configureAuthEmulator()
 
         authStateListener = Auth.auth().addStateDidChangeListener { [weak self] _, user in
             Task { @MainActor in
@@ -92,6 +88,58 @@ class AuthService {
                     self?.currentCoach = nil
                 }
             }
+        }
+    }
+
+    /// Reconfigure Firebase completely (resets Auth and Firestore)
+    func reconfigureFirebase() async {
+        // Remove auth state listener
+        if let listener = authStateListener {
+            Auth.auth().removeStateDidChangeListener(listener)
+            authStateListener = nil
+        }
+
+        // Reset state
+        currentUser = nil
+        currentCoach = nil
+        isAuthenticated = false
+        emulatorConfigured = false
+
+        // Delete and recreate Firebase app
+        await withCheckedContinuation { continuation in
+            FirebaseApp.app()?.delete { _ in
+                FirebaseApp.configure()
+                continuation.resume()
+            }
+        }
+
+        // Reconfigure services
+        FirebaseService.shared.reconfigure()
+        configureAuthEmulator()
+
+        // Re-add auth state listener
+        authStateListener = Auth.auth().addStateDidChangeListener { [weak self] _, user in
+            Task { @MainActor in
+                self?.currentUser = user
+                self?.isAuthenticated = user != nil
+                if user != nil {
+                    await self?.loadOrCreateCoach()
+                } else {
+                    self?.currentCoach = nil
+                }
+            }
+        }
+    }
+
+    private func configureAuthEmulator() {
+        if FirebaseService.useEmulator && !emulatorConfigured {
+            // Use Firebase Emulator for local development
+            // Start emulator with: firebase emulators:start --only firestore,auth
+            Auth.auth().useEmulator(withHost: "localhost", port: 9099)
+            emulatorConfigured = true
+            print("[Auth] Using local emulator at localhost:9099")
+        } else if !FirebaseService.useEmulator {
+            print("[Auth] Using production Firebase")
         }
     }
 
@@ -116,6 +164,11 @@ class AuthService {
             }
         } catch {
             print("Error loading/creating coach: \(error)")
+            // On error, sign out so user can access login screen to change settings
+            try? Auth.auth().signOut()
+            currentUser = nil
+            currentCoach = nil
+            isAuthenticated = false
         }
     }
 

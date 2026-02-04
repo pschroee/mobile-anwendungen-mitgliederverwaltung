@@ -5,16 +5,43 @@ import FirebaseFirestore
 @MainActor
 class FirebaseService {
     static let shared = FirebaseService()
-    private let db = Firestore.firestore()
+    private var db: Firestore!
 
-    private init() {}
+    private init() {
+        db = Firestore.firestore()
+    }
 
-    /// Whether to use Firebase Emulator (controlled via launch argument `-useFirebaseEmulator`)
+    /// Key for storing Firebase Emulator preference in UserDefaults
+    private static let useEmulatorKey = "useFirebaseEmulator"
+    private static let useEmulatorKeyWasSet = "useFirebaseEmulatorWasSet"
+
+    /// Whether to use Firebase Emulator (stored in UserDefaults, defaults to true)
     static var useEmulator: Bool {
-        ProcessInfo.processInfo.arguments.contains("-useFirebaseEmulator")
+        get {
+            // Default to true (emulator) if never explicitly set
+            if !UserDefaults.standard.bool(forKey: useEmulatorKeyWasSet) {
+                return true
+            }
+            return UserDefaults.standard.bool(forKey: useEmulatorKey)
+        }
+        set {
+            UserDefaults.standard.set(true, forKey: useEmulatorKeyWasSet)
+            UserDefaults.standard.set(newValue, forKey: useEmulatorKey)
+        }
     }
 
     func configure() {
+        applySettings()
+    }
+
+    /// Reconfigure Firestore after Firebase reset (call when emulator toggle changes)
+    func reconfigure() {
+        // Get fresh Firestore instance after Firebase was deleted and recreated
+        db = Firestore.firestore()
+        applySettings()
+    }
+
+    private func applySettings() {
         let settings = FirestoreSettings()
         settings.cacheSettings = PersistentCacheSettings(sizeBytes: 100_000_000)
 

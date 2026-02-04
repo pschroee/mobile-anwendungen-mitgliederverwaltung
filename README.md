@@ -77,8 +77,6 @@ This user can then log in to the iOS app.
 
 ### Step 6: Build and Run the App
 
-The Xcode scheme is pre-configured to connect to the local Firebase Emulator via the `-useFirebaseEmulator` launch argument.
-
 **Via Xcode:**
 
 1. Open `mitgliederverwaltung.xcodeproj` in Xcode
@@ -98,15 +96,20 @@ xcodebuild -project mitgliederverwaltung.xcodeproj \
 xcrun simctl boot "iPhone 17 Pro"
 xcrun simctl install booted ~/Library/Developer/Xcode/DerivedData/mitgliederverwaltung-*/Build/Products/Debug-iphonesimulator/mitgliederverwaltung.app
 
-# Launch with emulator connection
-xcrun simctl launch booted de.hsos.ma.mitgliederverwaltung -useFirebaseEmulator
+# Launch
+xcrun simctl launch booted de.hsos.ma.mitgliederverwaltung
 ```
 
-### Step 7: First Login
+### Step 7: Configure Firebase Emulator Connection
+
+On the Login screen, enable the "Use Firebase Emulator" toggle to connect to the local emulator. The change takes effect immediately.
+
+### Step 8: First Login
 
 1. Open the app in the simulator
-2. Enter the credentials created in Step 5
-3. On first login, a coach document is automatically created in Firestore
+2. Enable "Use Firebase Emulator" toggle on the Login screen
+3. Enter the credentials created in Step 5
+4. On first login, a coach document is automatically created in Firestore
 
 ---
 
@@ -114,17 +117,14 @@ xcrun simctl launch booted de.hsos.ma.mitgliederverwaltung -useFirebaseEmulator
 
 ### Switching Between Emulator and Production
 
+The Firebase connection mode is controlled via an in-app toggle on the Login screen:
+
 | Mode | Configuration |
 |------|---------------|
-| **Emulator** (default) | `-useFirebaseEmulator` argument enabled in Xcode scheme |
-| **Production** | Disable the `-useFirebaseEmulator` checkbox in Edit Scheme |
+| **Emulator** | Enable "Use Firebase Emulator" toggle on Login screen |
+| **Production** | Disable "Use Firebase Emulator" toggle on Login screen |
 
-To change the configuration:
-
-1. Open Edit Scheme: Product -> Scheme -> Edit Scheme (or Cmd+Shift+,)
-2. Select "Run" in the left sidebar
-3. Go to the "Arguments" tab
-4. Toggle the checkbox next to `-useFirebaseEmulator`
+Changes take effect immediately. The Settings screen shows the current connection status when using the emulator.
 
 ### Emulator Data Persistence
 
@@ -329,7 +329,7 @@ The `SessionGeneratorService` automatically creates `TrainingSession` documents 
 | "EADDRINUSE" (port conflict) | Stop other emulator instances: `pkill -f firebase` |
 | Functions not triggering | Ensure functions are built: `cd functions && npm run build` |
 | Data not persisting | Use `--export-on-exit` flag when starting emulator |
-| App connects to production | Verify `-useFirebaseEmulator` is enabled in Xcode scheme |
+| App connects to production | Enable "Use Firebase Emulator" toggle on Login screen and restart |
 | Login fails in emulator | Create a user in Auth Emulator UI first |
 
 ---

@@ -56,11 +56,11 @@ struct SettingsView: View {
                     HStack {
                         Image(systemName: "server.rack")
                             .foregroundStyle(.orange)
-                        Text("Firebase Emulator")
+                        Text(String.localized("settings.emulator.title"))
                             .foregroundStyle(.orange)
                     }
                 } footer: {
-                    Text("Connected to local Firebase Emulator (localhost)")
+                    Text(String.localized("settings.emulator.footer"))
                 }
             }
         }

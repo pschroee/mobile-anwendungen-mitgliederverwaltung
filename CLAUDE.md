@@ -121,27 +121,13 @@ firebase functions:log
 
 The app can connect to either the **Firebase Emulator** (local development) or **Production Firebase**.
 
-**Configuration via Launch Argument:**
+**Configuration via In-App Toggle:**
 
-| Launch Argument | Connection |
-|-----------------|------------|
-| (none) | Production Firebase |
-| `-useFirebaseEmulator` | Local Firebase Emulator (localhost) |
+The Firebase Emulator setting is controlled via a toggle switch on the **Login screen**. The setting is persisted in UserDefaults and takes effect immediately.
 
-**In Xcode:**
-1. Edit Scheme (Cmd+Shift+,)
-2. Select "Run" > "Arguments"
-3. Add `-useFirebaseEmulator` to "Arguments Passed On Launch"
-4. Enable/disable the checkbox to toggle
-
-**Via Command Line:**
-```bash
-# Run with emulator (after installing via simctl)
-xcrun simctl launch booted de.hsos.ma.mitgliederverwaltung -useFirebaseEmulator
-
-# Run with production (default)
-xcrun simctl launch booted de.hsos.ma.mitgliederverwaltung
-```
+1. On the Login screen, toggle "Use Firebase Emulator" on/off
+2. The change takes effect immediately (Firebase is reconfigured)
+3. The Settings screen shows the current connection status when using the emulator
 
 **Emulator Ports:**
 - Firestore: `localhost:8080`

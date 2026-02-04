@@ -13,6 +13,7 @@ struct LoginView: View {
     @State private var showError = false
     @State private var errorMessage = ""
     @State private var isLoading = false
+    @State private var useEmulator = FirebaseService.useEmulator
 
     var body: some View {
         NavigationStack {
@@ -71,13 +72,27 @@ struct LoginView: View {
 
                 Spacer()
 
-                // Show emulator indicator when using local Firebase Emulator
-                if FirebaseService.useEmulator {
-                    Text("Using Firebase Emulator")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
-                        .padding(.bottom, 16)
+                // Firebase Emulator toggle
+                VStack(spacing: 8) {
+                    Toggle(isOn: $useEmulator) {
+                        HStack {
+                            Image(systemName: "server.rack")
+                                .foregroundStyle(useEmulator ? .orange : .secondary)
+                            Text(String.localized("settings.useEmulator"))
+                                .font(.subheadline)
+                        }
+                    }
+                    .toggleStyle(.switch)
+                    .tint(.orange)
+                    .padding(.horizontal, 32)
+                    .onChange(of: useEmulator) { _, newValue in
+                        FirebaseService.useEmulator = newValue
+                        Task {
+                            await AuthService.shared.reconfigureFirebase()
+                        }
+                    }
                 }
+                .padding(.bottom, 16)
             }
             .navigationBarHidden(true)
             .contentShape(Rectangle())
