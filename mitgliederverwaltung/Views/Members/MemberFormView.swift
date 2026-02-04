@@ -20,7 +20,7 @@ struct MemberFormView: View {
     @State private var lastName = ""
     @State private var gender: Gender = .diverse
     @State private var birthDate = Calendar.current.date(byAdding: .year, value: -10, to: Date()) ?? Date()
-    @State private var selectedGroupId: String?
+    @State private var selectedGroupIds: Set<String> = []
     @State private var groupStartDate = Date()
     @State private var membershipToDelete: GroupMembership?
     @State private var showingDeleteMembershipConfirmation = false
@@ -138,10 +138,17 @@ struct MemberFormView: View {
                         }
                         .buttonStyle(.borderless)
                     } else {
-                        // Editable picker for new member
-                        Picker(String.localized("member.selectGroup"), selection: $selectedGroupId) {
-                            Text(String.localized("member.noGroup")).tag(nil as String?)
-                            ForEach(groups) { group in
+                        // Multi-select for new member
+                        ForEach(groups) { group in
+                            Button {
+                                if let groupId = group.id {
+                                    if selectedGroupIds.contains(groupId) {
+                                        selectedGroupIds.remove(groupId)
+                                    } else {
+                                        selectedGroupIds.insert(groupId)
+                                    }
+                                }
+                            } label: {
                                 HStack {
                                     if let colorHex = group.colorHex {
                                         Circle()
@@ -149,12 +156,17 @@ struct MemberFormView: View {
                                             .frame(width: 10, height: 10)
                                     }
                                     Text(group.name)
+                                        .foregroundStyle(.primary)
+                                    Spacer()
+                                    if let groupId = group.id, selectedGroupIds.contains(groupId) {
+                                        Image(systemName: "checkmark")
+                                            .foregroundStyle(.blue)
+                                    }
                                 }
-                                .tag(group.id as String?)
                             }
                         }
 
-                        if selectedGroupId != nil {
+                        if !selectedGroupIds.isEmpty {
                             DatePicker(
                                 String.localized("member.groupStartDate"),
                                 selection: $groupStartDate,
@@ -323,9 +335,8 @@ struct MemberFormView: View {
                 for await updatedMemberships in FirebaseService.shared.observeGroupMemberships(memberId: memberId) {
                     await MainActor.run {
                         memberships = updatedMemberships
-                        // Update selected group and start date from active membership
+                        // Update start date from first active membership (for editing mode)
                         if let activeMembership = updatedMemberships.first(where: { $0.isActive }) {
-                            selectedGroupId = activeMembership.groupId
                             groupStartDate = activeMembership.startDate
                         }
                         isLoading = false
@@ -336,7 +347,7 @@ struct MemberFormView: View {
             // New member - set initial group if provided
             await MainActor.run {
                 if let initialGroupId {
-                    selectedGroupId = initialGroupId
+                    selectedGroupIds.insert(initialGroupId)
                 }
                 isLoading = false
             }
@@ -368,11 +379,11 @@ struct MemberFormView: View {
             do {
                 let memberId = try await FirebaseService.shared.saveMember(newMember)
 
-                // Add to group if selected
-                if let selectedGroupId {
+                // Add to all selected groups
+                for groupId in selectedGroupIds {
                     let membership = GroupMembership(
                         memberId: memberId,
-                        groupId: selectedGroupId,
+                        groupId: groupId,
                         startDate: groupStartDate
                     )
                     try await FirebaseService.shared.saveGroupMembership(membership)
