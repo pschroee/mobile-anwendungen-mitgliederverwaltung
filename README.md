@@ -2,6 +2,8 @@
 
 iOS app for managing sports club members with offline-first synchronization and domain-aware conflict resolution.
 
+> **University project:** Developed for the module *Mobile Applications* (M.Sc. Computer Science, Osnabrück University of Applied Sciences, winter term 2025/26). The accompanying exam report covers synchronization and conflict resolution strategies for mobile training management apps in sports clubs.
+
 ## Getting Started
 
 This section describes how to set up the project for local development using the Firebase Emulator. Production deployment is covered in a later section.
